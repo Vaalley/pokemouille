@@ -170,13 +170,3 @@
     </Dialog.Portal>
   {/if}
 </Dialog.Root>
-
-<style>
-  .search-dialog-header { padding-block-end: 0.625rem; border-block-end: var(--border-width) solid var(--border); }
-  .search-dialog-header :global([data-dialog-title]) { font-size: 1rem; font-weight: 650; }
-  .search-field { padding: 0; }
-  .search-field label { font-size: var(--data-label-size); font-weight: 600; }
-  .search-field input { min-height: 2.75rem; background: var(--surface); }
-  .search-dialog-body > .search-feedback { padding: 1rem; border-radius: var(--radius-control); }
-  .search-status { font-size: var(--data-label-size); }
-</style>

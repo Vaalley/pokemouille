@@ -50,6 +50,7 @@
     {site(lang, "game.generationShort", { number: mechanicsGame.generationId })}
   </h2>
   {#if stats.status === "available"}
+    {@const total = integer.format(stats.value.reduce((sum, stat) => sum + stat.value, 0))}
     {#if stats.value.some((stat) => stat.id === SPECIAL_STAT_ID)}
       <p class="note">{t(lang, "stats.special")}</p>
     {/if}
@@ -58,7 +59,9 @@
       <thead>
         <tr>
           <th scope="col">{t(lang, "stats.stat")}</th>
-          <th scope="col" class="base">{t(lang, "stats.base")}</th>
+          <th scope="col" class="base" aria-label={`${t(lang, "stats.base")}, ${t(lang, "stats.total")} ${total}`}>
+            {t(lang, "stats.base")} <span class="base-total">{total}</span>
+          </th>
           <th scope="col" class="numeric">{t(lang, "stats.effort")}</th>
           {#if ranges?.status === "computed"}
             {#each RANGE_LEVELS as level (level)}
@@ -91,13 +94,6 @@
           </tr>
         {/each}
       </tbody>
-      <tfoot>
-        <tr>
-          <th scope="row">{t(lang, "stats.total")}</th>
-          <td class="base"><span class="value">{integer.format(stats.value.reduce((sum, stat) => sum + stat.value, 0))}</span></td>
-          <td colspan={ranges?.status === "computed" ? 1 + RANGE_LEVELS.length : 1}></td>
-        </tr>
-      </tfoot>
     </table>
     </div>
   {:else}
@@ -119,6 +115,8 @@
   section > :not(h2) { margin-inline: 0.625rem; }
   table { width: 100%; font-size: 0.875rem; }
   th, td { padding-inline-end: 0.5rem; overflow-wrap: normal; }
+  tbody tr:last-child :is(th, td) { border-block-end: 0; }
+  .base-total { color: var(--muted); font-variant-numeric: tabular-nums; }
   .range-value { white-space: nowrap; }
   .stat-measure { display: flex; align-items: center; gap: 0.25rem; }
   .value { font-variant-numeric: tabular-nums; }
