@@ -295,6 +295,25 @@
       {/if}
     {/snippet}
   </Identity>
+  {#if view && pokemon && context && game}
+    <div class="detail-section" id="pokemon-evolution" tabindex="-1">
+      <Evolution
+        {lang}
+        {chain}
+        loading={evolutionLoading}
+        failed={evolutionFailure}
+        onretry={() => { evolutionAttempt += 1; }}
+        forms={data.evolutionForms}
+        hasChain={view.record.evolutionChainId !== null}
+        speciesId={data.speciesId}
+        formId={pokemon.formId}
+        version={context.version}
+        generationId={pokemon.context.generationId}
+        game={gameName}
+        references={view.references}
+      />
+    </div>
+  {/if}
     {#if context?.rejectedVersion}
       <p class="note">
         {t(lang, "context.rejected", { version: context.rejectedVersion, game: gameName })}
@@ -364,23 +383,6 @@
       <Dex {lang} flavorText={pokemon.flavorText} flavorTexts={view.record.flavorTexts} references={view.references} versionId={pokemon.context.versionId} formShared={!isDefaultForm} />
     </div>
     <div>
-      <div class="detail-section" id="pokemon-evolution" tabindex="-1">
-        <Evolution
-          {lang}
-          {chain}
-          loading={evolutionLoading}
-          failed={evolutionFailure}
-          onretry={() => { evolutionAttempt += 1; }}
-          forms={data.evolutionForms}
-          hasChain={view.record.evolutionChainId !== null}
-          speciesId={data.speciesId}
-          formId={pokemon.formId}
-          version={context.version}
-          generationId={pokemon.context.generationId}
-          game={gameName}
-          references={view.references}
-        />
-      </div>
       <div class="detail-section" id="pokemon-breeding" tabindex="-1">
         <Breeding {lang} record={view.record} {pokemon} references={view.references} group={game.group} version={context.version} />
       </div>

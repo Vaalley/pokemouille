@@ -210,29 +210,30 @@
   <ul class="branches" class:fan={nodes.length > 3 && nodes.every((node) => node.children.length === 0)}>
     {#each nodes as node (node.key)}
       {@const name = node.form?.name ?? localize(node.names, lang, node.identifier)}
+      {@const current = node.key === currentKey}
+      {@const notIntroduced = introducedGeneration(node) > generationId}
       <li class="branch">
-        <article class:current={node.key === currentKey} class="card">
-          <div class="identity">
+        <article class:current class:not-introduced={notIntroduced} class="card">
+          {#snippet identity()}
             <PokemonIcon speciesId={node.speciesId} />
-            <div>
+            <span class="identity-text">
               <span class="dex"><span class="visually-hidden">{evolutionText(lang, "dex")} </span>#{String(node.speciesId).padStart(4, "0")}</span>
-              {#if node.key === currentKey}
-                <strong aria-current="page"><Localized text={name} /></strong>
-                <span class="badge">{t(lang, "evolution.current")}</span>
-              {:else}
-                <a
-                  href={resolve(
-                    pokemonHref(lang, node.speciesId, {
-                      version,
-                      form: node.form?.identifier ?? null,
-                    }).slice(1) as PathnameWithSearchOrHash,
-                  )}><Localized text={name} /></a
-                >
-              {/if}
-            </div>
-          </div>
-          {#if introducedGeneration(node) > generationId}
-            <p class="badge">{t(lang, "evolution.notIntroduced", { game })}</p>
+              <span class="name"><Localized text={name} /></span>
+              {#if notIntroduced}<span class="badge">{t(lang, "evolution.notIntroduced", { game })}</span>{/if}
+            </span>
+          {/snippet}
+          {#if current}
+            <div class="identity" aria-current="page">{@render identity()}</div>
+          {:else}
+            <a
+              class="identity"
+              href={resolve(
+                pokemonHref(lang, node.speciesId, {
+                  version,
+                  form: node.form?.identifier ?? null,
+                }).slice(1) as PathnameWithSearchOrHash,
+              )}
+            >{@render identity()}</a>
           {/if}
           {#if node.methods.length}
             {@render methodList(node.methods)}
@@ -258,9 +259,11 @@
     <p role="alert">{t(lang, "evolution.error")}</p>
     {#if onretry}<button type="button" onclick={onretry}>{t(lang, "state.retry")}</button>{/if}
   {:else if chain}
-    <p class="note">{evolutionText(lang, "scope")}</p>
-    {#if chain.applicability === "unresolved"}
-      <p class="note">{t(lang, "evolution.note", { game })}</p>
+    {#if embedded}
+      <p class="note">{evolutionText(lang, "scope")}</p>
+      {#if chain.applicability === "unresolved"}
+        <p class="note">{t(lang, "evolution.note", { game })}</p>
+      {/if}
     {/if}
     {#key currentKey}
       {@render branch(roots)}
@@ -273,9 +276,10 @@
 </section>
 
 <style>
-  .embedded {
+  section {
     min-width: 0;
     container: evolution / inline-size;
+  }
 
   .note { margin-block: 0.5rem; line-height: 1.6; overflow-wrap: anywhere; }
   .branches {
@@ -321,39 +325,34 @@
   .card {
     min-width: 0;
     max-width: 24rem;
-    border: var(--border-width) solid var(--border);
-    border-radius: var(--radius-panel);
-    padding: 1rem;
+    border: var(--border-width) solid var(--border-strong);
+    border-radius: 0;
     overflow-wrap: anywhere;
   }
+  .card.not-introduced { border-style: dashed; }
   .card.current {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    border-color: var(--page-text);
   }
   .identity {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     min-width: 0;
-    padding: 0;
+    min-height: 4rem;
+    padding: 0.5rem 0.625rem;
+    color: var(--page-text);
+    text-decoration: none;
   }
-  .identity > div {
-    min-width: 0;
+  a.identity:is(:hover, :focus-visible),
+  .current .identity {
+    background: var(--surface-inset, var(--surface-muted));
   }
-  .identity a,
-  .identity strong {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-size: 1rem;
-    font-weight: 600;
-    overflow-wrap: anywhere;
+  a.identity:focus-visible {
+    outline: var(--border-width) solid var(--focus-ring);
+    outline-offset: -2px;
   }
-  .identity a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
-    border-radius: 0;
-  }
+  .identity-text { display: grid; min-width: 0; gap: 0.125rem; }
+  .name { font: 1rem / 1.2 var(--font-display); }
   .dex {
     display: block;
     font-size: var(--data-label-size);
@@ -369,22 +368,20 @@
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
-  .current .identity .badge { color: var(--accent); }
   .methods {
-    margin-block-start: 0.5rem;
-    padding-block-start: 0.25rem;
     border-block-start: var(--border-width) solid var(--border);
   }
   .methods summary {
     cursor: pointer;
     min-height: 2.75rem;
     align-content: center;
-    padding-block: 0.5rem;
+    padding: 0.5rem 0.625rem;
     font-weight: 600;
+    color: var(--muted);
   }
   .methods summary:focus-visible {
     outline: 2px solid currentColor;
-    outline-offset: 4px;
+    outline-offset: -2px;
     border-radius: 0;
   }
   .methods[open] summary {
@@ -395,7 +392,7 @@
     font-weight: 600;
   }
   .method {
-    padding: 0;
+    padding-inline: 0.625rem;
     font-size: 0.875rem;
     line-height: 1.6;
   }
@@ -522,7 +519,7 @@
   }
   @media (max-width: 30rem) {
     .card {
-      padding: 0.75rem;
+      max-width: none;
     }
     .branch > .branches {
       margin-left: 0.35rem;
@@ -535,6 +532,5 @@
     .branch > .branches > .branch::after {
       width: 0.65rem;
     }
-  }
   }
 </style>
