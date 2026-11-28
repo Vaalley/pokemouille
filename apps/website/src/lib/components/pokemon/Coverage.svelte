@@ -58,10 +58,3 @@
   {/each}
 </section>
 
-<style>
-  section { min-width: 0; }
-  .note { max-width: 75ch; color: var(--muted); font-size: 0.875rem; line-height: 1.6; overflow-wrap: anywhere; }
-  h3 { margin-block: 1.25rem 0.5rem; font-size: 1rem; overflow-wrap: anywhere; }
-  ul { margin: 0.5rem 0 1rem; padding: 0; list-style: none; }
-  li { min-width: 0; padding-block: 0.625rem; border-block-end: var(--border-width) solid var(--border); font-size: 0.875rem; line-height: 1.6; overflow-wrap: anywhere; }
-</style>

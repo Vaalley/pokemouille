@@ -109,11 +109,11 @@
   .game-context strong { color: var(--page-text); font-weight: 600; }
   .mapping-list { display: grid; gap: 1.5rem; list-style: none; padding: 0; margin-block: 1rem 0; }
   .mapping-list > li { min-width: 0; }
-  .item-mapping + .item-mapping { padding-block-start: 1.5rem; border-block-start: 1px solid var(--border); }
+  .item-mapping + .item-mapping { padding-block-start: 1.5rem; border-block-start: var(--border-width) solid var(--border); }
   .move-mappings { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 0 1.5rem; }
   .resource-link { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; font-weight: 600; }
   .resource-link > span, .pokemon-list a > span { min-width: 0; }
-  .machine-link { display: flex; height: 100%; min-height: 2.75rem; padding: 0.625rem 0.25rem; border-block-end: 1px solid var(--border); text-decoration: none; }
+  .machine-link { display: flex; height: 100%; min-height: 2.75rem; padding: 0.625rem 0.25rem; border-block-end: var(--border-width) solid var(--border); text-decoration: none; }
   .machine-link:is(:hover, :focus-visible) { border-block-end-color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
   .machine-association { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: start; gap: 1rem 2rem; margin: 0; }
   .machine-association > div { min-width: 0; max-width: 100%; }
@@ -122,10 +122,10 @@
   .machine-association .resource-link { min-height: 2.75rem; }
   .learners-heading { margin-block: 1.25rem 0.75rem; font-size: var(--data-label-size); font-weight: 600; }
   .learners-heading span { color: var(--muted); font-size: inherit; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .learner-region { max-height: min(32rem, 65dvh); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-control); }
+  .learner-region { max-height: min(32rem, 65dvh); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0 0.75rem; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); }
   .pokemon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
   .pokemon-list li { min-width: 0; }
-  .pokemon-list a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; height: 100%; padding: 0.5rem 0.25rem; border-block-end: 1px solid var(--border); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+  .pokemon-list a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; height: 100%; padding: 0.5rem 0.25rem; border-block-end: var(--border-width) solid var(--border); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
   .pokemon-list a:is(:hover, :focus-visible) { border-block-end-color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
   .source-gap { max-width: var(--measure); color: var(--muted); font-size: var(--data-label-size); line-height: 1.6; }
 </style>

@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
+  import type { PathnameWithSearchOrHash } from "$app/types";
   import { LinkPreview } from "bits-ui";
   import type { ReferenceData, ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
   import { localize } from "../../../../../../packages/pokemon-data/src/localization.ts";
+  import { getSelectedVersion } from "#lib/components/GameSelector.svelte";
   import MatchupGroups from "#lib/components/MatchupGroups.svelte";
   import TypeBadge from "#lib/components/TypeBadge.svelte";
   import { defensiveMatchups } from "#lib/data/type-matchups.ts";
+  import { typesHref } from "#lib/data/type-selection.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { reasonText, t } from "#lib/i18n/pokemon.ts";
   import { t as typeText } from "#lib/i18n/types.ts";
@@ -15,6 +19,7 @@
     generationId: number;
     referenceTypes: ReferenceData["types"];
   } = $props();
+  const selectedVersion = getSelectedVersion();
   const defendingTypes = $derived(types.status === "available" ? types.value.map((type) => type.id) : []);
   const matchups = $derived(defensiveMatchups(defendingTypes, generationId));
   const groups = $derived([
@@ -31,30 +36,15 @@
 <section aria-labelledby="types-heading">
   <h2 id="types-heading" class="visually-hidden">{t(lang, "types.heading")}</h2>
   {#if types.status === "available"}
-    <!-- Both links share one hover region and one combined preview. -->
     <LinkPreview.Root openDelay={150} closeDelay={250}>
       <LinkPreview.Trigger>
         {#snippet child({ props })}
-          {@const { onfocus, onblur, "aria-haspopup": _hasPopup, "aria-expanded": expanded, "aria-controls": controls, ...groupProps } = props}
-          <div
-            {...groupProps}
-            role="group"
-            aria-labelledby="types-heading"
-            class="types"
-          >
-            {#each types.value as type (type.slot)}
-              <TypeBadge
-                typeId={type.id}
-                name={type.name}
-                {defendingTypes}
-                onfocus={(event) => { if (typeof onfocus === "function") onfocus(event); }}
-                onblur={(event) => { if (typeof onblur === "function") onblur(event); }}
-                aria-haspopup="dialog"
-                aria-expanded={expanded === "true"}
-                aria-controls={typeof controls === "string" ? controls : undefined}
-              />
+          <a {...props} class="types" href={resolve(typesHref(lang, defendingTypes, selectedVersion()) as PathnameWithSearchOrHash)}>
+            {#each types.value as type, index (type.slot)}
+              {#if index > 0}<span class="joiner">&amp;</span>{/if}
+              <TypeBadge typeId={type.id} name={type.name} linked={false} />
             {/each}
-          </div>
+          </a>
         {/snippet}
       </LinkPreview.Trigger>
       <LinkPreview.Portal>
@@ -75,8 +65,28 @@
 </section>
 
 <style>
-  section { min-width: 0; }
-  .types { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; max-width: 100%; }
+  .types {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.375rem;
+    padding-inline: 0.625rem;
+    min-height: 2.75rem;
+    border: var(--border-width) solid var(--border-strong);
+    color: var(--page-text);
+    text-decoration: none;
+  }
+  .types :global(.type-badge[data-type]) {
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+  }
+  .types :global(.type-badge[data-type] img) { filter: none; }
+  .types:hover,
+  .types[data-state="open"] { background: var(--accent-soft); }
+  .types:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .joiner { color: var(--muted); }
+
   :global(.type-matchups) {
     z-index: 60;
     width: min(30rem, calc(100vw - 1.5rem));
@@ -84,12 +94,7 @@
     overflow-y: auto;
     padding: 0.75rem;
     border: var(--border-width) solid var(--border-strong);
-    border-radius: var(--radius-panel);
     background: var(--surface);
     color: var(--page-text);
-    box-shadow: var(--popover-shadow);
   }
-  :global(.type-matchups h3) { margin: 0 0 0.75rem; font-size: 1rem; }
-  :global(.type-matchups h4) { margin-block: 0.75rem 0.375rem; font-size: var(--data-label-size); font-weight: 600; }
-  :global(.type-matchups .matchup-scope) { margin-block: 0.75rem 0; padding-block-start: 0.75rem; border-block-start: var(--border-width) solid var(--border); font-size: var(--data-label-size); color: var(--muted); }
 </style>

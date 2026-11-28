@@ -5,12 +5,9 @@
   import { page } from "$app/state";
   import type { PathnameWithSearchOrHash } from "$app/types";
   import type { GameOption } from "../../../../../packages/pokemon-data/src/index.ts";
-  import GameSelector, { setSelectedVersion } from "#lib/components/GameSelector.svelte";
-  import LanguageSwitcher from "#lib/components/LanguageSwitcher.svelte";
+  import GameSelector, { setRegisterGameAvailability, setSelectedVersion } from "#lib/components/GameSelector.svelte";
+  import type { ReadGameAvailability } from "#lib/components/GameSelector.svelte";
   import SearchDialog from "#lib/components/SearchDialog.svelte";
-  import SpriteSelector, { setSelectedSprite } from "#lib/components/SpriteSelector.svelte";
-  import ThemeSelector from "#lib/components/ThemeSelector.svelte";
-  import { spriteStyle } from "#lib/data/sprite-preference.ts";
   import { readPreference, resolveContext, writePreference } from "#lib/data/context.ts";
   import { getGames } from "#lib/data/loader.ts";
   import { t } from "#lib/i18n/messages.ts";
@@ -23,41 +20,29 @@
   let games = $state<GameOption[] | null>(null);
   let gamesFailed = $state(false);
   let savedVersion = $state<string | null>(null);
-  let selectedSprite = $state("official");
-  let spriteReady = $state(false);
   let browseOpen = $state(false);
   let moreOpen = $state(false);
-  let settingsOpen = $state(false);
 
   afterNavigate(() => {
     browseOpen = false;
     moreOpen = false;
-    settingsOpen = false;
   });
 
   function dismissHeader(event: PointerEvent) {
     if (event.target instanceof Element && event.target.closest(".header-disclosure, [data-select-content]")) return;
     browseOpen = false;
     moreOpen = false;
-    settingsOpen = false;
   }
 
   function escapeHeader(event: KeyboardEvent) {
     if (event.key !== "Escape" || event.defaultPrevented) return;
-    // A portalled select owns its first Escape; don't also dismiss its parent panel.
+    // A select menu handles Escape before the navigation disclosures.
     if (event.target instanceof Element && event.target.closest("[data-select-content]")) return;
     const summary = document.querySelector<HTMLElement>(".header-disclosure[open] > summary");
     if (!summary) return;
     browseOpen = false;
     moreOpen = false;
-    settingsOpen = false;
     summary.focus();
-  }
-  setSelectedSprite(() => spriteStyle(selectedSprite));
-
-  function selectSprite(next: string) {
-    selectedSprite = spriteStyle(next).id;
-    writePreference("sprite", selectedSprite);
   }
   const currentUrl = $derived(page.shallow?.url ?? page.url);
   // `detail` is the per-entry route under each section, so detail pages mark their section.
@@ -86,8 +71,6 @@
   // first client render show a disabled selector rather than a guessed default game.
   onMount(() => {
     savedVersion = readPreference("version");
-    selectedSprite = spriteStyle(readPreference("sprite")).id;
-    spriteReady = true;
     getGames().then(
       (loaded) => {
         games = loaded;
@@ -105,6 +88,10 @@
   );
 
   setSelectedVersion(() => version);
+
+  let readGameAvailability = $state.raw<ReadGameAvailability | null>(null);
+  setRegisterGameAvailability((read) => { readGameAvailability = read; });
+  const isPokemonDetail = $derived(page.route.id === "/[lang]/pokemon/[id]");
 
   // Pages whose content depends on the game keep explicit game choices shareable.
   const versionedRoutes: ReadonlySet<string> = new Set([
@@ -162,10 +149,11 @@
 {/snippet}
 
 <header class="site-header">
+  <div class="site-strip">
+    <GameSelector lang={data.lang} {games} value={version} onchange={selectVersion} error={gamesFailed}
+      {isPokemonDetail} availability={isPokemonDetail ? readGameAvailability?.() : null} />
+  </div>
   <div class="site-bar">
-    <a class="site-name" href={resolve(`${data.lang}/`)}>
-      {t(data.lang, "site.name")}<span class="site-mark" aria-hidden="true">.</span>
-    </a>
     <nav class="primary-navigation desktop-navigation" aria-label={navigation(data.lang, "label")}>
       <ul class="inline-list">
         {#each primarySections as section (section.key)}
@@ -183,30 +171,16 @@
         </li>
       </ul>
     </nav>
-    <SearchDialog lang={data.lang} {games} {version} />
     <details class="header-disclosure mobile-browse" name="header-panel" bind:open={browseOpen}>
       <summary>{navigation(data.lang, "browse")}</summary>
       <nav class="header-panel browse-navigation" aria-label={navigation(data.lang, "label")}>
         {@render browseLinks(sections)}
       </nav>
     </details>
-    <details class="header-disclosure settings-menu" name="header-panel" bind:open={settingsOpen}>
-      <summary>{t(data.lang, "site.settings")}</summary>
-      <div class="header-panel settings-panel" role="group" aria-label={t(data.lang, "site.controls")}>
-        <GameSelector
-          lang={data.lang}
-          {games}
-          value={version}
-          onchange={selectVersion}
-          error={gamesFailed}
-        />
-        <LanguageSwitcher lang={data.lang} />
-        <SpriteSelector lang={data.lang} {games} value={selectedSprite} ready={spriteReady && !!games} onchange={selectSprite} />
-        <ThemeSelector lang={data.lang} />
-      </div>
-    </details>
   </div>
 </header>
+
+<SearchDialog lang={data.lang} {games} {version} />
 
 <noscript>
   <p class="noscript-notice">{t(data.lang, "noscript.notice")}</p>

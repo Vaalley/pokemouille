@@ -76,7 +76,7 @@
   </div>
 </section>
 <style>
-  .page-header { padding-block-end: 1.25rem; border-block-end: 1px solid var(--border); }
+  .page-header { padding-block-end: 1.25rem; border-block-end: var(--border-width) solid var(--border); }
   .source-notes { max-width: var(--measure); margin-block: 1rem 2rem; overflow-wrap: anywhere; }
   .source-notes p { margin-block: 0.5rem; }
   .page-header nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0.375rem; overflow-wrap: anywhere; }
@@ -84,14 +84,14 @@
   h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
   .member-count { color: var(--muted); font: 500 0.875rem/1.6 var(--font-body); font-variant-numeric: tabular-nums; }
   .members, .member-table { min-width: 0; }
-  .member-table { max-width: 100%; max-height: min(42rem, 75vh); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border: 1px solid var(--border); border-radius: var(--radius-control); }
+  .member-table { max-width: 100%; max-height: min(42rem, 75vh); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); }
   .member-table:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
   table { width: 100%; min-width: 34rem; table-layout: fixed; border-collapse: separate; border-spacing: 0; overflow-wrap: anywhere; }
   th, td { text-align: start; vertical-align: top; padding: 0.875rem 1rem; }
-  thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-muted); border-block-end: 1px solid var(--border-strong); font-size: var(--data-label-size); font-weight: 600; }
+  thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-muted); border-block-end: var(--border-width) solid var(--border-strong); font-size: var(--data-label-size); font-weight: 600; }
   th:first-child { width: 26%; }
   tbody th { font-weight: 600; }
-  tbody tr + tr :is(th, td) { border-block-start: 1px solid var(--border); }
+  tbody tr + tr :is(th, td) { border-block-start: var(--border-width) solid var(--border); }
   tbody tr:hover, tbody tr:focus-within { background: var(--accent-soft); }
   .member-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0.25rem; }
   small { display: block; color: var(--muted); font-size: 0.8125rem; font-weight: normal; font-variant-numeric: tabular-nums; }

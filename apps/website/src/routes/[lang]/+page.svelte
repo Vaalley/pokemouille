@@ -409,25 +409,25 @@
   .catalogue-header { margin-block-end: 1.5rem; }
   .catalogue-header h1 { margin-block: 0 0.375rem; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; overflow-wrap: anywhere; }
   .catalogue-header p { max-width: 65ch; margin: 0; color: var(--muted); line-height: 1.5; }
-  .catalogue-filters { display: grid; min-width: 0; gap: 0; margin-block: 0 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+  .catalogue-filters { display: grid; min-width: 0; gap: 0; margin-block: 0 1rem; padding: 1rem; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
   .primary-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; align-items: end; }
   .filter-field { min-width: 0; align-content: end; }
   .filter-field label { line-height: 1.4; overflow-wrap: anywhere; }
-  .advanced-filters { min-width: 0; margin-block-start: 0.75rem; border-block-start: 1px solid var(--border); }
+  .advanced-filters { min-width: 0; margin-block-start: 0.75rem; border-block-start: var(--border-width) solid var(--border); }
   .advanced-filters > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-block-start: 0.25rem; cursor: pointer; list-style: none; }
   .advanced-filters > summary::-webkit-details-marker { display: none; }
-  .advanced-filters > summary::after { content: ""; width: 0.45rem; height: 0.45rem; margin-inline: auto 0.25rem; border-inline-end: 1px solid currentColor; border-block-end: 1px solid currentColor; transform: translateY(-0.125rem) rotate(45deg); }
+  .advanced-filters > summary::after { content: ""; width: 0.45rem; height: 0.45rem; margin-inline: auto 0.25rem; border-inline-end: var(--border-width) solid currentColor; border-block-end: var(--border-width) solid currentColor; transform: translateY(-0.125rem) rotate(45deg); }
   .advanced-filters[open] > summary::after { transform: translateY(0.125rem) rotate(225deg); }
   .filter-field label, .advanced-filters > summary { font-size: var(--data-label-size); font-weight: 600; }
   .filter-count { min-width: 1.5rem; padding: 0.125rem 0.375rem; border-radius: var(--radius-control); background: var(--accent-soft); color: var(--accent); text-align: center; font-size: var(--data-label-size); font-weight: 600; font-variant-numeric: tabular-nums; }
   .advanced-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-block: 0.75rem 1rem; }
-  .catalogue-filters :is(input, select), .toolbar-fields select { min-width: 0; width: 100%; min-height: 2.75rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--page-text); font: inherit; }
+  .catalogue-filters :is(input, select), .toolbar-fields select { min-width: 0; width: 100%; min-height: 2.75rem; padding: 0.6rem 0.75rem; border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--page-text); font: inherit; }
   .catalogue-filters :is(input, select):disabled, .toolbar-fields select:disabled { background: var(--surface-muted); color: var(--muted); cursor: not-allowed; }
   .results-summary { flex: 1 1 15rem; min-width: 0; display: grid; gap: 0.5rem; }
   .active-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; }
   .active-filters { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; min-width: 0; }
   .active-filters li { min-width: 0; max-width: 100%; }
-  .active-filter-bar button { min-height: 2.75rem; padding: 0.375rem 0.625rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--page-text); font: inherit; font-size: var(--data-label-size); cursor: pointer; }
+  .active-filter-bar button { min-height: 2.75rem; padding: 0.375rem 0.625rem; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--page-text); font: inherit; font-size: var(--data-label-size); cursor: pointer; }
   .active-filter-bar > button { border-color: transparent; background: transparent; color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; }
   .active-filter-bar button:hover { border-color: var(--accent); }
   .filter-chip { display: flex; align-items: center; gap: 0.75rem; max-width: 100%; text-align: start; overflow-wrap: anywhere; }
@@ -457,7 +457,7 @@
     gap: 0.25rem 0.75rem;
     height: 100%;
     padding: 0.875rem;
-    border: 1px solid var(--border);
+    border: var(--border-width) solid var(--border);
     border-radius: var(--radius-panel);
     background: var(--surface);
     color: var(--page-text);
@@ -488,14 +488,14 @@
   .pokemon-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
   .note { max-width: 75ch; color: var(--muted); font-size: var(--data-label-size); line-height: 1.5; }
   .note p { margin-block: 0.375rem; }
-  .catalogue-state { margin-block: 1rem 0; padding-block: 1.5rem; border-block: 1px solid var(--border); color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+  .catalogue-state { margin-block: 1rem 0; padding-block: 1.5rem; border-block: var(--border-width) solid var(--border); color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
   .catalogue-state p { max-width: 65ch; margin-block: 0 0.75rem; }
   .catalogue-state button { min-height: 2.75rem; padding: 0.5rem 0.75rem; }
-  .table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+  .table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
   .table-scroll:focus-visible { outline-offset: 3px; }
   .species-table { width: 100%; min-width: 62rem; border-collapse: separate; border-spacing: 0; }
-  .species-table caption { padding: 0.75rem; border-block-end: 1px solid var(--border); color: var(--muted); }
-  .species-table :is(th, td) { padding: 0.5rem 0.75rem; vertical-align: middle; border-block-end: 1px solid var(--border); }
+  .species-table caption { padding: 0.75rem; border-block-end: var(--border-width) solid var(--border); color: var(--muted); }
+  .species-table :is(th, td) { padding: 0.5rem 0.75rem; vertical-align: middle; border-block-end: var(--border-width) solid var(--border); }
   .species-table th[scope="row"] { min-width: 10rem; max-width: 16rem; font-weight: 600; overflow-wrap: anywhere; }
   .species-table th[scope="row"] a { display: inline-flex; align-items: center; min-height: 2.75rem; line-height: 1.4; }
   .species-table thead th { background: var(--surface-muted); font-size: var(--data-label-size); line-height: 1.4; }

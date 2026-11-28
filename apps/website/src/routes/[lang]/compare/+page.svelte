@@ -655,7 +655,7 @@
     display: inline-block;
     min-width: 4ch;
     padding: 0.125rem 0.25rem;
-    border: 1px solid transparent;
+    border: var(--border-width) solid transparent;
     border-radius: var(--radius-control);
     font-size: 1.125rem;
     line-height: 1.3;
@@ -665,7 +665,7 @@
   .value.highest { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
   .stat :global([data-meter-root]) { width: 100%; height: 0.5rem; border: 0; background: var(--surface-muted); }
   @media (forced-colors: active) {
-    .stat :global([data-meter-root]) { border: 1px solid CanvasText; }
+    .stat :global([data-meter-root]) { border: var(--border-width) solid CanvasText; }
     .stat :global(.meter-fill) { background: CanvasText; }
     .value.highest { outline: 1px solid Highlight; }
   }

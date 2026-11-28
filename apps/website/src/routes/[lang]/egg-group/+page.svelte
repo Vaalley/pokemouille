@@ -34,14 +34,14 @@
 </nav>
 
 <style>
-  .page-header { padding-block-end: 1.25rem; border-block-end: 1px solid var(--border); }
+  .page-header { padding-block-end: 1.25rem; border-block-end: var(--border-width) solid var(--border); }
   h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; overflow-wrap: anywhere; }
   .group-count { color: var(--muted); font: 500 1rem/1.6 var(--font-body); font-variant-numeric: tabular-nums; }
   .source-notes { max-width: var(--measure); margin-block: 1rem 1.75rem; }
   .source-notes p { margin: 0; }
   .group-directory { min-width: 0; }
   ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); column-gap: 2rem; padding: 0; margin: 0; list-style: none; }
-  li { min-width: 0; border-block-end: 1px solid var(--border); }
+  li { min-width: 0; border-block-end: var(--border-width) solid var(--border); }
   a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.25rem; height: 100%; padding: 0.75rem 0.25rem; font-weight: 600; overflow-wrap: anywhere; }
   a:hover { background: var(--accent-soft); }
   a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }

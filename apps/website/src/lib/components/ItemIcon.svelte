@@ -40,7 +40,7 @@
     width: 12px;
     height: 12px;
     border: var(--border-width) dashed currentColor;
-    border-radius: 3px;
+    border-radius: 0;
     opacity: 0.45;
   }
 </style>

@@ -186,7 +186,7 @@
 <style>
   .related { min-width: 0; }
   .result-count { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin-block: 1rem; font-size: var(--data-label-size); font-variant-numeric: tabular-nums; }
-  .related-window { max-height: min(38rem, 72dvh); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-control); }
+  .related-window { max-height: min(38rem, 72dvh); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0 0.75rem; border: var(--border-width) solid var(--border); border-radius: var(--radius-control); }
   .pokemon-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -198,7 +198,7 @@
   .pokemon-card {
     min-width: 0;
     padding: 0.75rem 0.25rem 1rem;
-    border-block-end: 1px solid var(--border);
+    border-block-end: var(--border-width) solid var(--border);
     overflow-wrap: anywhere;
   }
   .pokemon-card:has(a:is(:hover, :focus-visible)) { border-block-end-color: var(--accent); }

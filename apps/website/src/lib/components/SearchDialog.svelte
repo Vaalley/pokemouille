@@ -21,7 +21,6 @@
   let isOpen = $state(false);
   let input = $state<HTMLInputElement | null>(null);
   let query = $state("");
-  let shortcut = $state<{ label: string; keys: string } | null>(null);
   let Content = $state.raw<typeof SearchDialogContent | null>(null);
   let contentFailed = $state(false);
   let contentPending = false;
@@ -102,12 +101,6 @@
     isOpen = true;
   }
   onMount(() => {
-    // Keyboard hint only where a keyboard is likely; touch devices just tap the button.
-    if (matchMedia("(any-pointer: fine)").matches) {
-      shortcut = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
-        ? { label: "⌘K", keys: "Meta+K" }
-        : { label: "Ctrl+K", keys: "Control+K" };
-    }
     window.addEventListener("keydown", handleWindowKeydown);
     return () => window.removeEventListener("keydown", handleWindowKeydown);
   });
@@ -119,14 +112,6 @@
     if (!next) query = "";
   }}
 >
-  <Dialog.Trigger class="search-trigger" aria-keyshortcuts={shortcut?.keys}>
-    <svg class="search-trigger-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5" />
-      <path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-    </svg>
-    <span class="search-trigger-label">{t(lang, "search.label")}</span>
-    {#if shortcut}<kbd aria-hidden="true">{shortcut.label}</kbd>{/if}
-  </Dialog.Trigger>
   {#if Content}
     <Content
       {id}

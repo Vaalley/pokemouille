@@ -229,7 +229,7 @@
     margin-block: 0.375rem;
     padding: 0.5rem 0.625rem;
     min-height: 4rem;
-    border: 1px solid transparent;
+    border: var(--border-width) solid transparent;
     border-block-end-color: var(--border);
     border-radius: var(--radius-control);
     background: transparent;

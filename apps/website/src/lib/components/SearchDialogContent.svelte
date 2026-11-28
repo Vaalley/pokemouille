@@ -272,7 +272,7 @@
   .search-command > .search-feedback { padding: 1rem; border-radius: var(--radius-control); }
   .search-status { font-size: var(--data-label-size); }
   .search-command :global(.search-results) { padding: 0.25rem; }
-  .search-command :global(.search-results a[data-command-item]) { margin-block: 0.25rem; padding: 0.75rem; border: 1px solid transparent; border-radius: var(--radius-control); background: var(--surface); }
+  .search-command :global(.search-results a[data-command-item]) { margin-block: 0.25rem; padding: 0.75rem; border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--surface); }
   .search-command :global(.search-results a[data-command-item]:is([data-selected], :hover, :focus-visible)) { border-color: var(--accent); background: var(--accent-soft); outline: none; }
   .search-command :global(.search-results a[data-command-item]:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
   .search-result-icon { border-radius: var(--radius-control); background: var(--surface-muted); }

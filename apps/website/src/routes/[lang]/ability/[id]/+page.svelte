@@ -180,7 +180,7 @@
   .history-entry {
     min-width: 0;
     padding-block: 1rem;
-    border-block-end: 1px solid var(--border);
+    border-block-end: var(--border-width) solid var(--border);
     overflow-wrap: anywhere;
   }
 

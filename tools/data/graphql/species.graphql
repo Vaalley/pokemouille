@@ -220,7 +220,7 @@ query SpeciesPage($after: Int!, $limit: Int!) {
         versionGroupId: version_group_id
         learnMethodId: move_learn_method_id
         level
-        mastery
+        mastery: enhancement_level
         order
       }
       learnsetsCount: pokemonmoves_aggregate {

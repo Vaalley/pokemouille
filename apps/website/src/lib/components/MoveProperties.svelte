@@ -79,14 +79,14 @@
   .detail-panel p { margin: 0; overflow-wrap: anywhere; }
   .mechanic-group { margin-block-start: 1.75rem; }
   .flag-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1.5rem; padding: 0; margin: 0; list-style: none; }
-  .flag-list li { min-width: 0; padding-block: 0.625rem; border-block-end: 1px solid var(--border); font-size: var(--data-label-size); font-weight: 600; overflow-wrap: anywhere; }
+  .flag-list li { min-width: 0; padding-block: 0.625rem; border-block-end: var(--border-width) solid var(--border); font-size: var(--data-label-size); font-weight: 600; overflow-wrap: anywhere; }
   .properties { max-width: var(--measure); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0; }
   .properties dd { font-variant-numeric: tabular-nums; }
   .stat-changes dd { color: var(--accent); }
-  .metadata-raw { max-width: var(--measure); margin-block-start: 1.25rem; border-block: 1px solid var(--border); }
+  .metadata-raw { max-width: var(--measure); margin-block-start: 1.25rem; border-block: var(--border-width) solid var(--border); }
   .metadata-raw summary { min-height: 2.75rem; padding: 0.75rem 0.25rem; font-size: var(--data-label-size); font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
   .metadata-raw summary:hover { color: var(--accent); }
-  .metadata-raw[open] summary { border-block-end: 1px solid var(--border); }
+  .metadata-raw[open] summary { border-block-end: var(--border-width) solid var(--border); }
   .raw-content { min-width: 0; padding-block: 0.75rem 1rem; }
   .raw-content > .note { margin-block: 0 0.75rem; }
   @media (max-width: 32rem) {

@@ -185,7 +185,7 @@
   .attack-result > h3 { margin-block: 0 0.75rem; font-size: 1.125rem; }
   ul { list-style: none; padding: 0; }
   .pokemon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0 1.25rem; }
-  .pokemon-list li { min-width: 0; border-block-end: 1px solid var(--border); }
+  .pokemon-list li { min-width: 0; border-block-end: var(--border-width) solid var(--border); }
   .pokemon-list a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 0.25rem; border-radius: var(--radius-control); font-weight: 600; overflow-wrap: anywhere; text-decoration: none; }
   .pokemon-list a:hover { background: var(--accent-soft); text-decoration: underline; }
   .pokemon-list a > span { min-width: 0; }

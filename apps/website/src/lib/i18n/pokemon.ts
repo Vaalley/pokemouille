@@ -16,6 +16,7 @@ const en = {
   "identity.genus": "Category",
   "identity.introduced": "Introduced",
   "identity.generation": "Generation {number}",
+  "identity.introducedGeneration": "Introduced in Generation {number}",
   "identity.form": "Selected form",
   "identity.artworkAlt": "Artwork of {name}",
   "identity.artworkNote": "Illustration, not specific to the selected game.",
@@ -23,14 +24,8 @@ const en = {
   "identity.adjacent": "Neighbouring Pokémon",
   "identity.previous": "Previous: No. {number} {name}",
   "identity.next": "Next: No. {number} {name}",
-  "page.contents": "On this page",
-  "page.overview": "Overview",
-  "page.exploreStats": "Explore stats",
-  "page.compare": "Compare Pokémon",
 
   "sprites.heading": "Sprites",
-  "sprites.preference": "Default sprite",
-  "sprites.preferenceFallback": "{style} has no image for this form. Showing official artwork.",
   "sprites.mainMissing": "No image is available for this form.",
   "sprites.note":
     "Explore images of this form by category. The gallery’s game picker is independent of the page’s selected game. Only available images are shown.",
@@ -66,10 +61,6 @@ const en = {
   "sprites.missing": "No sprites are available for this form.",
   "sprites.loadError": "Couldn’t load this sprite.",
 
-  "context.game": "Game: {game}",
-  "context.source.url": "chosen in the link",
-  "context.source.preference": "your saved game",
-  "context.source.default": "default game",
   "context.rejected": "This link’s game, “{version}”, isn’t recognized. Showing {game} instead.",
   "context.mechanics":
     "Types, stats and abilities follow the selected game’s generation. Rules specific to a single game aren’t checked.",
@@ -113,7 +104,6 @@ const en = {
 
   "scope.current": "Current data, not specific to the selected game.",
 
-  "facts.heading": "Physical and species data",
   "facts.height": "Height",
   "facts.weight": "Weight",
   "facts.baseExperience": "Base experience",
@@ -122,10 +112,10 @@ const en = {
   "facts.genderSplit": "{female} female, {male} male",
   "facts.captureRate": "Capture rate",
   "facts.baseHappiness": "Base friendship",
-  "facts.baby": "Baby Pokémon",
   "facts.legendary": "Legendary",
   "facts.mythical": "Mythical",
   "facts.source": "Other raw data",
+  "facts.close": "Close",
   "facts.source.forms_switchable": "Forms switchable",
   "facts.source.growth_rate_id": "Growth rate (raw ID)",
   "facts.source.has_gender_differences": "Has gender differences",
@@ -262,6 +252,7 @@ const messages = {
     "identity.genus": "Catégorie",
     "identity.introduced": "Apparition",
     "identity.generation": "Génération {number}",
+    "identity.introducedGeneration": "Apparition en génération {number}",
     "identity.form": "Forme sélectionnée",
     "identity.artworkAlt": "Illustration de {name}",
     "identity.artworkNote": "Illustration, non propre au jeu sélectionné.",
@@ -269,15 +260,8 @@ const messages = {
     "identity.adjacent": "Pokémon voisins",
     "identity.previous": "Précédent : n° {number} {name}",
     "identity.next": "Suivant : n° {number} {name}",
-    "page.contents": "Sur cette page",
-    "page.overview": "Vue d’ensemble",
-    "page.exploreStats": "Voir les statistiques",
-    "page.compare": "Comparer",
 
     "sprites.heading": "Sprites",
-    "sprites.preference": "Sprite par défaut",
-    "sprites.preferenceFallback":
-      "Aucune image de cette forme pour « {style} ». Affichage de l’illustration officielle.",
     "sprites.mainMissing": "Aucune image n’est disponible pour cette forme.",
     "sprites.note":
       "Explorez les images de cette forme par catégorie. Le choix du jeu dans la galerie est indépendant du jeu sélectionné sur la page. Seules les images disponibles sont affichées.",
@@ -313,10 +297,6 @@ const messages = {
     "sprites.missing": "Aucun sprite n’est disponible pour cette forme.",
     "sprites.loadError": "Impossible de charger ce sprite.",
 
-    "context.game": "Jeu : {game}",
-    "context.source.url": "choisi dans le lien",
-    "context.source.preference": "votre jeu enregistré",
-    "context.source.default": "jeu par défaut",
     "context.rejected":
       "Le jeu « {version} » indiqué dans ce lien n’est pas reconnu. Affichage de {game} à la place.",
     "context.rejectedLink": "Ouvrir un lien vers cette page pour {game}",
@@ -363,7 +343,6 @@ const messages = {
 
     "scope.current": "Données actuelles, non propres au jeu sélectionné.",
 
-    "facts.heading": "Données physiques et d’espèce",
     "facts.height": "Taille",
     "facts.weight": "Poids",
     "facts.baseExperience": "Expérience de base",
@@ -372,10 +351,10 @@ const messages = {
     "facts.genderSplit": "{female} femelle, {male} mâle",
     "facts.captureRate": "Taux de capture",
     "facts.baseHappiness": "Amitié de base",
-    "facts.baby": "Pokémon bébé",
     "facts.legendary": "Légendaire",
     "facts.mythical": "Fabuleux",
     "facts.source": "Autres données brutes",
+    "facts.close": "Fermer",
     "facts.source.forms_switchable": "Formes interchangeables",
     "facts.source.growth_rate_id": "Courbe d’expérience (ID brut)",
     "facts.source.has_gender_differences": "Différences entre les sexes",
@@ -509,6 +488,7 @@ const messages = {
     "identity.genus": "分類",
     "identity.introduced": "初登場",
     "identity.generation": "第{number}世代",
+    "identity.introducedGeneration": "第{number}世代で初登場",
     "identity.form": "選択中のすがた",
     "identity.artworkAlt": "{name}のイラスト",
     "identity.artworkNote": "イメージ用のイラストです。選択したゲーム固有のものではありません。",
@@ -516,15 +496,8 @@ const messages = {
     "identity.adjacent": "前後のポケモン",
     "identity.previous": "前：No.{number} {name}",
     "identity.next": "次：No.{number} {name}",
-    "page.contents": "このページの内容",
-    "page.overview": "概要",
-    "page.exploreStats": "種族値を見る",
-    "page.compare": "ポケモンを比較",
 
     "sprites.heading": "スプライト",
-    "sprites.preference": "標準の画像",
-    "sprites.preferenceFallback":
-      "このすがたには「{style}」の画像がないため、公式イラストを表示しています。",
     "sprites.mainMissing": "このすがたの画像はありません。",
     "sprites.note":
       "このすがたの画像をカテゴリ別に表示します。ギャラリーのゲーム選択は、ページのゲーム選択とは独立しています。利用可能な画像だけを表示します。",
@@ -560,10 +533,6 @@ const messages = {
     "sprites.missing": "このすがたのスプライトはありません。",
     "sprites.loadError": "スプライトを読み込めませんでした。",
 
-    "context.game": "ゲーム：{game}",
-    "context.source.url": "リンクで指定",
-    "context.source.preference": "保存したゲーム",
-    "context.source.default": "既定のゲーム",
     "context.rejected":
       "このリンクのゲーム「{version}」は認識できません。代わりに{game}を表示しています。",
     "context.rejectedLink": "{game}でこのページのリンクを開く",
@@ -610,7 +579,6 @@ const messages = {
 
     "scope.current": "現在のデータです。選択したゲーム固有ではありません。",
 
-    "facts.heading": "からだと種族のデータ",
     "facts.height": "高さ",
     "facts.weight": "重さ",
     "facts.baseExperience": "基礎経験値",
@@ -619,10 +587,10 @@ const messages = {
     "facts.genderSplit": "メス {female}・オス {male}",
     "facts.captureRate": "捕捉率",
     "facts.baseHappiness": "なつき度の初期値",
-    "facts.baby": "ベイビィポケモン",
     "facts.legendary": "伝説のポケモン",
     "facts.mythical": "幻のポケモン",
     "facts.source": "その他の元データ",
+    "facts.close": "閉じる",
     "facts.source.forms_switchable": "すがたの切り替え",
     "facts.source.growth_rate_id": "経験値タイプ（内部ID）",
     "facts.source.has_gender_differences": "オスとメスの違い",

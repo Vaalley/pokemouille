@@ -215,7 +215,7 @@
           <div class="identity">
             <PokemonIcon speciesId={node.speciesId} />
             <div>
-              <span class="dex"><span class="sr-only">{evolutionText(lang, "dex")} </span>#{String(node.speciesId).padStart(4, "0")}</span>
+              <span class="dex"><span class="visually-hidden">{evolutionText(lang, "dex")} </span>#{String(node.speciesId).padStart(4, "0")}</span>
               {#if node.key === currentKey}
                 <strong aria-current="page"><Localized text={name} /></strong>
                 <span class="badge">{t(lang, "evolution.current")}</span>
@@ -246,7 +246,7 @@
   </ul>
 {/snippet}
 
-<section aria-labelledby={`${id}-heading`}>
+<section class:embedded aria-labelledby={`${id}-heading`}>
   {#if embedded}
     <h3 id={`${id}-heading`}>{t(lang, "evolution.heading")}</h3>
   {:else}
@@ -273,11 +273,10 @@
 </section>
 
 <style>
-  section {
+  .embedded {
     min-width: 0;
     container: evolution / inline-size;
-  }
-  h2 { margin-block: 0 1rem; }
+
   .note { margin-block: 0.5rem; line-height: 1.6; overflow-wrap: anywhere; }
   .branches {
     display: grid;
@@ -322,7 +321,7 @@
   .card {
     min-width: 0;
     max-width: 24rem;
-    border: 1px solid var(--border);
+    border: var(--border-width) solid var(--border);
     border-radius: var(--radius-panel);
     padding: 1rem;
     overflow-wrap: anywhere;
@@ -353,7 +352,7 @@
   .identity a:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: 0;
   }
   .dex {
     display: block;
@@ -386,7 +385,7 @@
   .methods summary:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: 0;
   }
   .methods[open] summary {
     margin-bottom: 0.625rem;
@@ -440,14 +439,6 @@
   code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   /* Use the component's available width, including when embedded on item pages.
      A parent occupies one column; its children stay grouped in the next. */
@@ -544,5 +535,6 @@
     .branch > .branches > .branch::after {
       width: 0.65rem;
     }
+  }
   }
 </style>

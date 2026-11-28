@@ -247,7 +247,7 @@
   legend { max-width: 100%; padding: 0; margin-block-end: 0.75rem; font-size: var(--data-label-size); font-weight: 600; overflow-wrap: anywhere; }
   .attack-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 0.4rem; }
   .attack-options label, .toggle { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
-  .attack-options label { min-width: 0; padding: 0.5rem 0.625rem; border: 1px solid var(--border-strong); background: var(--surface); border-radius: var(--radius-control); font-size: var(--data-label-size); font-weight: 600; }
+  .attack-options label { min-width: 0; padding: 0.5rem 0.625rem; border: var(--border-width) solid var(--border-strong); background: var(--surface); border-radius: var(--radius-control); font-size: var(--data-label-size); font-weight: 600; }
   .attack-options label > span { min-width: 0; overflow-wrap: anywhere; }
   .attack-options label > img { flex: 0 0 22px; }
   .attack-options label.chosen { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
@@ -262,15 +262,15 @@
   .result-panel > h3 { overflow-wrap: anywhere; }
   .result-panel > .note { margin-block: 0 1rem; }
   .figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0 1.25rem; }
-  .figures > div { min-width: 0; padding-block: 0.875rem; border-block-end: 1px solid var(--border); }
+  .figures > div { min-width: 0; padding-block: 0.875rem; border-block-end: var(--border-width) solid var(--border); }
   .figures dt { font-size: var(--data-label-size); font-weight: 600; }
   .figures dd { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .multiplier { display: inline-block; min-width: 3.25rem; padding: 0.1rem 0.4rem; border: 1px solid var(--border-strong); border-radius: 0; background: var(--surface); color: var(--page-text); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
+  .multiplier { display: inline-block; min-width: 3.25rem; padding: 0.1rem 0.4rem; border: var(--border-width) solid var(--border-strong); border-radius: 0; background: var(--surface); color: var(--page-text); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
   [data-effect="weak"] .multiplier { border-width: var(--border-width); background: var(--accent-soft); font-weight: 700; }
   [data-effect="resisted"] .multiplier { border-style: dashed; }
-  [data-effect="immune"] .multiplier { border-width: 3px; border-style: double; font-weight: 700; }
+  [data-effect="immune"] .multiplier { border-width: var(--border-width); border-style: double; font-weight: 700; }
   [data-effect="neutral"] .multiplier { border-color: transparent; background: transparent; color: var(--muted); }
-  details { margin: 0; border-block-end: 1px solid var(--border); }
+  details { margin: 0; border-block-end: var(--border-width) solid var(--border); }
   summary { min-height: 2.75rem; display: list-item; padding: 0.75rem 0.25rem; cursor: pointer; font-size: var(--data-label-size); font-weight: 600; overflow-wrap: anywhere; }
   .bucket-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; max-width: calc(100% - 1rem); vertical-align: middle; }
   .species-list { margin: 0; padding: 0.375rem 0 0.875rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.25rem 0.75rem; }
@@ -278,7 +278,7 @@
   .species-list a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem; border-radius: var(--radius-control); overflow-wrap: anywhere; }
   .species-list a:hover { background: var(--accent-soft); }
   .combinations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0; padding: 0; list-style: none; }
-  .combinations li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; padding: 0.75rem 0; border-block-end: 1px solid var(--border); }
+  .combinations li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; padding: 0.75rem 0; border-block-end: var(--border-width) solid var(--border); }
   .combinations .multiplier { margin-inline-start: auto; }
   .chart-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0; margin-block: 1rem; list-style: none; }
   .chart-legend li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.875rem; }
@@ -287,7 +287,7 @@
   .chart-scroll { width: 100%; max-width: 100%; max-height: 75vh; overflow: auto; border: 0; border-block: var(--border-width) solid var(--border-strong); border-radius: 0; isolation: isolate; }
   .chart { width: max-content; min-width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; }
   .chart caption { max-width: min(60ch, calc(100vw - 6rem)); text-align: start; padding: 0.75rem; font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
-  .chart :is(th, td) { padding: 0.4rem; border-block-end: 1px solid var(--border); border-inline-end: 1px solid var(--border); }
+  .chart :is(th, td) { padding: 0.4rem; border-block-end: var(--border-width) solid var(--border); border-inline-end: var(--border-width) solid var(--border); }
   .chart thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-muted); vertical-align: bottom; border-block-end: var(--border-width) solid var(--border-strong); }
   .chart th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface-muted); text-align: start; font-size: var(--data-label-size); font-weight: 600; border-inline-end: var(--border-width) solid var(--border-strong); }
   .chart th:first-child { min-width: 7rem; width: 8.5rem; max-width: 8.5rem; overflow-wrap: anywhere; }

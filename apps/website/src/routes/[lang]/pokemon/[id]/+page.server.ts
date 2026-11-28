@@ -12,7 +12,6 @@ import type {
 } from "../../../../../../../packages/pokemon-data/src/index.ts";
 import type { EvolutionForm } from "#lib/data/evolution-tree.ts";
 import { projectEvolutionForms } from "#lib/server/evolution-forms.ts";
-import { resolveMainSprite, spriteStyle } from "#lib/data/sprite-preference.ts";
 import { LANGUAGES, isLanguage } from "#lib/i18n/core.ts";
 import type { Language } from "#lib/i18n/core.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
@@ -75,12 +74,7 @@ function speciesSummary(speciesId: number, path: string) {
   if (!species[speciesId]) {
     const { genera, evolutionChainId, isLegendary, isMythical, varieties } =
       readJson<SpeciesRecord>(path);
-    const media = varieties.find((variety) => variety.isDefault)?.media;
-    const artwork = resolveMainSprite(
-      media?.sprites,
-      media?.artwork ?? null,
-      spriteStyle(null),
-    ).url;
+    const artwork = varieties.find((variety) => variety.isDefault)?.media.artwork ?? null;
     species[speciesId] = { genera, evolutionChainId, isLegendary, isMythical, artwork };
   }
   return species[speciesId];
