@@ -99,6 +99,7 @@ Game strip buttons and the All games generation headings use Pixelify Sans, with
 Stat-table headings can wrap on narrow screens; numeric ranges stay unbroken. This keeps translated headings from widening the entire page.
 
 Shared UI borders are 2px with square corners. Keyboard focus rings remain explicit, and shared content is capped at 90rem with responsive gutters.
+On desktop, scrollbars use a solid square thumb with a centered six-dot grip where the browser supports it. Touch and forced-colors modes retain native scrollbars.
 The game strip, navbar, and Pokémon overview share those gutters and the same content width. Language and theme sit at the strip’s right edge; header divider rules still span the viewport.
 The navbar uses compact Pixelify Sans tabs with a square 2px frame for the current section only. On narrow screens it collapses to a Browse menu with the same current-section marker.
 

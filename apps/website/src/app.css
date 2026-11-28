@@ -52,6 +52,64 @@ html {
   scrollbar-gutter: stable;
 }
 
+@media (pointer: fine) and (hover: hover) and (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 14px;
+      height: 14px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: var(--surface-muted);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid var(--border-strong);
+      border-radius: 0;
+      --grip-dot: radial-gradient(circle, var(--surface) 1px, transparent 1.25px);
+      background-color: var(--border-strong);
+      background-image:
+        var(--grip-dot), var(--grip-dot), var(--grip-dot), var(--grip-dot), var(--grip-dot),
+        var(--grip-dot);
+      background-position:
+        calc(50% - 2px) calc(50% - 4px),
+        calc(50% + 2px) calc(50% - 4px),
+        calc(50% - 2px) center,
+        calc(50% + 2px) center,
+        calc(50% - 2px) calc(50% + 4px),
+        calc(50% + 2px) calc(50% + 4px);
+      background-size: 4px 4px;
+      background-repeat: no-repeat;
+    }
+
+    ::-webkit-scrollbar-thumb:horizontal {
+      background-position:
+        calc(50% - 4px) calc(50% - 2px),
+        center calc(50% - 2px),
+        calc(50% + 4px) calc(50% - 2px),
+        calc(50% - 4px) calc(50% + 2px),
+        center calc(50% + 2px),
+        calc(50% + 4px) calc(50% + 2px);
+    }
+
+    ::-webkit-scrollbar-thumb:is(:hover, :active) {
+      border-color: var(--page-text);
+      background-color: var(--page-text);
+    }
+
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    :root {
+      scrollbar-color: var(--border-strong) var(--surface-muted);
+    }
+  }
+}
+
 body {
   margin: 0;
   background: var(--page-background);
