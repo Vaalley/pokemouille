@@ -277,6 +277,11 @@
         </div>
       {/if}
     {/snippet}
+    {#snippet calculations()}
+      {#if pokemon && game}
+        <Facts {lang} speciesFacts={pokemon.speciesFacts} game={gameName} mechanicsGame={{ generationId: pokemon.context.generationId, versionGroup: game.group.identifier }} />
+      {/if}
+    {/snippet}
     {#snippet form()}
       {#if view && pokemon && pokemon.forms.length > 1 && selectedForm}
         <FormSelector {lang} forms={pokemon.forms} varieties={view.record.varieties} selected={selectedForm.identifier} hrefFor={formHref} />
@@ -348,9 +353,6 @@
       </ul>
     {/if}
 
-    <div id="pokemon-facts" tabindex="-1">
-      <Facts {lang} speciesFacts={pokemon.speciesFacts} regionalDexNumbers={pokemon.regionalDexNumbers} game={gameName} mechanicsGame={{ generationId: pokemon.context.generationId, versionGroup: game.group.identifier }} />
-    </div>
     <div id="pokemon-abilities" tabindex="-1">
       <Abilities {lang} abilities={pokemon.abilities} games={groupName} />
     </div>

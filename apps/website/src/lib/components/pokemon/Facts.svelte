@@ -2,21 +2,16 @@
   import type { ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
   import { captureChance, eggSteps, type MechanicsGame } from "#lib/data/stat-formulas.ts";
   import type { Language } from "#lib/i18n/core.ts";
-  import { reasonText } from "#lib/i18n/pokemon.ts";
   import { t as calc } from "#lib/i18n/stat-calc.ts";
-  import { t as dex } from "#lib/i18n/regional-dex.ts";
-  import Localized from "./Localized.svelte";
 
   let {
     lang,
     speciesFacts,
-    regionalDexNumbers,
     game,
     mechanicsGame,
   }: {
     lang: Language;
     speciesFacts: ResolvedPokemon["speciesFacts"];
-    regionalDexNumbers: ResolvedPokemon["regionalDexNumbers"];
     game: string;
     mechanicsGame: MechanicsGame;
   } = $props();
@@ -39,26 +34,10 @@
   const hatch = $derived(eggSteps(mechanicsGame, hatchCounter));
 </script>
 
-<div>
-  <h2>{dex(lang, "heading", { game })}</h2>
-  {#if regionalDexNumbers.status === "available"}
-    <dl>
-      {#each regionalDexNumbers.value as entry (entry.pokedexId)}
-        <dt><Localized text={entry.name} /></dt>
-        <dd>{integer.format(entry.number)}</dd>
-      {/each}
-    </dl>
-  {:else if regionalDexNumbers.reason === "The source lists this species in no regional Pokédex of the selected game"}
-    <p>{dex(lang, "noEntry")}</p>
-  {:else if regionalDexNumbers.reason === "The source maps no regional Pokédex to the selected game"}
-    <p>{dex(lang, "noMapped")}</p>
-  {:else}
-    <p>{reasonText(lang, regionalDexNumbers.reason)}</p>
-  {/if}
-  <p class="note">{dex(lang, "scope")}</p>
-  {#if speciesFacts.status === "available" && capture}
-    <h2>{calc(lang, "calcHeading", { game })}</h2>
-    <dl>
+{#if capture}
+  <h3 class="raw-facts-heading">{calc(lang, "calcHeading", { game })}</h3>
+  <dl class="raw-facts-list">
+    <div>
       <dt>{calc(lang, "captureChance")}</dt>
       <dd>
         {#if capture.status === "not-computed"}
@@ -69,7 +48,9 @@
           {calc(lang, capture.approximate ? "captureApproximate" : "captureValue", { percent: chance.format(capture.min) })}
         {/if}
       </dd>
-      <dt>{calc(lang, "eggSteps")}</dt>
+    </div>
+    <div>
+      <dt>{calc(lang, hatch.status === "cycles-only" ? "eggCycles" : "eggSteps")}</dt>
       <dd>
         {#if hatch.status === "no-breeding"}
           {calc(lang, "eggNoBreeding")}
@@ -85,29 +66,43 @@
           })}
         {/if}
       </dd>
-    </dl>
-    {#if capture.status === "computed" || hatch.status === "computed"}
-      <p class="note">{calc(lang, "calcScope")}</p>
-    {/if}
-    {#if capture.status === "computed"}
-      <p class="note">{calc(lang, "captureAssumptions")}</p>
-      {#if capture.min !== capture.max}
-        <p class="note">{calc(lang, "captureHpRange")}</p>
+    </div>
+  </dl>
+  {#if capture.status === "computed" || hatch.status === "computed" || hatch.status === "cycles-only"}
+    <details class="calculation-notes">
+      <summary>{calc(lang, "methodology")}</summary>
+      {#if capture.status === "computed" || hatch.status === "computed"}
+        <p class="note">{calc(lang, "calcScope")}</p>
       {/if}
-      {#if capture.approximate}
-        <p class="note">{calc(lang, "captureRounding")}</p>
+      {#if capture.status === "computed"}
+        <p class="note">{calc(lang, "captureAssumptions")}</p>
+        {#if capture.min !== capture.max}
+          <p class="note">{calc(lang, "captureHpRange")}</p>
+        {/if}
+        {#if capture.approximate}
+          <p class="note">{calc(lang, "captureRounding")}</p>
+        {/if}
       {/if}
-    {/if}
-    {#if hatch.status === "computed"}
-      <p class="note">{calc(lang, "eggStepsNote")}</p>
-      {#each hatch.notes as note (note)}
-        <p class="note">
-          {calc(lang, note === "extra-cycle" ? "eggExtraCycle" : "eggSpecialDates")}
-        </p>
-      {/each}
-    {:else if hatch.status === "cycles-only"}
-      <p class="note">{calc(lang, "eggCyclesOnlyNote")}</p>
-    {/if}
+      {#if hatch.status === "computed"}
+        <p class="note">{calc(lang, "eggStepsNote")}</p>
+        {#each hatch.notes as note (note)}
+          <p class="note">
+            {calc(lang, note === "extra-cycle" ? "eggExtraCycle" : "eggSpecialDates")}
+          </p>
+        {/each}
+      {:else if hatch.status === "cycles-only"}
+        <p class="note">{calc(lang, "eggCyclesOnlyNote")}</p>
+      {/if}
+    </details>
   {/if}
-</div>
+{/if}
+
+<style>
+  .calculation-notes {
+    margin-block-start: 0.375rem;
+    font-size: 0.875rem;
+  }
+  .calculation-notes summary { cursor: pointer; }
+  .calculation-notes p { margin: 0.5rem 0 0; }
+</style>
 

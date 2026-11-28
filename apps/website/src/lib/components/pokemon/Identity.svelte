@@ -5,6 +5,7 @@
   import type { Language } from "#lib/i18n/core.ts";
   import { normalizeFlavorText } from "#lib/data/pokemon-history.ts";
   import { messageKey, t } from "#lib/i18n/pokemon.ts";
+  import { t as dex } from "#lib/i18n/regional-dex.ts";
   import Localized from "./Localized.svelte";
   import Cries from "./Cries.svelte";
 
@@ -23,6 +24,7 @@
     types,
     stats,
     form,
+    calculations,
     game,
   }: {
     lang: Language;
@@ -42,13 +44,33 @@
     types?: Snippet;
     stats?: Snippet;
     form?: Snippet;
+    calculations?: Snippet;
     game: string;
   } = $props();
   let failedArtwork = $state<string | null>(null);
+  let failedShinyArtwork = $state<string | null>(null);
+  let shinyIdentity = $state<string | null>(null);
+  const shinyArtwork = $derived.by(() => {
+    const sprites = pokemon?.speciesId === speciesId ? pokemon.media.sprites : null;
+    if (!artwork || !sprites || typeof sprites !== "object" || !("other" in sprites)) return null;
+    const other = sprites.other;
+    if (!other || typeof other !== "object" || !("official-artwork" in other)) return null;
+    const official = other["official-artwork"];
+    if (!official || typeof official !== "object" || !("front_shiny" in official)) return null;
+    const url = official.front_shiny;
+    return typeof url === "string" && url && url !== artwork && url !== failedShinyArtwork ? url : null;
+  });
+  const showingShiny = $derived(shinyArtwork !== null && shinyIdentity === identityKey);
+  const displayedArtwork = $derived(showingShiny ? shinyArtwork : artwork);
   const metres = $derived(new Intl.NumberFormat(lang, { style: "unit", unit: "meter", maximumFractionDigits: 1 }));
   const kilograms = $derived(new Intl.NumberFormat(lang, { style: "unit", unit: "kilogram", maximumFractionDigits: 1 }));
   const percent = $derived(new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: 1 }));
   const integer = $derived(new Intl.NumberFormat(lang));
+  const regionalNumbers = $derived(
+    pokemon?.speciesId === speciesId && pokemon.regionalDexNumbers.status === "available"
+      ? pokemon.regionalDexNumbers.value
+      : null,
+  );
   const entry = $derived.by(() => {
     const value = pokemon?.flavorText;
     return value?.status === "available"
@@ -79,15 +101,34 @@
 
     <div class="profile-media">
       <figure class="visual">
-        {#if artwork && artwork !== failedArtwork}
-          <img
-            src={artwork}
-            alt={t(lang, "sprites.alt", { name: (formName ?? name).text, view: t(lang, "sprites.official") })}
-            width="400"
-            height="400"
-            title={t(lang, "identity.artworkNote")}
-            onerror={() => { failedArtwork = artwork; }}
-          />
+        {#if displayedArtwork && displayedArtwork !== failedArtwork}
+          {@const image = displayedArtwork}
+          {#snippet artworkImage()}
+            <img
+              src={image}
+              alt={t(lang, "sprites.alt", { name: (formName ?? name).text, view: t(lang, showingShiny ? "sprites.shinyArtwork" : "sprites.official") })}
+              width="400"
+              height="400"
+              title={shinyArtwork ? undefined : t(lang, "identity.artworkNote")}
+              onerror={() => {
+                if (image === shinyArtwork) failedShinyArtwork = image;
+                else failedArtwork = image;
+              }}
+            />
+          {/snippet}
+          {#if shinyArtwork}
+            <button
+              class="shiny-toggle"
+              type="button"
+              aria-pressed={showingShiny}
+              aria-label={t(lang, "sprites.alt", { name: (formName ?? name).text, view: t(lang, "sprites.shinyArtwork") })}
+              onclick={() => { shinyIdentity = showingShiny ? null : identityKey; }}
+            >
+              {@render artworkImage()}
+            </button>
+          {:else}
+            {@render artworkImage()}
+          {/if}
         {:else if artwork !== undefined}
           <figcaption class="note" aria-live="polite">{t(lang, "sprites.mainMissing")}</figcaption>
         {/if}
@@ -116,18 +157,20 @@
         <div><dt>{t(lang, "facts.weight")}</dt><dd>{kilograms.format(value.weight / 10)}</dd></div>
       </dl>
     {/if}
-    {#if pokemon?.physical.status === "available" || pokemon?.speciesFacts.status === "available"}
+    {#if pokemon && (pokemon.physical.status === "available" || pokemon.speciesFacts.status === "available" || regionalNumbers?.length)}
       {#key identityKey}
         <Dialog.Root>
-          <Dialog.Trigger class="raw-facts-trigger">{t(lang, "facts.source")}</Dialog.Trigger>
+          <Dialog.Trigger class="raw-facts-trigger">{t(lang, "facts.moreData")}</Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay />
             <Dialog.Content class="raw-facts-dialog">
               <div class="raw-facts-header">
-                <Dialog.Title>{t(lang, "facts.source")}</Dialog.Title>
+                <Dialog.Title>{t(lang, "facts.moreData")}</Dialog.Title>
                 <Dialog.Close>{t(lang, "facts.close")}</Dialog.Close>
               </div>
-              <Dialog.Description class="raw-facts-scope">{t(lang, "scope.current")}</Dialog.Description>
+              {#if pokemon.physical.status === "available" || pokemon.speciesFacts.status === "available"}
+                <Dialog.Description class="raw-facts-scope">{t(lang, "scope.current")}</Dialog.Description>
+              {/if}
               <dl class="raw-facts-list">
                 {#if pokemon.physical.status === "available"}
                   {@const experience = pokemon.physical.value.baseExperience}
@@ -156,6 +199,18 @@
                   {/each}
                 {/if}
               </dl>
+              {@render calculations?.()}
+              {#if regionalNumbers?.length}
+                <h3 class="raw-facts-heading">{dex(lang, "recordedNumbers", { game })}</h3>
+                <dl class="raw-facts-list">
+                  {#each regionalNumbers as regional (regional.pokedexId)}
+                    <div>
+                      <dt><Localized text={regional.name} /></dt>
+                      <dd>{t(lang, "identity.numberValue", { number: String(regional.number).padStart(3, "0") })}</dd>
+                    </div>
+                  {/each}
+                </dl>
+              {/if}
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
@@ -188,6 +243,14 @@
   .profile-media { max-width: 25rem; }
   .visual { margin: 0.75rem 0; }
   .visual img { display: block; width: 100%; height: auto; }
+  .visual .shiny-toggle {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='-2 -2 24 24'%3E%3Cpath fill='%23ffd766' stroke='%23733d16' stroke-width='1.5' stroke-linejoin='round' d='M8 1l1.8 5.2L15 8l-5.2 1.8L8 15 6.2 9.8 1 8l5.2-1.8L8 1Zm7 10 1.1 3 2.9 1-2.9 1-1.1 3-1.1-3-2.9-1 2.9-1 1.1-3Z'/%3E%3C/svg%3E") 10 10, pointer;
+  }
   .dex-entry { margin: 1rem 0 0; }
   .dex-entry blockquote, .dex-entry p { margin: 0; }
   .dex-entry figcaption { margin-top: 0.4rem; font-size: var(--data-label-size); }
@@ -213,16 +276,17 @@
   .raw-facts-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .raw-facts-header :global([data-dialog-title]) { margin: 0; font-size: 1.125rem; }
   :global(.raw-facts-scope) { margin: 0.5rem 0 1rem; font-size: 0.875rem; color: var(--muted); }
-  .raw-facts-list { margin: 0; font-size: 0.875rem; }
-  .raw-facts-list div {
+  :global(.raw-facts-dialog .raw-facts-heading) { margin: 1rem 0 0.375rem; font-size: 0.875rem; }
+  :global(.raw-facts-dialog .raw-facts-list) { margin: 0; font-size: 0.875rem; }
+  :global(.raw-facts-dialog .raw-facts-list > div) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0.75rem;
     padding-block: 0.45rem;
     border-block-start: var(--border-width) solid var(--border);
   }
-  .raw-facts-list dt { color: var(--muted); }
-  .raw-facts-list dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+  :global(.raw-facts-dialog .raw-facts-list dt) { color: var(--muted); }
+  :global(.raw-facts-dialog .raw-facts-list dd) { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
 
   @media (max-width: 42rem) {
     .identity { grid-template-columns: minmax(0, 1fr); }

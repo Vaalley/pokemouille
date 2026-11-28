@@ -5,6 +5,7 @@ const en = {
   level: "Level {level}",
   range: "{min}–{max}",
   calcHeading: "Calculated for {game}",
+  methodology: "How these are calculated",
   calcScope:
     "Calculated with this game’s formulas from the current capture rate and Egg cycles above, which may differ from this game’s own values.",
   captureChance: "Capture chance",
@@ -28,7 +29,8 @@ const en = {
   eggExtraCycle:
     "In this generation, an Egg hatches one cycle after its counter reaches 0, so one extra cycle is counted.",
   eggSpecialDates: "In this game, Egg cycles are shorter on some special dates.",
-  eggCyclesOnly: "{cycles} Egg cycles",
+  eggCycles: "Egg cycles",
+  eggCyclesOnly: "{cycles} (steps not calculated)",
   eggCyclesOnlyNote:
     "Steps aren’t computed: the source hasn’t fully confirmed this game’s counter or hatching mechanics (including Egg Powers in Scarlet/Violet). Only the current source Egg cycles are shown.",
   eggNoBreeding: "No Eggs in this game",
@@ -38,6 +40,7 @@ const fr = {
   level: "Niveau {level}",
   range: "{min}–{max}",
   calcHeading: "Calculs pour {game}",
+  methodology: "Comment ces valeurs sont calculées",
   calcScope:
     "Calculés avec les formules de ce jeu à partir du taux de capture et des cycles d’éclosion actuels ci-dessus, qui peuvent différer des valeurs propres à ce jeu.",
   captureChance: "Chance de capture",
@@ -62,7 +65,8 @@ const fr = {
     "Dans cette génération, un Œuf éclot un cycle après que son compteur atteint 0 : un cycle supplémentaire est donc compté.",
   eggSpecialDates:
     "Dans ce jeu, les cycles d’éclosion sont plus courts à certaines dates spéciales.",
-  eggCyclesOnly: "{cycles} cycles d’éclosion",
+  eggCycles: "Cycles d’éclosion",
+  eggCyclesOnly: "{cycles} (pas non calculés)",
   eggCyclesOnlyNote:
     "Pas non calculés : la source n’a pas entièrement confirmé le compteur ou les mécaniques d’éclosion de ce jeu (dont les Bonus Œuf dans Écarlate/Violet). Seuls les cycles d’éclosion actuels de la source sont affichés.",
   eggNoBreeding: "Pas d’Œufs dans ce jeu",
@@ -72,6 +76,7 @@ const ja = {
   level: "レベル{level}",
   range: "{min}〜{max}",
   calcHeading: "{game}での計算",
+  methodology: "計算方法",
   calcScope:
     "上の現在の捕捉率と孵化サイクルから、このゲームの計算式で求めた値です。このゲーム固有の値とは異なる場合があります。",
   captureChance: "捕獲確率",
@@ -94,7 +99,8 @@ const ja = {
   eggExtraCycle:
     "この世代では、カウンターが0になった次のサイクルで孵化するため、1サイクル多く数えています。",
   eggSpecialDates: "このゲームでは、特定の日付に孵化サイクルが短くなります。",
-  eggCyclesOnly: "{cycles}サイクル",
+  eggCycles: "孵化サイクル",
+  eggCyclesOnly: "{cycles}（歩数は未計算）",
   eggCyclesOnlyNote:
     "参照元でこのゲームのカウンターや孵化の仕組み（スカーレット・バイオレットのタマゴパワーなど）が完全には確認されていないため、歩数は計算せず、現在のデータの孵化サイクルのみ表示しています。",
   eggNoBreeding: "このゲームにはタマゴがありません",
