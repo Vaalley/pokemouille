@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Button } from "bits-ui";
   import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import type { PathnameWithSearchOrHash } from "$app/types";
@@ -200,17 +199,11 @@
       : t(lang, "state.error.invalid");
   });
 
-  function selectForm(identifier: string) {
-    if (!context) return;
-    void goto(
-      href(
-        pokemonHref(lang, data.speciesId, {
-          version: context.version,
-          form: identifier === defaultForm ? null : identifier,
-        }),
-      ),
-      { reset: false },
-    );
+  function formHref(identifier: string) {
+    return href(pokemonHref(lang, data.speciesId, {
+      version: context?.version ?? null,
+      form: identifier === defaultForm ? null : identifier,
+    }));
   }
 
   const neighbours = $derived([
@@ -286,7 +279,7 @@
     {/snippet}
     {#snippet form()}
       {#if view && pokemon && pokemon.forms.length > 1 && selectedForm}
-        <FormSelector {lang} forms={pokemon.forms} selected={selectedForm.identifier} onselect={selectForm} />
+        <FormSelector {lang} forms={pokemon.forms} varieties={view.record.varieties} selected={selectedForm.identifier} hrefFor={formHref} />
       {/if}
     {/snippet}
   </Identity>

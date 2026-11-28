@@ -70,9 +70,6 @@
         </span>
       {/if}
     </div>
-    {#if formName}
-      <p class="selected-form"><span>{t(lang, "identity.form")}</span> <Localized text={formName} /></p>
-    {/if}
     <p class="identity-facts">
       {t(lang, "identity.introducedGeneration", { number: generationId })}{#if genus}
         <span class="identity-separator" aria-hidden="true">·</span><Localized text={genus} />
@@ -186,7 +183,7 @@
   h1 { margin: 0; font: 400 clamp(2rem, 4vw, 3rem) / 1.08 var(--font-display); }
   .dex-number { font-family: var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dex-number, .identity-rarity, .identity-facts, figcaption { color: var(--muted); }
-  .identity-facts, .selected-form { margin: 0.5rem 0; }
+  .identity-facts { margin: 0.5rem 0; }
   .identity-separator { margin-inline: 0.35em; }
   .profile-media { max-width: 25rem; }
   .visual { margin: 0.75rem 0; }
