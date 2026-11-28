@@ -96,6 +96,7 @@ Stat-table headings can wrap on narrow screens; numeric ranges stay unbroken. Th
 
 Shared UI borders are 2px with square corners. Keyboard focus rings remain explicit, and shared content is capped at 90rem with responsive gutters.
 The game strip, navbar, and Pokémon overview share those gutters and the same content width. Language and theme sit at the strip’s right edge; header divider rules still span the viewport.
+The navbar uses compact Pixelify Sans tabs with a square 2px frame for the current section only. On narrow screens it collapses to a Browse menu with the same current-section marker.
 
 Control outlines use `--border-strong`, separate from subtle decorative `--border` surfaces. The light and four dark palettes give header buttons, fields and inactive tabs stronger boundaries; hover/focus and selected states still use the accent. Keep control borders distinguishable on both `--surface` and `--surface-muted` when adjusting a palette.
 

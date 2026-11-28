@@ -160,11 +160,11 @@
           <li>{@render sectionLink(section)}</li>
         {/each}
         <li>
-          <details class="more-menu header-disclosure" name="header-panel" bind:open={moreOpen}>
-            <summary class:current={secondaryCurrent} aria-current={secondaryCurrent ? "true" : undefined}>
+          <details class="header-disclosure" name="header-panel" bind:open={moreOpen}>
+            <summary aria-current={secondaryCurrent ? "true" : undefined}>
               {navigation(data.lang, "more")}
             </summary>
-            <nav class="header-panel more-navigation" aria-label={navigation(data.lang, "more")}>
+            <nav class="header-panel" aria-label={navigation(data.lang, "more")}>
               {@render browseLinks(secondarySections)}
             </nav>
           </details>
@@ -173,7 +173,7 @@
     </nav>
     <details class="header-disclosure mobile-browse" name="header-panel" bind:open={browseOpen}>
       <summary>{navigation(data.lang, "browse")}</summary>
-      <nav class="header-panel browse-navigation" aria-label={navigation(data.lang, "label")}>
+      <nav class="header-panel" aria-label={navigation(data.lang, "label")}>
         {@render browseLinks(sections)}
       </nav>
     </details>
