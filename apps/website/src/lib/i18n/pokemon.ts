@@ -99,7 +99,6 @@ const en = {
 
   "abilities.heading": "Abilities",
   "abilities.hidden": "Hidden ability",
-  "abilities.gameText": "In-game description ({games})",
 
   "scope.current": "Current data, not specific to the selected game.",
 
@@ -337,7 +336,6 @@ const messages = {
 
     "abilities.heading": "Talents",
     "abilities.hidden": "Talent caché",
-    "abilities.gameText": "Description en jeu ({games})",
 
     "scope.current": "Données actuelles, non propres au jeu sélectionné.",
 
@@ -572,7 +570,6 @@ const messages = {
 
     "abilities.heading": "特性",
     "abilities.hidden": "隠れ特性",
-    "abilities.gameText": "ゲーム内の説明（{games}）",
 
     "scope.current": "現在のデータです。選択したゲーム固有ではありません。",
 

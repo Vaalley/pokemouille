@@ -23,6 +23,7 @@
     identityKey,
     types,
     stats,
+    abilities,
     form,
     calculations,
     game,
@@ -43,6 +44,7 @@
     identityKey: string;
     types?: Snippet;
     stats?: Snippet;
+    abilities?: Snippet;
     form?: Snippet;
     calculations?: Snippet;
     game: string;
@@ -217,6 +219,7 @@
       {/key}
     {/if}
     {@render stats?.()}
+    {@render abilities?.()}
   </div>
 </header>
 

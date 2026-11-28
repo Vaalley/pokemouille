@@ -277,6 +277,13 @@
         </div>
       {/if}
     {/snippet}
+    {#snippet abilities()}
+      {#if pokemon}
+        <div id="pokemon-abilities" tabindex="-1">
+          <Abilities {lang} abilities={pokemon.abilities} games={groupName} />
+        </div>
+      {/if}
+    {/snippet}
     {#snippet calculations()}
       {#if pokemon && game}
         <Facts {lang} speciesFacts={pokemon.speciesFacts} game={gameName} mechanicsGame={{ generationId: pokemon.context.generationId, versionGroup: game.group.identifier }} />
@@ -353,9 +360,6 @@
       </ul>
     {/if}
 
-    <div id="pokemon-abilities" tabindex="-1">
-      <Abilities {lang} abilities={pokemon.abilities} games={groupName} />
-    </div>
     <div id="pokemon-dex" tabindex="-1">
       <Dex {lang} flavorText={pokemon.flavorText} flavorTexts={view.record.flavorTexts} references={view.references} versionId={pokemon.context.versionId} formShared={!isDefaultForm} />
     </div>
