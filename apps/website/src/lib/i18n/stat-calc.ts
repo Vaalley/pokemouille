@@ -2,24 +2,8 @@ import { createTranslator } from "./core.ts";
 import type { Language } from "./core.ts";
 
 const en = {
-  rangesHeading: "Stat ranges",
-  rangesCaption: "Lowest and highest possible stats in {game}",
   level: "Level {level}",
   range: "{min}–{max}",
-  rangesModern:
-    "Lowest: IV 0, no EVs and a hindering Nature. Highest: IV 31, 252 EVs and a beneficial Nature. Nature doesn’t affect HP.",
-  rangesClassic:
-    "Lowest: DV 0 and no stat experience. Highest: DV 15 and full stat experience (65,535). There are no Natures in this generation.",
-  rangesIndependent:
-    "Each range is for one stat independently, not a spread achievable in every stat at once.",
-  rangesShedinja: "A Pokémon with a base HP of 1 always has exactly 1 HP.",
-  rangesGoPower:
-    "Stat ranges aren’t computed for {game}: this game replaces EVs with its own stat bonus (Go Power) and adds a friendship bonus.",
-  rangesEffortLevels:
-    "Stat ranges aren’t computed for {game}: this game calculates stats with effort levels instead of EVs.",
-  rangesSpecialGame:
-    "Stat ranges aren’t computed for {game}: we don’t have a verified formula for this game’s mechanics.",
-
   calcHeading: "Calculated for {game}",
   calcScope:
     "Calculated with this game’s formulas from the current capture rate and Egg cycles above, which may differ from this game’s own values.",
@@ -51,24 +35,8 @@ const en = {
   eggNotRecorded: "Egg cycles not recorded",
 };
 const fr = {
-  rangesHeading: "Fourchettes de statistiques",
-  rangesCaption: "Statistiques minimales et maximales possibles dans {game}",
   level: "Niveau {level}",
   range: "{min}–{max}",
-  rangesModern:
-    "Minimum : IV 0, aucun EV et une nature défavorable. Maximum : IV 31, 252 EV et une nature favorable. La nature n’affecte pas les PV.",
-  rangesClassic:
-    "Minimum : DV 0 et aucune expérience de statistique. Maximum : DV 15 et expérience de statistique complète (65 535). Les natures n’existent pas dans cette génération.",
-  rangesIndependent:
-    "Chaque fourchette concerne une seule statistique indépendamment : tous les maximums ne sont pas réalisables à la fois.",
-  rangesShedinja: "Un Pokémon avec 1 PV de base a toujours exactement 1 PV.",
-  rangesGoPower:
-    "Fourchettes non calculées pour {game} : ce jeu remplace les EV par son propre bonus de statistiques (Go Power) et ajoute un bonus d’amitié.",
-  rangesEffortLevels:
-    "Fourchettes non calculées pour {game} : ce jeu calcule les statistiques avec des niveaux d’effort au lieu des EV.",
-  rangesSpecialGame:
-    "Fourchettes non calculées pour {game} : nous n’avons pas de formule vérifiée pour les mécaniques de ce jeu.",
-
   calcHeading: "Calculs pour {game}",
   calcScope:
     "Calculés avec les formules de ce jeu à partir du taux de capture et des cycles d’éclosion actuels ci-dessus, qui peuvent différer des valeurs propres à ce jeu.",
@@ -101,24 +69,8 @@ const fr = {
   eggNotRecorded: "Cycles d’éclosion non renseignés",
 } satisfies Record<keyof typeof en, string>;
 const ja = {
-  rangesHeading: "能力値の範囲",
-  rangesCaption: "{game}での能力値の最小値と最大値",
   level: "レベル{level}",
   range: "{min}〜{max}",
-  rangesModern:
-    "最小：個体値0、努力値なし、下降補正の性格。最大：個体値31、努力値252、上昇補正の性格。HPは性格の影響を受けません。",
-  rangesClassic:
-    "最小：個体値（DV）0、基礎ポイントなし。最大：個体値15、基礎ポイント最大（65,535）。この世代には性格がありません。",
-  rangesIndependent:
-    "各範囲は能力ごとに独立した値です。すべての能力を同時に最大値にできるわけではありません。",
-  rangesShedinja: "HPの種族値が1のポケモンは、HPが常に1です。",
-  rangesGoPower:
-    "{game}では能力値の範囲を計算していません。このゲームでは努力値の代わりに独自の能力ボーナス（AV）があり、なつき度によるボーナスも加わります。",
-  rangesEffortLevels:
-    "{game}では能力値の範囲を計算していません。このゲームでは努力値の代わりにがんばレベルで能力値が決まります。",
-  rangesSpecialGame:
-    "{game}では能力値の範囲を計算していません。このゲームの仕様に合った計算式を確認できていないためです。",
-
   calcHeading: "{game}での計算",
   calcScope:
     "上の現在の捕捉率と孵化サイクルから、このゲームの計算式で求めた値です。このゲーム固有の値とは異なる場合があります。",

@@ -58,7 +58,7 @@ Layout and theme colours are shared through `apps/website/src/app.css`: `.page-h
 
 The site uses neutral dark and light palettes, with dark as the default. A single theme button in the strip shows the active theme’s Pokémon sprite from the selected game’s generation, or a text label when no pair is defined. The choice is saved in the browser and applied before first paint. Forced-colour mode restores system colours.
 
-Pokémon detail pages open with a two-column overview card, stacked on narrow screens. The card combines the pixel-font name, official artwork, cry playback, and the selected game's Pokédex entry with grouped types, height and weight, and a compact base-stat table. Other raw data opens a dialog beneath height and weight for supplementary and source facts. Regional Pokédex numbers and calculated figures remain below the card; neighboring Pokémon links sit above it.
+Pokémon detail pages open with a two-column overview card, stacked on narrow screens. The name, National Dex number, and section headings use Pixelify Sans. Height and weight sit under the type badge, followed by the Other raw data dialog trigger. The base-stat heading shows the selected generation; the table includes Level 50 and 100 ranges where supported and scrolls within its frame on narrow screens. Regional Pokédex numbers and calculated figures remain below the card; neighboring Pokémon links sit above it.
 
 Typography uses Inter for body text, controls, headings and data, with system sans-serif fonts covering Japanese and remote-font failures.
 

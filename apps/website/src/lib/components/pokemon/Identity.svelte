@@ -171,7 +171,7 @@
 <style>
   .identity {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(52%, 28rem)) minmax(0, 1fr);
     gap: clamp(1.5rem, 3vw, 2rem);
     padding-block: clamp(1rem, 3vw, 2rem);
   }
@@ -184,7 +184,7 @@
   }
 
   h1 { margin: 0; font: 400 clamp(2rem, 4vw, 3rem) / 1.08 var(--font-display); }
-  .dex-number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dex-number { font-family: var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dex-number, .identity-rarity, .identity-facts, figcaption { color: var(--muted); }
   .identity-facts, .selected-form { margin: 0.5rem 0; }
   .identity-separator { margin-inline: 0.35em; }
@@ -195,7 +195,7 @@
   .dex-entry blockquote, .dex-entry p { margin: 0; }
   .dex-entry figcaption { margin-top: 0.4rem; font-size: var(--data-label-size); }
 
-  .summary { display: grid; align-content: start; gap: 1rem; }
+  .summary { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; }
   .quick-facts { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin: 0; font-size: 0.875rem; }
   .quick-facts div { display: flex; flex-wrap: wrap; gap: 0 0.35rem; }
   .quick-facts dt { color: var(--muted); }

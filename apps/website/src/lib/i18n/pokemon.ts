@@ -91,7 +91,6 @@ const en = {
   "types.heading": "Types",
 
   "stats.heading": "Base stats",
-  "stats.caption": "Base stats in {game}",
   "stats.stat": "Stat",
   "stats.base": "Base",
   "stats.effort": "Effort yield",
@@ -330,7 +329,6 @@ const messages = {
     "types.heading": "Types",
 
     "stats.heading": "Statistiques de base",
-    "stats.caption": "Statistiques de base dans {game}",
     "stats.stat": "Statistique",
     "stats.base": "Base",
     "stats.effort": "Points d’effort donnés",
@@ -566,7 +564,6 @@ const messages = {
     "types.heading": "タイプ",
 
     "stats.heading": "種族値",
-    "stats.caption": "{game}での種族値",
     "stats.stat": "能力",
     "stats.base": "種族値",
     "stats.effort": "得られる努力値",

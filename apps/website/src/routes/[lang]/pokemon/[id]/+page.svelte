@@ -280,7 +280,7 @@
     {#snippet stats()}
       {#if pokemon && game}
         <div id="pokemon-stats" tabindex="-1">
-          <Stats {lang} stats={pokemon.stats} game={gameName} mechanicsGame={{ generationId: pokemon.context.generationId, versionGroup: game.group.identifier }} />
+          <Stats {lang} stats={pokemon.stats} mechanicsGame={{ generationId: pokemon.context.generationId, versionGroup: game.group.identifier }} />
         </div>
       {/if}
     {/snippet}
@@ -412,6 +412,11 @@
     overflow-wrap: anywhere;
   }
 
+  article :global(h2:not(.visually-hidden)) {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
   article > nav ul {
     display: flex;
     flex-wrap: wrap;
@@ -422,6 +427,17 @@
     font-size: 0.875rem;
     justify-content: space-between;
   }
+
+  article > nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.625rem;
+    border: var(--border-width) solid var(--border-strong);
+    text-decoration: none;
+  }
+
+  article > nav a:hover { background: var(--accent-soft); }
 
   article :global(.type-badge[data-type]) {
     border: var(--border-width) solid var(--border-strong);

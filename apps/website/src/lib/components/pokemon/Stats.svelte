@@ -6,6 +6,7 @@
   import { scrollable } from "#lib/actions/scrollable.ts";
   import { RANGE_LEVELS, statRanges, type MechanicsGame, type StatBounds } from "#lib/data/stat-formulas.ts";
   import type { Language } from "#lib/i18n/core.ts";
+  import { t as site } from "#lib/i18n/messages.ts";
   import { reasonText, t } from "#lib/i18n/pokemon.ts";
   import { t as calc } from "#lib/i18n/stat-calc.ts";
   import Localized from "./Localized.svelte";
@@ -13,12 +14,10 @@
   let {
     lang,
     stats,
-    game,
     mechanicsGame,
   }: {
     lang: Language;
     stats: ResolvedPokemon["stats"];
-    game: string;
     mechanicsGame: MechanicsGame;
   } = $props();
 
@@ -28,9 +27,6 @@
   // The page supplies the exact game used to resolve these historical base stats.
   const ranges = $derived(
     stats.status === "available" ? statRanges(mechanicsGame, stats.value) : null,
-  );
-  const hasUnitHp = $derived(
-    stats.status === "available" && stats.value.some((stat) => stat.id === 1 && stat.value === 1),
   );
   const integer = $derived(new Intl.NumberFormat(lang));
   const bounds = (value: StatBounds) =>
@@ -49,23 +45,30 @@
 {/snippet}
 
 <section aria-labelledby="stats-heading">
-  <h2 id="stats-heading">{t(lang, "stats.heading")}</h2>
+  <h2 id="stats-heading">
+    {t(lang, "stats.heading")} <span aria-hidden="true">·</span>
+    {site(lang, "game.generationShort", { number: mechanicsGame.generationId })}
+  </h2>
   {#if stats.status === "available"}
     {#if stats.value.some((stat) => stat.id === SPECIAL_STAT_ID)}
       <p class="note">{t(lang, "stats.special")}</p>
     {/if}
     <div class="table-scroll" role="region" aria-labelledby="stats-heading" use:scrollable>
-    <table>
-      <caption>{t(lang, "stats.caption", { game })}</caption>
+    <table aria-labelledby="stats-heading">
       <thead>
         <tr>
           <th scope="col">{t(lang, "stats.stat")}</th>
           <th scope="col" class="base">{t(lang, "stats.base")}</th>
           <th scope="col" class="numeric">{t(lang, "stats.effort")}</th>
+          {#if ranges?.status === "computed"}
+            {#each RANGE_LEVELS as level (level)}
+              <th scope="col" class="numeric">{calc(lang, "level", { level })}</th>
+            {/each}
+          {/if}
         </tr>
       </thead>
       <tbody>
-        {#each stats.value as stat (stat.id)}
+        {#each stats.value as stat, index (stat.id)}
           <tr data-stat={stat.id}>
             <th scope="row">{@render statName(stat)}</th>
             <td class="base">
@@ -80,6 +83,11 @@
               </div>
             </td>
             <td class="numeric">{stat.effort}</td>
+            {#if ranges?.status === "computed"}
+              {#each RANGE_LEVELS as level (level)}
+                <td class="numeric range-value">{bounds(ranges.rows[index]!.levels[level])}</td>
+              {/each}
+            {/if}
           </tr>
         {/each}
       </tbody>
@@ -87,71 +95,31 @@
         <tr>
           <th scope="row">{t(lang, "stats.total")}</th>
           <td class="base"><span class="value">{integer.format(stats.value.reduce((sum, stat) => sum + stat.value, 0))}</span></td>
-          <td></td>
+          <td colspan={ranges?.status === "computed" ? 1 + RANGE_LEVELS.length : 1}></td>
         </tr>
       </tfoot>
     </table>
     </div>
-    {#if ranges}
-      <details>
-        <summary>{calc(lang, "rangesHeading")}</summary>
-    {#if ranges?.status === "computed"}
-      <div class="calculated-ranges">
-      <h3 class="visually-hidden" id="stat-ranges-heading">{calc(lang, "rangesHeading")}</h3>
-      <div class="table-scroll" role="region" aria-labelledby="stat-ranges-heading" use:scrollable>
-      <table class="ranges">
-        <caption>{calc(lang, "rangesCaption", { game })}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t(lang, "stats.stat")}</th>
-            {#each RANGE_LEVELS as level (level)}
-              <th scope="col" class="numeric">{calc(lang, "level", { level })}</th>
-            {/each}
-          </tr>
-        </thead>
-        <tbody>
-          {#each stats.value as stat, index (stat.id)}
-            {@const row = ranges.rows[index]!}
-            <tr>
-              <th scope="row">{@render statName(stat)}</th>
-              {#each RANGE_LEVELS as level (level)}
-                <td class="numeric">{bounds(row.levels[level])}</td>
-              {/each}
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-      </div>
-      <p class="note">{calc(lang, ranges.formula === "classic" ? "rangesClassic" : "rangesModern")}</p>
-      <p class="note">{calc(lang, "rangesIndependent")}</p>
-      {#if ranges.formula === "modern" && hasUnitHp}
-        <p class="note">{calc(lang, "rangesShedinja")}</p>
-      {/if}
-      </div>
-    {:else if ranges?.status === "not-computed"}
-      <p class="note">
-        {calc(
-          lang,
-          ranges.reason === "go-power"
-            ? "rangesGoPower"
-            : ranges.reason === "effort-levels"
-              ? "rangesEffortLevels"
-              : "rangesSpecialGame",
-          { game },
-        )}
-      </p>
-    {/if}
-      </details>
-    {/if}
   {:else}
     <p>{reasonText(lang, stats.reason)}</p>
   {/if}
 </section>
 
 <style>
-  h2 { margin: 0 0 0.5rem; font-size: 1.125rem; }
+  section {
+    border: var(--border-width) solid var(--border-strong);
+  }
+  h2 {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-block-end: var(--border-width) solid var(--border-strong);
+    background: var(--page-background);
+    font: 400 1.125rem / 1.25 var(--font-display);
+  }
+  section > :not(h2) { margin-inline: 0.625rem; }
   table { width: 100%; font-size: 0.875rem; }
-  th, td { padding-inline-end: 0.5rem; }
+  th, td { padding-inline-end: 0.5rem; overflow-wrap: normal; }
+  .range-value { white-space: nowrap; }
   .stat-measure { display: flex; align-items: center; gap: 0.25rem; }
   .value { font-variant-numeric: tabular-nums; }
   .stat-measure .value { min-inline-size: 3.25ch; }
@@ -190,6 +158,5 @@
       background: linear-gradient(to right, var(--matrix-fill) var(--stat-fill), GrayText 0);
     }
   }
-  details { margin-top: 0.75rem; font-size: 0.875rem; }
 </style>
 
