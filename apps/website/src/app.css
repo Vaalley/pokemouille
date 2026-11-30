@@ -52,6 +52,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+html:has(.site-strip) {
+  scroll-padding-block-start: var(--site-strip-height, calc(2.5rem + var(--border-width)));
+}
+
 @media (pointer: fine) and (hover: hover) and (forced-colors: none) {
   @supports selector(::-webkit-scrollbar) {
     ::-webkit-scrollbar {
@@ -381,6 +385,10 @@ main p {
 }
 
 .site-strip {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 35;
+  background: var(--page-background);
   border-block-end: var(--border-width) solid var(--border);
 }
 

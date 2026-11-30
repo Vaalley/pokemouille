@@ -107,7 +107,6 @@
     border: 0;
     background: transparent;
   }
-  .types :global(.type-badge[data-type] img) { filter: none; }
   .types:hover,
   .types[data-state="open"] { background: var(--accent-soft); }
   .types:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

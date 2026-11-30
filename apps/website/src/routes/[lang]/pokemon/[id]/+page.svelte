@@ -450,8 +450,4 @@
     border: var(--border-width) solid var(--border-strong);
     background: transparent;
   }
-
-  article :global(.type-badge img) {
-    filter: grayscale(1);
-  }
 </style>

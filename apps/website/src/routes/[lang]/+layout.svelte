@@ -22,6 +22,14 @@
   let savedVersion = $state<string | null>(null);
   let browseOpen = $state(false);
   let moreOpen = $state(false);
+  let stripHeight = $state(0);
+
+  $effect(() => {
+    if (!stripHeight) return;
+    const root = document.documentElement;
+    root.style.setProperty("--site-strip-height", `${stripHeight}px`);
+    return () => root.style.removeProperty("--site-strip-height");
+  });
 
   afterNavigate(() => {
     browseOpen = false;
@@ -148,11 +156,11 @@
   </ul>
 {/snippet}
 
+<div class="site-strip" bind:offsetHeight={stripHeight}>
+  <GameSelector lang={data.lang} {games} value={version} onchange={selectVersion} error={gamesFailed}
+    {isPokemonDetail} availability={isPokemonDetail ? readGameAvailability?.() : null} />
+</div>
 <header class="site-header">
-  <div class="site-strip">
-    <GameSelector lang={data.lang} {games} value={version} onchange={selectVersion} error={gamesFailed}
-      {isPokemonDetail} availability={isPokemonDetail ? readGameAvailability?.() : null} />
-  </div>
   <div class="site-bar">
     <nav class="primary-navigation desktop-navigation" aria-label={navigation(data.lang, "label")}>
       <ul class="inline-list">
