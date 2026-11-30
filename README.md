@@ -127,7 +127,7 @@ Homepage filters combine localized name/National Dex number (`q`), current defau
 
 Pokémon detail pages include a localized sprite gallery using the resolved variety's existing `media.sprites`: pixel sprites, opt-in Showdown animations, Pokémon HOME renders, sprites by game (including recorded historical animations and grayscale/transparent variants), official regular/shiny artwork, Dream World illustrations, and menu icons by generation or game. Category tabs show one source at a time; the game picker groups releases by generation, and artwork/icon pickers keep those collections compact. Each category remembers its source while switching tabs. The gallery's game selection is independent of the page's game context; source sprites do not establish game availability. Only the active source's images mount, images load lazily, unavailable sources/views are omitted, and failed downloads show an explicit error. Changing Pokémon or form replaces the gallery with the newly resolved media; it never synthesizes URLs or falls back to another variety. Labels support English, French, and Japanese using existing localized game references. Detail images remain hosted by PokéAPI's sprite repository; the homepage icon sheet is local.
 
-The sprite gallery keeps category and source selection independent from the mechanics game, with captions and missing-image feedback.
+The sprite gallery displays the active source in a responsive grid with captions and missing-image feedback.
 
 Pokémon detail pages display the selected form’s official artwork, with a localized note when the image is missing or fails to load. The independent sprite gallery still offers other image sources.
 

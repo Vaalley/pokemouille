@@ -94,9 +94,8 @@
 
 <section aria-labelledby="sprites-heading" class="sprite-gallery">
   <h2 id="sprites-heading">{t(lang, "sprites.heading")}</h2>
-  <p class="note">{t(lang, "sprites.note")}</p>
   {#if groups.length === 0}
-    <p>{t(lang, "sprites.missing")}</p>
+    <p class="gallery-empty">{t(lang, "sprites.missing")}</p>
   {:else}
     <Tabs.Root value={activeTab} onValueChange={(value) => (selectedTab = value)}>
       <Tabs.List class="sprite-tabs" aria-label={t(lang, "sprites.heading")}>
@@ -107,36 +106,34 @@
       {#each groups as group (group.id)}
         <Tabs.Content value={group.id}>
           {#if activeTab === group.id && activeSource}
-            <div class="gallery-toolbar">
-              <div class="source-context" aria-live="polite" aria-atomic="true">
-                <span class="source-label">{t(lang, "sprites.source")}</span>
-                <strong>{activeSource.label || t(lang, `sprites.${group.id}`)}</strong>
-                {#if activeSource.label}
-                  <span class="source-category">{activeSource.generation ? `${activeSource.generation} · ` : ""}{t(lang, `sprites.${group.id}`)}</span>
+            {#if activeSource.label}
+              <div class="gallery-toolbar">
+                {#if group.sources.length > 1}
+                  <label class="source-picker">
+                    <span>{t(lang, group.id === "games" ? "sprites.game" : "sprites.source")}</span>
+                    <select value={activeSource.id} onchange={(event) => (selections[group.id] = event.currentTarget.value)}>
+                      {#if group.id === "games"}
+                        {#each [...new Set(group.sources.map((source) => source.generation))] as generation}
+                          <optgroup label={generation}>
+                            {#each group.sources.filter((source) => source.generation === generation) as source (source.id)}
+                              <option value={source.id}>{source.label}</option>
+                            {/each}
+                          </optgroup>
+                        {/each}
+                      {:else}
+                        {#each group.sources as source (source.id)}
+                          <option value={source.id}>{source.label}</option>
+                        {/each}
+                      {/if}
+                    </select>
+                  </label>
+                {:else}
+                  <strong>{activeSource.label}</strong>
                 {/if}
+                {#if group.id === "games"}<p class="source-note">{t(lang, "sprites.note")}</p>{/if}
               </div>
-              {#if group.id === "games" || group.id === "artwork" || group.id === "icons"}
-                <div class="source-picker">
-                  <label for={`sprite-source-${group.id}`}>{t(lang, group.id === "games" ? "sprites.game" : "sprites.source")}</label>
-                  <select id={`sprite-source-${group.id}`} value={activeSource.id} onchange={(event) => (selections[group.id] = event.currentTarget.value)}>
-                    {#if group.id === "games"}
-                      {#each [...new Set(group.sources.map((source) => source.generation))] as generation}
-                        <optgroup label={generation}>
-                          {#each group.sources.filter((source) => source.generation === generation) as source (source.id)}
-                            <option value={source.id}>{source.label}</option>
-                          {/each}
-                        </optgroup>
-                      {/each}
-                    {:else}
-                      {#each group.sources as source (source.id)}
-                        <option value={source.id}>{source.label}</option>
-                      {/each}
-                    {/if}
-                  </select>
-                </div>
-              {/if}
-            </div>
-            <div class="sprite-grid" class:menu-icons={group.id === "icons"}>
+            {/if}
+            <div class="sprite-grid" class:menu-icons={group.id === "icons"} class:large-art={group.id === "artwork" || group.id === "home"}>
               {#each activeSource.images as image (`${activeSource.id}-${image.view}-${image.url}`)}
                 <figure>
                   <div class="sprite-frame">
@@ -166,6 +163,119 @@
 </section>
 
 <style>
+  .sprite-gallery {
+    max-inline-size: 55rem;
+    margin-block: 1.5rem;
+    border: var(--border-width) solid var(--border-strong);
+  }
+  h2 {
+    margin: 0;
+    padding: var(--data-padding);
+    background: var(--surface-muted);
+    font: 1.25rem / 1.25 var(--font-display);
+  }
+  .gallery-empty { margin: 0; padding: var(--data-padding); }
+  .sprite-gallery :global(.sprite-tabs) {
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    border-block: var(--border-width) solid var(--border);
+  }
+  .sprite-gallery :global(.sprite-tab) {
+    min-width: 0;
+    padding: 0.375rem 0.625rem;
+    overflow-wrap: anywhere;
+    font: 1rem / 1.2 var(--font-display);
+    cursor: pointer;
+  }
+  .sprite-gallery :global(.sprite-tab:hover) { background: var(--accent-soft); }
+  .sprite-gallery :global(.sprite-tab[data-state="active"]) {
+    box-shadow: none;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .gallery-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+    padding: var(--data-padding);
+    border-block-end: var(--border-width) solid var(--border);
+    font-size: var(--data-label-size);
+  }
+  .source-picker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.5rem;
+    min-width: 0;
+    color: var(--muted);
+  }
+  .source-picker select {
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding-inline: 0.5rem;
+    border: var(--border-width) solid var(--border-strong);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--page-text);
+    font: inherit;
+  }
+  .source-note { margin: 0; color: var(--muted); }
+  .sprite-grid {
+    --tile-width: 11.5rem;
+    --frame-height: 9.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-width)), 1fr));
+    gap: 0.5rem;
+    padding: 0.625rem;
+  }
+  .sprite-grid.large-art { --tile-width: 17.5rem; --frame-height: 13rem; }
+  .sprite-grid.menu-icons { --tile-width: 7.5rem; --frame-height: 4.75rem; }
+  figure {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+    margin: 0;
+    border: var(--border-width) solid var(--border);
+  }
+  .sprite-frame {
+    --checker: color-mix(in srgb, var(--surface), var(--page-text) 6%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    block-size: var(--frame-height);
+    padding: 0.375rem;
+    background: conic-gradient(var(--checker) 25%, var(--surface) 0 50%, var(--checker) 0 75%, var(--surface) 0) 0 0 / 16px 16px;
+  }
+  .sprite-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
   .pixelated { image-rendering: pixelated; }
-  select { max-width: 100%; }
+  figcaption {
+    display: grid;
+    place-items: center;
+    min-height: 2rem;
+    padding: 0.25rem 0.375rem;
+    border-block-start: var(--border-width) solid var(--border);
+    background: var(--surface-muted);
+    overflow-wrap: anywhere;
+    text-align: center;
+    font: 0.9375rem / 1.2 var(--font-display);
+  }
+  .sprite-missing {
+    margin: 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: var(--data-label-size);
+  }
+  @media (max-width: 40rem) {
+    .sprite-gallery :global(.sprite-tabs) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sprite-grid:not(.large-art, .menu-icons) { --tile-width: 7.5rem; --frame-height: 8rem; }
+    .sprite-grid.large-art { --tile-width: 13rem; --frame-height: 11rem; }
+  }
 </style>

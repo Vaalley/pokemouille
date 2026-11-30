@@ -26,8 +26,7 @@ const en = {
 
   "sprites.heading": "Sprites",
   "sprites.mainMissing": "No image is available for this form.",
-  "sprites.note":
-    "Explore images of this form by category. The gallery’s game picker is independent of the page’s selected game. Only available images are shown.",
+  "sprites.note": "Doesn’t change the game selected above.",
   "sprites.pixel": "Pixel sprites",
   "sprites.animated": "Animated sprites",
   "sprites.home": "Pokémon HOME",
@@ -261,8 +260,7 @@ const messages = {
 
     "sprites.heading": "Sprites",
     "sprites.mainMissing": "Aucune image n’est disponible pour cette forme.",
-    "sprites.note":
-      "Explorez les images de cette forme par catégorie. Le choix du jeu dans la galerie est indépendant du jeu sélectionné sur la page. Seules les images disponibles sont affichées.",
+    "sprites.note": "Ne modifie pas le jeu sélectionné en haut de la page.",
     "sprites.pixel": "Sprites pixelisés",
     "sprites.animated": "Sprites animés",
     "sprites.home": "Pokémon HOME",
@@ -496,8 +494,7 @@ const messages = {
 
     "sprites.heading": "スプライト",
     "sprites.mainMissing": "このすがたの画像はありません。",
-    "sprites.note":
-      "このすがたの画像をカテゴリ別に表示します。ギャラリーのゲーム選択は、ページのゲーム選択とは独立しています。利用可能な画像だけを表示します。",
+    "sprites.note": "ページ上部で選んだゲームは変わりません。",
     "sprites.pixel": "ドット絵",
     "sprites.animated": "アニメーション",
     "sprites.home": "Pokémon HOME",
