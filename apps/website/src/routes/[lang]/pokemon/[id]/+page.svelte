@@ -280,7 +280,7 @@
     {#snippet abilities()}
       {#if pokemon}
         <div id="pokemon-abilities" tabindex="-1">
-          <Abilities {lang} abilities={pokemon.abilities} games={groupName} />
+          <Abilities {lang} abilities={pokemon.abilities} />
         </div>
       {/if}
     {/snippet}
@@ -311,6 +311,15 @@
         generationId={pokemon.context.generationId}
         game={gameName}
         references={view.references}
+      />
+    </div>
+    <div class="detail-section" id="pokemon-moves" tabindex="-1">
+      <Learnset
+        {lang}
+        learnset={pokemon.learnset}
+        games={groupName}
+        versionGroupId={pokemon.context.versionGroupId}
+        referenceMoves={view.references.moves}
       />
     </div>
   {/if}
@@ -393,9 +402,6 @@
       </div>
       <div class="detail-section" id="pokemon-history" tabindex="-1">
         <History {lang} record={view.record} references={view.references} form={context.form ?? undefined} />
-      </div>
-      <div class="detail-section" id="pokemon-moves" tabindex="-1">
-        <Learnset {lang} learnset={pokemon.learnset} games={groupName} referenceMoves={view.references.moves} />
       </div>
       <div class="detail-section" id="pokemon-encounters" tabindex="-1">
         <Encounters {lang} varieties={view.record.varieties} {pokemon} version={context.version} references={view.references} game={gameName} />
