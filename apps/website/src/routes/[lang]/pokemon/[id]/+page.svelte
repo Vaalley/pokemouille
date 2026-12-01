@@ -8,8 +8,6 @@
   import type { EvolutionChainProjection, GameOption } from "../../../../../../../packages/pokemon-data/src/index.ts";
   import { getRegisterGameAvailability } from "#lib/components/GameSelector.svelte";
   import Abilities from "#lib/components/pokemon/Abilities.svelte";
-  import Breeding from "#lib/components/pokemon/Breeding.svelte";
-  import Coverage from "#lib/components/pokemon/Coverage.svelte";
   import Dex from "#lib/components/pokemon/Dex.svelte";
   import Encounters from "#lib/components/pokemon/Encounters.svelte";
   import Evolution from "#lib/components/pokemon/Evolution.svelte";
@@ -392,9 +390,6 @@
       <Dex {lang} flavorText={pokemon.flavorText} flavorTexts={view.record.flavorTexts} references={view.references} versionId={pokemon.context.versionId} formShared={!isDefaultForm} />
     </div>
     <div>
-      <div class="detail-section" id="pokemon-breeding" tabindex="-1">
-        <Breeding {lang} record={view.record} {pokemon} references={view.references} group={game.group} version={context.version} />
-      </div>
       <div class="detail-section" id="pokemon-sprites" tabindex="-1">
         {#key pokemon.pokemonId}
           <Sprites {lang} name={pokemon.name.text} sprites={pokemon.media.sprites} versions={view.references.versions} versionGroups={view.references.versionGroups} />
@@ -405,9 +400,6 @@
       </div>
       <div class="detail-section" id="pokemon-encounters" tabindex="-1">
         <Encounters {lang} varieties={view.record.varieties} {pokemon} version={context.version} references={view.references} game={gameName} />
-      </div>
-      <div class="detail-section" id="pokemon-coverage" tabindex="-1">
-        <Coverage {lang} coverage={pokemon.coverage} games={groupName} />
       </div>
     </div>
   {/if}

@@ -209,16 +209,6 @@ const en = {
   "moves.pp": "PP",
   "moves.priority": "Priority",
 
-  "coverage.heading": "Data coverage",
-  "coverage.context":
-    "Moves are matched to the exact version group, and Pokédex text to the exact game.",
-  "coverage.learnsets.present": "Move data available for {games}.",
-  "coverage.learnsets.missing":
-    "No move data for {games}. A missing move doesn’t mean this Pokémon can’t learn it.",
-  "coverage.text.present": "Pokédex text available for {games}.",
-  "coverage.text.missing": "No Pokédex text for {games} in the supported languages.",
-  "coverage.expansion": "Expansion: {games}",
-
   "reason.notIntroduced": "Not yet introduced in the selected game.",
   "reason.unknownIntroduction": "Our data doesn’t say when this form was introduced.",
   "reason.noAbilitiesBeforeGen3": "Abilities didn’t exist before Generation III.",
@@ -446,17 +436,6 @@ const messages = {
     "moves.pp": "PP",
     "moves.priority": "Priorité",
 
-    "coverage.heading": "Couverture des données",
-    "coverage.context":
-      "Les capacités correspondent au groupe de versions exact, et le texte du Pokédex au jeu exact.",
-    "coverage.learnsets.present": "Données de capacités disponibles pour {games}.",
-    "coverage.learnsets.missing":
-      "Aucune donnée de capacités pour {games}. Une capacité absente ne veut pas dire que ce Pokémon ne peut pas l’apprendre.",
-    "coverage.text.present": "Textes du Pokédex disponibles pour {games}.",
-    "coverage.text.missing":
-      "Aucun texte du Pokédex pour {games} dans les langues prises en charge.",
-    "coverage.expansion": "Extension : {games}",
-
     "reason.notIntroduced": "Pas encore apparu dans le jeu sélectionné.",
     "reason.unknownIntroduction": "Nos données ne disent pas quand cette forme est apparue.",
     "reason.noAbilitiesBeforeGen3": "Les talents n’existaient pas avant la 3ᵉ génération.",
@@ -678,15 +657,6 @@ const messages = {
     "moves.accuracy": "命中率",
     "moves.pp": "PP",
     "moves.priority": "優先度",
-
-    "coverage.heading": "データの網羅状況",
-    "coverage.context": "わざはバージョングループ単位、図鑑説明はゲーム単位で照合しています。",
-    "coverage.learnsets.present": "{games}のわざデータがあります。",
-    "coverage.learnsets.missing":
-      "{games}のわざデータがありません。表示されていないわざを覚えられないとは限りません。",
-    "coverage.text.present": "{games}の図鑑説明があります。",
-    "coverage.text.missing": "対応言語での{games}の図鑑説明がありません。",
-    "coverage.expansion": "追加コンテンツ：{games}",
 
     "reason.notIntroduced": "選択したゲームではまだ登場していません。",
     "reason.unknownIntroduction": "このすがたの登場時期はデータからは分かりません。",

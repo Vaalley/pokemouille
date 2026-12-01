@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
+  import { resolve } from "$app/paths";
   import type { Snippet } from "svelte";
   import type { LocalizedText, ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
   import type { Language } from "#lib/i18n/core.ts";
+  import { t as breeding } from "#lib/i18n/breeding.ts";
   import { normalizeFlavorText } from "#lib/data/pokemon-history.ts";
   import { messageKey, t } from "#lib/i18n/pokemon.ts";
   import { t as dex } from "#lib/i18n/regional-dex.ts";
@@ -159,7 +161,7 @@
         <div><dt>{t(lang, "facts.weight")}</dt><dd>{kilograms.format(value.weight / 10)}</dd></div>
       </dl>
     {/if}
-    {#if pokemon && (pokemon.physical.status === "available" || pokemon.speciesFacts.status === "available" || regionalNumbers?.length)}
+    {#if pokemon && (pokemon.physical.status === "available" || pokemon.speciesFacts.status === "available" || pokemon.eggGroups.status === "available" || regionalNumbers?.length)}
       {#key identityKey}
         <Dialog.Root>
           <Dialog.Trigger class="raw-facts-trigger">{t(lang, "facts.moreData")}</Dialog.Trigger>
@@ -170,7 +172,7 @@
                 <Dialog.Title>{t(lang, "facts.moreData")}</Dialog.Title>
                 <Dialog.Close>{t(lang, "facts.close")}</Dialog.Close>
               </div>
-              {#if pokemon.physical.status === "available" || pokemon.speciesFacts.status === "available"}
+              {#if pokemon.physical.status === "available" || pokemon.speciesFacts.status === "available" || pokemon.eggGroups.status === "available"}
                 <Dialog.Description class="raw-facts-scope">{t(lang, "scope.current")}</Dialog.Description>
               {/if}
               <dl class="raw-facts-list">
@@ -200,6 +202,20 @@
                     </div>
                   {/each}
                 {/if}
+                <div>
+                  <dt>{breeding(lang, "index")}</dt>
+                  <dd>
+                    {#if pokemon.eggGroups.status === "available"}
+                      {@const query = new URLSearchParams({ version: pokemon.context.version })}
+                      {#each pokemon.eggGroups.value.groups as group, index (group.id)}
+                        {#if index > 0}<span aria-hidden="true"> · </span>{/if}
+                        <a href={`${resolve("/[lang]/egg-group/[id]", { lang, id: String(group.id) })}?${query}`}><Localized text={group.name} /></a>
+                      {/each}
+                    {:else}
+                      {t(lang, "value.notRecorded")}
+                    {/if}
+                  </dd>
+                </div>
               </dl>
               {@render calculations?.()}
               {#if regionalNumbers?.length}
