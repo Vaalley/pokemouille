@@ -9,18 +9,17 @@
   const properties = $derived(buildMoveProperties(move, stats, lang));
 </script>
 
-<section aria-labelledby={`${id}-heading`} aria-describedby={`${id}-scope`}>
+<section class="page-panel mechanics" aria-labelledby={`${id}-heading`}>
   <h2 id={`${id}-heading`}>{t(lang, "heading")}</h2>
-  <p class="note" id={`${id}-scope`}>{t(lang, "scope")}</p>
-  <div class="detail-grid">
-    <div class="detail-panel">
+  <div class="mechanic-core">
+    <div>
       <h3>{t(lang, "target")}</h3>
       <p>{#if properties.target}<Localized text={properties.target} />{:else}{t(lang, "missing")}{/if}</p>
     </div>
-    <div class="detail-panel">
+    <div>
       <h3>{t(lang, "stats")}</h3>
       {#if properties.statChanges.length}
-        <dl class="properties stat-changes">
+        <dl class="properties">
           {#each properties.statChanges as change (change.id)}
             <dt><Localized text={change.name} /></dt>
             <dd>{change.stages}</dd>
@@ -35,7 +34,7 @@
   <div class="mechanic-group">
     <h3>{t(lang, "flags")}</h3>
     {#if properties.flags.length}
-      <ul class="flag-list">
+      <ul class="flag-list" role="list">
         {#each properties.flags as flag}<li><Localized text={flag} /></li>{/each}
       </ul>
     {:else}
@@ -43,8 +42,8 @@
     {/if}
   </div>
 
-  <div class="mechanic-group">
-    <h3>{t(lang, "metadata")}</h3>
+  <details class="page-disclosure metadata-details">
+    <summary>{t(lang, "metadata")}</summary>
     {#if properties.metadata}
       <dl class="properties">
         <dt>{t(lang, "category")}</dt>
@@ -55,11 +54,11 @@
           <dt>{t(lang, row.key)}</dt><dd>{row.value}</dd>
         {/each}
       </dl>
-      <p class="note">{t(lang, "chanceNote")}</p>
-      <details class="metadata-raw">
+      <p class="page-meta">{t(lang, "chanceNote")}</p>
+      <details class="page-disclosure metadata-raw">
         <summary>{t(lang, "raw")}</summary>
         <div class="raw-content">
-          <p class="note">{t(lang, "rawNote")}</p>
+          <p class="page-meta">{t(lang, "rawNote")}</p>
           <dl class="properties">
             {#each properties.metadata.allRows as row (row.key)}
               <dt>{t(lang, row.key)}</dt><dd>{row.value}</dd>
@@ -70,28 +69,26 @@
     {:else}
       <p>{t(lang, "missingMetadata")}</p>
     {/if}
-  </div>
+  </details>
+  <p class="page-meta properties-scope">{t(lang, "scope")}</p>
 </section>
 
 <style>
-  section { min-width: 0; }
-  .detail-panel h3, .mechanic-group > h3 { margin-block: 0 0.75rem; font-size: 1rem; font-weight: 600; }
-  .detail-panel p { margin: 0; overflow-wrap: anywhere; }
-  .mechanic-group { margin-block-start: 1.75rem; }
-  .flag-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1.5rem; padding: 0; margin: 0; list-style: none; }
-  .flag-list li { min-width: 0; padding-block: 0.625rem; border-block-end: var(--border-width) solid var(--border); font-size: var(--data-label-size); font-weight: 600; overflow-wrap: anywhere; }
-  .properties { max-width: var(--measure); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 0; }
+  .mechanics { background: var(--surface); }
+  h2 { margin: 0; padding: var(--data-padding); background: var(--surface-muted); font-size: 1.25rem; }
+  .mechanic-core { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--border-width); background: var(--border); border-block-start: var(--border-width) solid var(--border); }
+  .mechanic-core > div { min-width: 0; padding: var(--data-padding); background: var(--surface); }
+  .mechanic-group { padding: var(--data-padding); border-block-start: var(--border-width) solid var(--border); }
+  h3 { margin: 0 0 0.25rem; font: 1rem / 1.25 var(--font-display); }
+  .mechanic-core p, .mechanic-group p { margin: 0; overflow-wrap: anywhere; }
+  .flag-list { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .flag-list li { padding: 0.125rem 0.375rem; border: var(--border-width) solid var(--border); font-size: var(--data-label-size); overflow-wrap: anywhere; }
+  .properties { max-width: var(--measure); margin: 0; }
+  .properties :is(dt, dd) { padding-block: 0.375rem; }
   .properties dd { font-variant-numeric: tabular-nums; }
-  .stat-changes dd { color: var(--accent); }
-  .metadata-raw { max-width: var(--measure); margin-block-start: 1.25rem; border-block: var(--border-width) solid var(--border); }
-  .metadata-raw summary { min-height: 2.75rem; padding: 0.75rem 0.25rem; font-size: var(--data-label-size); font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
-  .metadata-raw summary:hover { color: var(--accent); }
-  .metadata-raw[open] summary { border-block-end: var(--border-width) solid var(--border); }
-  .raw-content { min-width: 0; padding-block: 0.75rem 1rem; }
-  .raw-content > .note { margin-block: 0 0.75rem; }
-  @media (max-width: 32rem) {
-    .properties:not(.stat-changes) { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .properties:not(.stat-changes) dt { padding-block-end: 0.125rem; border-block-end: 0; }
-    .properties:not(.stat-changes) dd { padding-block-start: 0; }
-  }
+  .mechanics .metadata-details, .properties-scope { margin: 0; padding: var(--data-padding); border-block-start: var(--border-width) solid var(--border); }
+  .metadata-details > summary { color: var(--page-text); font-size: 1rem; }
+  .metadata-details .properties { color: var(--page-text); }
+  .metadata-raw { max-width: var(--measure); }
+  .raw-content > p { margin-block: 0 0.5rem; }
 </style>

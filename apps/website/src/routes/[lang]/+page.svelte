@@ -50,6 +50,7 @@
   );
   const filters = $derived(readHomeFilters(searchParams, data.catalogue));
   const display = $derived(readHomeDisplay(searchParams));
+  const orderLabel = $derived(`${home(data.lang, "order")}: ${home(data.lang, display.order === "asc" ? "ascending" : "descending")}`);
   const prepared = $derived(prepareHomeSpecies(data.catalogue.species));
   const version = $derived(selectedVersion());
   const dexes = $derived(regionalDexChoices(data.catalogue, version));
@@ -63,6 +64,12 @@
   const species = $derived(dexId === null ? [] : sortHomeSpecies(
     filterHomeSpecies(prepared, filters, dexId), display, data.lang, dexId,
   ));
+  const pageSize = 48;
+  const pageCount = $derived(Math.ceil(species.length / pageSize));
+  const resultPage = $derived(Math.min(Math.max(1, parseWholeNumber(searchParams.get("page")) ?? 1), pageCount || 1));
+  const offset = $derived((resultPage - 1) * pageSize);
+  const visibleSpecies = $derived(species.length > pageSize ? species.slice(offset, offset + pageSize) : species);
+  let resultsStart: HTMLElement;
   const typesById = $derived(new Map(data.catalogue.types.map((type) => [type.id, type])));
 
   const activeFilters = $derived.by(() => {
@@ -79,7 +86,7 @@
     if (filters.maxTotal !== null) active.push({ key: "maxTotal", label: home(data.lang, "maxTotal"), value: String(filters.maxTotal) });
     return active;
   });
-  const advancedCount = $derived(activeFilters.filter(({ key }) => key !== "q" && key !== "dex").length);
+  const advancedCount = $derived(activeFilters.filter(({ key }) => key !== "q" && key !== "dex" && key !== "type").length);
 
   async function removeFilter(key: keyof HomeFilters, button: HTMLButtonElement) {
     const item = button.closest("li");
@@ -92,10 +99,25 @@
 
   function update(changes: Partial<HomeFilters>, displayChanges: Partial<HomeDisplay> = {}) {
     const url = homeFiltersUrl(currentUrl, { ...filters, ...changes }, { ...display, ...displayChanges });
+    if (Object.keys(changes).length || displayChanges.sort !== undefined || displayChanges.order !== undefined)
+      url.searchParams.delete("page");
     if (version) url.searchParams.set("version", version);
     // Shallow history: no loader request, no lost focus, and Back/Forward restores
     // controls and results from the same URL rather than a second local state.
     if (url.href !== currentUrl.href) pushState(url, page.state);
+  }
+
+  async function turnPage(next: number, returnToResults = false) {
+    if (next < 1 || next > pageCount || next === resultPage) return;
+    const url = new URL(currentUrl.href);
+    if (next === 1) url.searchParams.delete("page");
+    else url.searchParams.set("page", String(next));
+    if (version) url.searchParams.set("version", version);
+    pushState(url, page.state);
+    if (returnToResults) {
+      await tick();
+      resultsStart?.focus();
+    }
   }
 
   /** The active column flips direction; another column starts from its natural order. */
@@ -125,13 +147,25 @@
   <title>{dexName} | {t(data.lang, "site.name")}</title>
 </svelte:head>
 
-<header class="catalogue-header">
+<header class="page-masthead">
   <h1>{dexName}</h1>
   <p>{home(data.lang, "intro")}</p>
 </header>
 
-<form class="catalogue-filters" onsubmit={(event) => event.preventDefault()} aria-label={home(data.lang, "filters")} aria-describedby="{id}-scope">
+<form class="catalogue-filters page-panel" onsubmit={(event) => event.preventDefault()} aria-label={home(data.lang, "filters")}>
   <div class="primary-filters">
+  <div class="filter-field">
+    <label for="{id}-query">{home(data.lang, "query")}</label>
+    <input
+      id="{id}-query"
+      type="search"
+      name="q"
+      value={filters.q}
+      placeholder={home(data.lang, "placeholder")}
+      disabled={!mounted}
+      oninput={(event) => update({ q: event.currentTarget.value })}
+    />
+  </div>
   <div class="filter-field">
     <label for="{id}-dex">{dex(data.lang, "selector")}</label>
     <select id="{id}-dex" name="dex"
@@ -149,25 +183,6 @@
     </select>
   </div>
   <div class="filter-field">
-    <label for="{id}-query">{home(data.lang, "query")}</label>
-    <input
-      id="{id}-query"
-      type="search"
-      name="q"
-      value={filters.q}
-      placeholder={home(data.lang, "placeholder")}
-      disabled={!mounted}
-      oninput={(event) => update({ q: event.currentTarget.value })}
-    />
-  </div>
-  </div>
-  <details class="advanced-filters">
-    <summary id="{id}-advanced-toggle">
-      <span>{home(data.lang, "advancedFilters")}</span>
-      {#if advancedCount > 0}<span class="filter-count" aria-label={home(data.lang, "activeCount", { count: advancedCount })}>{advancedCount}</span>{/if}
-    </summary>
-    <div class="advanced-fields">
-  <div class="filter-field">
     <label for="{id}-type">{home(data.lang, "type")}</label>
     <select id="{id}-type" name="type" value={filters.type ?? ""} disabled={!mounted}
       onchange={(event) => update({ type: parseWholeNumber(event.currentTarget.value) })}>
@@ -177,6 +192,13 @@
       {/each}
     </select>
   </div>
+  </div>
+  <details class="advanced-filters">
+    <summary id="{id}-advanced-toggle">
+      <span>{home(data.lang, "advancedFilters")}</span>
+      {#if advancedCount > 0}<span class="filter-count" aria-label={home(data.lang, "activeCount", { count: advancedCount })}>{advancedCount}</span>{/if}
+    </summary>
+    <div class="advanced-fields">
   <div class="filter-field">
     <label for="{id}-generation">{home(data.lang, "generation")}</label>
     <select id="{id}-generation" name="generation" value={filters.generation ?? ""} disabled={!mounted}
@@ -220,20 +242,28 @@
       oninput={(event) => update({ maxTotal: parseWholeNumber(event.currentTarget.value) })} />
   </div>
     </div>
-    <div class="note" id="{id}-scope">
-      <p>{home(data.lang, "scope")}</p>
-      <p>{home(data.lang, "currentScope")}</p>
-      <p>{dex(data.lang, "scope")}</p>
-      {#if mounted && version && dexes.length === 0}<p>{dex(data.lang, "noMapped")}</p>{/if}
-    </div>
   </details>
 </form>
-<div class="results-toolbar" role="group" aria-label={home(data.lang, "resultsOptions")}>
+<div class="results-toolbar page-toolbar" role="group" aria-label={home(data.lang, "resultsOptions")} tabindex="-1" bind:this={resultsStart}>
   <div class="results-summary">
   {#if mounted && (dexSelection.status === "national" || dexSelection.status === "regional")}
-    <p class="result-count" role="status" aria-live="polite" aria-atomic="true">
-      {home(data.lang, "count", { filtered: species.length, total: data.catalogue.species.length })}
-    </p>
+    <div class="result-position">
+      <p class="result-count" role="status" aria-live="polite" aria-atomic="true">
+        {pageCount > 1
+          ? home(data.lang, "resultRange", { first: offset + 1, last: offset + visibleSpecies.length, count: species.length })
+          : home(data.lang, "count", { filtered: species.length, total: data.catalogue.species.length })}
+      </p>
+      {#if pageCount > 1}
+        <label class="page-picker">
+          <span class="visually-hidden">{home(data.lang, "pagination")}</span>
+          <select value={resultPage} onchange={(event) => void turnPage(Number(event.currentTarget.value))}>
+            {#each { length: pageCount } as _, index (index)}
+              <option value={index + 1}>{home(data.lang, "pageLabel", { page: index + 1, total: pageCount })}</option>
+            {/each}
+          </select>
+        </label>
+      {/if}
+    </div>
   {/if}
   {#if hasHomeFilterParams(searchParams)}
   <div class="active-filter-bar">
@@ -261,13 +291,13 @@
   {/if}
   </div>
   <div class="toolbar-fields">
-  <div class="filter-field">
-    <label for="{id}-view">{home(data.lang, "view")}</label>
-    <select id="{id}-view" name="view" value={display.view} disabled={!mounted}
-      onchange={(event) => update({}, { view: event.currentTarget.value === "table" ? "table" : "list" })}>
-      <option value="list">{home(data.lang, "viewList")}</option>
-      <option value="table">{home(data.lang, "viewTable")}</option>
-    </select>
+  <div class="view-switch" role="group" aria-label={home(data.lang, "view")}>
+    {#each ["list", "table"] as view (view)}
+      <button class="page-action" type="button" disabled={!mounted} aria-pressed={display.view === view}
+        onclick={() => update({}, { view: view === "table" ? "table" : "list" })}>
+        {home(data.lang, view === "list" ? "viewList" : "viewTable")}
+      </button>
+    {/each}
   </div>
   <div class="filter-field">
     <label for="{id}-sort">{home(data.lang, "sort")}</label>
@@ -282,19 +312,13 @@
       {/each}
     </select>
   </div>
-  <div class="filter-field">
-    <label for="{id}-order">{home(data.lang, "order")}</label>
-    <select id="{id}-order" name="order" value={display.order} disabled={!mounted}
-      onchange={(event) => update({}, { order: event.currentTarget.value === "desc" ? "desc" : "asc" })}>
-      <option value="asc">{home(data.lang, "ascending")}</option>
-      <option value="desc">{home(data.lang, "descending")}</option>
-    </select>
-  </div>
+  <button class="page-action order-switch" type="button" disabled={!mounted} aria-label={orderLabel} title={orderLabel}
+    onclick={() => sortBy(display.sort)}>{display.order === "asc" ? "↑" : "↓"}</button>
   </div>
 </div>
 
 {#snippet speciesList(entries: CatalogueSpecies[], label: string)}
-  <ol class="species-list pokemon-cards" aria-label={label}>
+  <ol class="pokemon-cards" role="list" aria-label={label}>
     {#each entries as entry (entry.id)}
       <li>
         <a class="pokemon-card" href={speciesHref(entry.id)}>
@@ -337,10 +361,9 @@
       <caption id="{id}-caption">{dex(data.lang, "table", { dex: dexName })}</caption>
       <thead>
         <tr>
+          {@render sortHeader("name", home(data.lang, "name"))}
           {@render sortHeader("number", dex(data.lang, dexId === 1 ? "nationalNumber" : "regionalNumber"))}
           {#if dexId !== null && dexId !== 1}<th scope="col" class="numeric">{dex(data.lang, "nationalNumber")}</th>{/if}
-          <th scope="col"><span class="visually-hidden">{home(data.lang, "icon")}</span></th>
-          {@render sortHeader("name", home(data.lang, "name"))}
           <th scope="col">{home(data.lang, "types")}</th>
           {#each HOME_STAT_SORTS as sort (sort)}
             {@render sortHeader(sort, sortLabel(sort))}
@@ -350,10 +373,9 @@
       <tbody>
         {#each entries as entry (entry.id)}
           <tr>
+            <th scope="row"><a href={speciesHref(entry.id)}><PokemonIcon speciesId={entry.id} /><span>{entry.name}</span></a></th>
             <td class="numeric">{String(speciesDexNumber(entry, dexId ?? 1)).padStart(dexId === 1 ? 4 : 3, "0")}</td>
             {#if dexId !== null && dexId !== 1}<td class="numeric">{String(entry.id).padStart(4, "0")}</td>{/if}
-            <td><PokemonIcon speciesId={entry.id} /></td>
-            <th scope="row"><a href={speciesHref(entry.id)}>{entry.name}</a></th>
             <td>
               <span class="types">
                 {#each entry.typeIds as typeId (typeId)}
@@ -392,36 +414,53 @@
 {:else}
   {#if species.length === 0}
     <p class="catalogue-state" role="status">{home(data.lang, "empty")}</p>
-  {:else if display.view === "table"}
-    {@render speciesTable(species)}
   {:else}
-    {@const sort = sortLabel(display.sort)}
-    {@render speciesList(species, display.sort === "number" && display.order === "asc"
-      ? dex(data.lang, "list", { dex: dexName })
-      : home(data.lang, "sortedList", {
-        sort: typeof sort === "string" ? sort : sort.text,
-        order: home(data.lang, display.order === "asc" ? "ascending" : "descending"),
-      }))}
+    {#if display.view === "table"}
+      {@render speciesTable(visibleSpecies)}
+    {:else}
+      {@const sort = sortLabel(display.sort)}
+      {@render speciesList(visibleSpecies, display.sort === "number" && display.order === "asc"
+        ? dex(data.lang, "list", { dex: dexName })
+        : home(data.lang, "sortedList", {
+          sort: typeof sort === "string" ? sort : sort.text,
+          order: home(data.lang, display.order === "asc" ? "ascending" : "descending"),
+        }))}
+    {/if}
+    {#if pageCount > 1}
+      <nav class="pagination" aria-label={home(data.lang, "pagination")}>
+        <button class="page-action" type="button" disabled={resultPage === 1}
+          onclick={() => void turnPage(resultPage - 1, true)}>{home(data.lang, "previousPage")}</button>
+        <span class="page-meta">{home(data.lang, "pageLabel", { page: resultPage, total: pageCount })}</span>
+        <button class="page-action" type="button" disabled={resultPage === pageCount}
+          onclick={() => void turnPage(resultPage + 1, true)}>{home(data.lang, "nextPage")}</button>
+      </nav>
+    {/if}
   {/if}
 {/if}
 
+<details class="page-disclosure">
+  <summary>{home(data.lang, "dataNotes")}</summary>
+  <p>{home(data.lang, "scope")}</p>
+  <p>{home(data.lang, "currentScope")}</p>
+  <p>{dex(data.lang, "scope")}</p>
+  {#if mounted && version && dexes.length === 0}<p>{dex(data.lang, "noMapped")}</p>{/if}
+</details>
+
 <style>
-  .catalogue-header { margin-block-end: 1.5rem; }
-  .catalogue-header h1 { margin-block: 0 0.375rem; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; overflow-wrap: anywhere; }
-  .catalogue-header p { max-width: 65ch; margin: 0; color: var(--muted); line-height: 1.5; }
-  .catalogue-filters { display: grid; min-width: 0; gap: 0; margin-block: 0 1rem; padding: 1rem; border: var(--border-width) solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
-  .primary-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; align-items: end; }
+  .catalogue-filters { display: grid; padding: var(--data-padding); }
+  .primary-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.625rem; align-items: end; }
   .filter-field { min-width: 0; align-content: end; }
   .filter-field label { line-height: 1.4; overflow-wrap: anywhere; }
   .advanced-filters { min-width: 0; margin-block-start: 0.75rem; border-block-start: var(--border-width) solid var(--border); }
-  .advanced-filters > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-block-start: 0.25rem; cursor: pointer; list-style: none; }
+  .advanced-filters > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.25rem 0.375rem; cursor: pointer; list-style: none; }
   .advanced-filters > summary::-webkit-details-marker { display: none; }
   .advanced-filters > summary::after { content: ""; width: 0.45rem; height: 0.45rem; margin-inline: auto 0.25rem; border-inline-end: var(--border-width) solid currentColor; border-block-end: var(--border-width) solid currentColor; transform: translateY(-0.125rem) rotate(45deg); }
   .advanced-filters[open] > summary::after { transform: translateY(0.125rem) rotate(225deg); }
-  .filter-field label, .advanced-filters > summary { font-size: var(--data-label-size); font-weight: 600; }
+  .filter-field label { font-size: var(--data-label-size); font-weight: 600; }
+  .advanced-filters > summary { font: 1rem / 1.25 var(--font-display); }
   .filter-count { min-width: 1.5rem; padding: 0.125rem 0.375rem; border-radius: var(--radius-control); background: var(--accent-soft); color: var(--accent); text-align: center; font-size: var(--data-label-size); font-weight: 600; font-variant-numeric: tabular-nums; }
   .advanced-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-block: 0.75rem 1rem; }
-  .catalogue-filters :is(input, select), .toolbar-fields select { min-width: 0; width: 100%; min-height: 2.75rem; padding: 0.6rem 0.75rem; border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--page-text); font: inherit; }
+  .catalogue-filters :is(input, select), .toolbar-fields select, .page-picker select { min-width: 0; width: 100%; min-height: 2.5rem; padding: 0.375rem 0.5rem; }
   .catalogue-filters :is(input, select):disabled, .toolbar-fields select:disabled { background: var(--surface-muted); color: var(--muted); cursor: not-allowed; }
   .results-summary { flex: 1 1 15rem; min-width: 0; display: grid; gap: 0.5rem; }
   .active-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; }
@@ -433,32 +472,34 @@
   .filter-chip { display: flex; align-items: center; gap: 0.75rem; max-width: 100%; text-align: start; overflow-wrap: anywhere; }
   .filter-chip > span:first-child { min-width: 0; }
   .filter-chip > span:last-child { color: var(--accent); font-size: 1.25rem; line-height: 1; }
-  .results-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.5rem; margin-block: 1rem; }
-  .results-toolbar .result-count { margin: 0; font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .toolbar-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: 0.625rem; width: min(100%, 33rem); }
+  .results-toolbar { margin-block: 0.875rem 0.625rem; }
+  .result-position { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; }
+  .results-toolbar .result-count { margin: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  .page-picker select { font-size: 0.875rem; }
+  .toolbar-fields { display: grid; grid-template-columns: auto minmax(0, 9.5rem) auto; align-items: end; gap: 0.5rem; }
   .toolbar-fields select { font-size: 0.875rem; }
+  .view-switch { display: flex; flex: 0 0 auto; gap: 0.25rem; }
+  .view-switch .page-action[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 0.2em; }
+  .order-switch { min-width: 2.5rem; font-family: var(--font-body); }
+  .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.375rem; margin-block: 1rem; }
+  .pokemon-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
   @media (max-width: 40rem) {
-    .catalogue-header { margin-block-end: 1rem; }
-    .catalogue-filters { padding: 0.75rem; }
-    .primary-filters { grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
-    .advanced-fields { gap: 0.75rem; }
-    .results-toolbar { gap: 0.625rem; }
-    .results-summary { flex-basis: 100%; }
-    .toolbar-fields { width: 100%; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0.625rem; }
-    .toolbar-fields .filter-field:first-child { grid-column: 1 / -1; }
+    .primary-filters { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .primary-filters > :first-child { grid-column: 1 / -1; }
+    .results-summary, .toolbar-fields { flex-basis: 100%; }
+    .toolbar-fields { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .pokemon-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
   }
-  .pokemon-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; margin-block: 0; }
   .pokemon-cards > li { min-width: 0; }
   .pokemon-cards .pokemon-card {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
     align-items: start;
-    gap: 0.25rem 0.75rem;
+    gap: 0.25rem 0.5rem;
     height: 100%;
-    padding: 0.875rem;
-    border: var(--border-width) solid var(--border);
-    border-radius: var(--radius-panel);
+    padding: 0.5rem 0.625rem;
+    border: var(--border-width) solid var(--border-strong);
     background: var(--surface);
     color: var(--page-text);
     text-decoration: none;
@@ -466,12 +507,11 @@
   .pokemon-card-icon {
     display: grid;
     place-items: center;
-    grid-row: 1 / 4;
-    align-self: center;
-    width: 3.5rem;
-    height: 3.5rem;
+    grid-row: 1 / 3;
+    align-self: start;
+    width: 2rem;
+    height: 2.25rem;
   }
-  .pokemon-card-icon :global(.pokemon-icon) { transform: scale(1.5); }
   .pokemon-cards .species-number {
     display: flex;
     flex-wrap: wrap;
@@ -481,13 +521,12 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.4;
   }
-  .pokemon-card-name { min-width: 0; font-size: 1.0625rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
-  .pokemon-cards .pokemon-card > .pokemon-card-types { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; margin-block-start: 0.125rem; text-decoration: none; }
+  .pokemon-card-name { min-width: 0; font: 1.0625rem / 1.2 var(--font-display); overflow-wrap: anywhere; }
+  .pokemon-cards .pokemon-card > .pokemon-card-types { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.125rem 0.5rem; min-width: 0; }
+  .pokemon-card-types :global(.type-badge) { border: 0; padding: 0; background: transparent; gap: 0.25rem; font-size: 0.75rem; }
+  .pokemon-card-types :global(.type-badge img) { width: 14px; height: 14px; flex-basis: 14px; }
   .pokemon-card:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--accent-soft); }
   .pokemon-card:is(:hover, :focus-visible) .pokemon-card-name { text-decoration: underline; text-underline-offset: 0.2em; }
-  .pokemon-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-  .note { max-width: 75ch; color: var(--muted); font-size: var(--data-label-size); line-height: 1.5; }
-  .note p { margin-block: 0.375rem; }
   .catalogue-state { margin-block: 1rem 0; padding-block: 1.5rem; border-block: var(--border-width) solid var(--border); color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
   .catalogue-state p { max-width: 65ch; margin-block: 0 0.75rem; }
   .catalogue-state button { min-height: 2.75rem; padding: 0.5rem 0.75rem; }
@@ -496,13 +535,17 @@
   .species-table { width: 100%; min-width: 62rem; border-collapse: separate; border-spacing: 0; }
   .species-table caption { padding: 0.75rem; border-block-end: var(--border-width) solid var(--border); color: var(--muted); }
   .species-table :is(th, td) { padding: 0.5rem 0.75rem; vertical-align: middle; border-block-end: var(--border-width) solid var(--border); }
-  .species-table th[scope="row"] { min-width: 10rem; max-width: 16rem; font-weight: 600; overflow-wrap: anywhere; }
-  .species-table th[scope="row"] a { display: inline-flex; align-items: center; min-height: 2.75rem; line-height: 1.4; }
+  .species-table th[scope="row"] { width: 10.5rem; min-width: 10.5rem; font-weight: 600; overflow-wrap: anywhere; }
+  .species-table th[scope="row"] a { display: flex; align-items: center; gap: 0.375rem; min-height: 2rem; line-height: 1.4; }
   .species-table thead th { background: var(--surface-muted); font-size: var(--data-label-size); line-height: 1.4; }
   .species-table .numeric { text-align: end; font-variant-numeric: tabular-nums; }
   .species-table td.numeric { white-space: nowrap; }
   .species-table tbody tr:is(:hover, :focus-within) > * { background: var(--accent-soft); }
   .species-table tbody tr:last-child > * { border-block-end: 0; }
+  @media (max-width: 40rem) {
+    .species-table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; border-inline-end: var(--border-width) solid var(--border); }
+    .species-table tbody tr:not(:hover, :focus-within) > :first-child { background: var(--surface); }
+  }
   .sort-button {
     display: inline-flex;
     align-items: center;

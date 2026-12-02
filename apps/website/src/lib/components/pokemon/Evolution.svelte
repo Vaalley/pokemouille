@@ -282,7 +282,7 @@
 
 <section class:embedded aria-labelledby={`${id}-heading`}>
   {#if embedded}
-    <h3 id={`${id}-heading`}>{t(lang, "evolution.heading")}</h3>
+    <h3 id={`${id}-heading`} class="visually-hidden">{t(lang, "evolution.heading")}</h3>
   {:else}
     <h2 id={`${id}-heading`}>{t(lang, "evolution.heading")}</h2>
   {/if}
@@ -292,12 +292,6 @@
     <p role="alert">{t(lang, "evolution.error")}</p>
     {#if onretry}<button type="button" onclick={onretry}>{t(lang, "state.retry")}</button>{/if}
   {:else if chain}
-    {#if embedded}
-      <p class="note">{evolutionText(lang, "scope")}</p>
-      {#if chain.applicability === "unresolved"}
-        <p class="note">{t(lang, "evolution.note", { game })}</p>
-      {/if}
-    {/if}
     {#key currentKey}
       {@render branch(roots)}
     {/key}
@@ -314,7 +308,6 @@
     container: evolution / inline-size;
   }
 
-  .note { margin-block: 0.5rem; line-height: 1.6; overflow-wrap: anywhere; }
   .branches {
     display: grid;
     gap: 0.75rem;

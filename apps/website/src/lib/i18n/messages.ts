@@ -55,6 +55,8 @@ const en = {
   "search.unknownIntroduction": "Unknown whether it’s in {game}",
   "root.title": "Pokémouille: choose a language",
   "root.choose": "Choose a language",
+  "error.notFound": "Page not found",
+  "error.unavailable": "Couldn’t load this page",
 } as const satisfies Record<string, string>;
 
 type MessageKey = keyof typeof en;
@@ -108,6 +110,8 @@ const messages = {
     "search.unknownIntroduction": "Présence inconnue dans {game}",
     "root.title": "Pokémouille : choisissez une langue",
     "root.choose": "Choisissez une langue",
+    "error.notFound": "Page introuvable",
+    "error.unavailable": "Impossible de charger cette page",
   },
   ja: {
     "site.name": "Pokémouille",
@@ -156,6 +160,8 @@ const messages = {
     "search.unknownIntroduction": "{game}にいるかは不明",
     "root.title": "Pokémouille：言語を選択",
     "root.choose": "言語を選択してください",
+    "error.notFound": "ページが見つかりません",
+    "error.unavailable": "ページを読み込めませんでした",
   },
 } satisfies Record<Language, Record<MessageKey, string>>;
 

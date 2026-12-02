@@ -8,6 +8,8 @@ const en = {
   intro:
     "Pick the attacking types of a moveset to see how hard it can hit every Pokémon in the selected game, and compare every defending type combination in the type chart.",
   attackLegend: "Attacking types",
+  dataNotes: "About the data",
+  selectedColumns: "Show only selected attacking types",
   reset: "Clear attacking types",
   loading: "Loading type coverage…",
   javascript: "Turn on JavaScript to load the attacking types and game from the link.",
@@ -49,6 +51,8 @@ const fr = {
   intro:
     "Choisissez les types d’attaque d’un ensemble de capacités pour voir leur efficacité contre chaque Pokémon du jeu sélectionné, et comparez toutes les combinaisons de types défensives de la table des types.",
   attackLegend: "Types d’attaque",
+  dataNotes: "À propos des données",
+  selectedColumns: "Afficher seulement les types d’attaque sélectionnés",
   reset: "Effacer les types d’attaque",
   loading: "Chargement de la couverture des types…",
   javascript:
@@ -93,6 +97,8 @@ const ja = {
   intro:
     "わざの攻撃タイプを選ぶと、選択したゲームのすべてのポケモンにどれだけダメージを与えられるかが分かります。タイプ相性表で、防御側のすべてのタイプの組み合わせも比較できます。",
   attackLegend: "攻撃タイプ",
+  dataNotes: "データについて",
+  selectedColumns: "選んだ攻撃タイプだけを表示",
   reset: "攻撃タイプをクリア",
   loading: "タイプ範囲を読み込み中…",
   javascript: "リンクの攻撃タイプとゲームを読み込むにはJavaScriptを有効にしてください。",

@@ -4,46 +4,69 @@
   import { page } from "$app/state";
   import type { PathnameWithSearchOrHash } from "$app/types";
   import { localize } from "../../../../../../packages/pokemon-data/src/localization.ts";
+  import { getSelectedVersion } from "#lib/components/GameSelector.svelte";
+  import ItemIcon from "#lib/components/ItemIcon.svelte";
+  import Localized from "#lib/components/pokemon/Localized.svelte";
   import { DEFAULT_VERSION, readPreference } from "#lib/data/context.ts";
   import { t } from "#lib/i18n/breeding.ts";
   import type { PageProps } from "./$types";
+  import { eggGroupCopy as copy } from "./copy.ts";
+
   let { data }: PageProps = $props();
   let saved = $state<string | null>(null);
   let mounted = $state(false);
   onMount(() => { saved = readPreference("version"); mounted = true; });
-  const version = $derived(mounted ? (page.shallow?.url ?? page.url).searchParams.get("version") ?? saved ?? DEFAULT_VERSION : null);
+  const selectedVersion = getSelectedVersion();
+  const version = $derived(selectedVersion() ?? (mounted
+    ? (page.shallow?.url ?? page.url).searchParams.get("version") ?? saved ?? DEFAULT_VERSION
+    : null));
+  const groups = $derived.by(() => {
+    const collator = new Intl.Collator(data.lang);
+    return data.groups
+      .map((group) => ({ id: group.id, name: localize(group.names, data.lang, group.identifier) }))
+      .sort((a, b) => collator.compare(a.name.text, b.name.text));
+  });
 </script>
 <svelte:head><title>{t(data.lang, "index")} — Pokémouille</title></svelte:head>
-<header class="page-header">
-  <h1>{t(data.lang, "index")} <span class="group-count">{data.groups.length}</span></h1>
+<header class="page-masthead">
+  <h1 class="directory-title"><ItemIcon identifier="lucky-egg" /> <span>{t(data.lang, "index")}</span></h1>
+  <p>{copy(data.lang, "intro")}</p>
 </header>
-<aside class="source-notes" aria-label={t(data.lang, "sourceNotes")}>
-  <p class="note">{t(data.lang, "current")}</p>
-</aside>
-<nav class="group-directory" aria-label={t(data.lang, "index")}>
-  <ul>
-    {#each data.groups as group (group.id)}
-      <li>
-        <a href={resolve(`${data.lang}/egg-group/${group.id}/${version ? `?${new URLSearchParams({ version })}` : ""}` as PathnameWithSearchOrHash)}>
-          <span>{localize(group.names, data.lang, group.identifier).text}</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-      </li>
-    {/each}
-  </ul>
-</nav>
+
+{#if groups.length}
+  <nav class="page-panel group-directory" aria-label={t(data.lang, "index")}>
+    <p class="page-meta group-count">{copy(data.lang, "total", { count: groups.length })}</p>
+    <ul class="group-list" role="list">
+      {#each groups as group (group.id)}
+        <li>
+          <a href={resolve(`${data.lang}/egg-group/${group.id}/${version ? `?${new URLSearchParams({ version })}` : ""}` as PathnameWithSearchOrHash)}>
+            <span><Localized text={group.name} /></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </nav>
+{:else}
+  <p class="page-panel empty-state">{copy(data.lang, "emptyGroups")}</p>
+{/if}
+
+<details class="page-disclosure">
+  <summary>{t(data.lang, "sourceNotes")}</summary>
+  <p>{t(data.lang, "current")}</p>
+</details>
 
 <style>
-  .page-header { padding-block-end: 1.25rem; border-block-end: var(--border-width) solid var(--border); }
-  h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; overflow-wrap: anywhere; }
-  .group-count { color: var(--muted); font: 500 1rem/1.6 var(--font-body); font-variant-numeric: tabular-nums; }
-  .source-notes { max-width: var(--measure); margin-block: 1rem 1.75rem; }
-  .source-notes p { margin: 0; }
-  .group-directory { min-width: 0; }
-  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); column-gap: 2rem; padding: 0; margin: 0; list-style: none; }
-  li { min-width: 0; border-block-end: var(--border-width) solid var(--border); }
-  a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.25rem; height: 100%; padding: 0.75rem 0.25rem; font-weight: 600; overflow-wrap: anywhere; }
-  a:hover { background: var(--accent-soft); }
-  a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-  .arrow { flex-shrink: 0; color: var(--muted); }
+  .directory-title { display: flex; align-items: center; gap: 0.625rem; }
+  .group-count { margin: 0; padding: var(--data-padding); background: var(--surface-muted); font-variant-numeric: tabular-nums; }
+  .group-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+  .group-list li { min-width: 0; border-block-start: var(--border-width) solid var(--border); }
+  .group-list a:any-link { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; min-height: 2.75rem; height: 100%; padding: var(--data-padding); color: var(--page-text); font: 1.125rem/1.3 var(--font-display); text-decoration: none; overflow-wrap: anywhere; }
+  .group-list a:is(:hover, :focus-visible) { background: var(--accent-soft); }
+  .group-list a:is(:hover, :focus-visible) > :first-child { text-decoration: underline; }
+  .group-list :global(small) { font-family: var(--font-body); }
+  .arrow { flex: 0 0 auto; color: var(--muted); }
+  .empty-state { margin: 0; padding: var(--data-padding); }
+  details { margin-block-start: 0.625rem; }
+  details p { margin-block: 0.375rem 0; }
 </style>

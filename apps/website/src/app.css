@@ -378,6 +378,88 @@ main p {
   font-size: 0.875rem;
 }
 
+/* Reference pages extend the Pokédex style without changing species detail. */
+.reference-page :where(h1, h2) {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-weight: 400;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.reference-page :where(h1) {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+}
+
+.reference-page .page-masthead {
+  display: grid;
+  min-width: 0;
+  gap: 0.375rem;
+  margin-block-end: 1.25rem;
+}
+
+.reference-page .page-masthead > :where(h1, p) {
+  margin: 0;
+}
+
+.reference-page .page-masthead > p {
+  color: var(--muted);
+}
+
+.reference-page .page-panel {
+  min-width: 0;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: 0;
+}
+
+.reference-page .page-toolbar {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 0.75rem;
+}
+
+.reference-page .page-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.625rem;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--page-text);
+  font: 1rem / 1.25 var(--font-display);
+  text-decoration: none;
+}
+
+.reference-page .page-action:not(:disabled):is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.reference-page .page-meta {
+  color: var(--muted);
+  font-size: var(--data-label-size);
+}
+
+.reference-page .page-disclosure {
+  padding-block: 0.375rem;
+  color: var(--muted);
+  font-size: var(--data-label-size);
+}
+
+.reference-page .page-disclosure > summary {
+  width: fit-content;
+  min-height: 2rem;
+  align-content: center;
+  cursor: pointer;
+  font-family: var(--font-display);
+}
+
 /* Compact section tabs share the game strip’s square, pixel-font controls. */
 .site-header {
   border-block-end: var(--border-width) solid var(--border);
