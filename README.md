@@ -23,7 +23,7 @@ A multilingual, game-aware Pokédex built with Vite+ and SvelteKit, live at <htt
 
 ## Setup and verification
 
-Use the repository's pinned toolchain: Node 26.13.1 (`.node-version`; `vp` downloads it), Vite+ 1.6.0, and pnpm 12.18.0.
+Use the repository's pinned toolchain: Node 26.14.0 (`.node-version`; `vp` downloads it), Vite+ 1.9.0, and pnpm 12.26.0.
 
 ```sh
 vp install
@@ -32,9 +32,9 @@ vp test
 vp run -r build
 ```
 
-The workspace uses copied/hoisted dependencies and disables automatic workspace-package hoisting to avoid untrusted Windows directory junction traversal. Vite+ and its aliased Vite core are pinned together at 1.6.0. TypeScript stays on the latest compatible 6.0 patch (`~6.0.3`): SvelteKit 3.2 and svelte-check 4.7 still require the TypeScript 6 compiler API and do not support TypeScript 7. Exact-version `minimumReleaseAgeExclude` entries permit the freshly updated packages without disabling the release-age policy globally.
+The workspace uses copied/hoisted dependencies and disables automatic workspace-package hoisting to avoid untrusted Windows directory junction traversal. Vite+ and its aliased Vite core are pinned together at 1.9.0 / 8.4.0. TypeScript stays on the latest compatible 6.0 patch (`~6.0.3`): SvelteKit 3.4 and svelte-check 4.7 still require the TypeScript 6 compiler API and do not support TypeScript 7. Exact-version `minimumReleaseAgeExclude` entries permit the freshly updated packages without disabling the release-age policy globally.
 
-Bits UI 2.21.0 and its svelte-toolbelt 0.10.7 dependency use narrowly scoped overrides to runed 0.38.0, whose optional SvelteKit peer supports Kit 3. Keep these overrides scoped to the checked dependency versions and revisit them when upgrading those packages.
+Bits UI 2.22.0 and its svelte-toolbelt 0.10.7 dependency use narrowly scoped overrides to runed 0.38.0, whose optional SvelteKit peer supports Kit 3. Keep these overrides scoped to the checked dependency versions and revisit them when upgrading those packages.
 
 On a restricted Windows process where the global `current` junction is blocked, invoke the installed versioned `vp.exe` directly and put its bin directory and the installed Node runtime directory on the process PATH. This does not require changing Windows security settings.
 

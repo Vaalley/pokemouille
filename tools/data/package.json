@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^8.0.0",
-    "@graphql-codegen/typescript-operations": "^7.0.1",
+    "@graphql-codegen/typescript-operations": "^7.0.3",
     "@types/node": "catalog:",
     "@types/proper-lockfile": "^4.1.4",
     "graphql": "^17.1.0",

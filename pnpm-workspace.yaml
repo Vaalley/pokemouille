@@ -14,33 +14,31 @@ allowBuilds:
 catalogMode: prefer
 
 catalog:
-  "@cloudflare/workers-types": ^5.20261110.1
+  "@cloudflare/workers-types": ^5.20261201.1
   "@internationalized/date": ^3.12.4
-  "@types/node": ^26.6.6
+  "@types/node": ^26.6.11
   "@types/pngjs": ^6.0.5
-  bits-ui: ^2.21.0
+  bits-ui: ^2.22.0
   pngjs: ^7.0.0
-  # SvelteKit 3.2 and svelte-check 4.7 require the TypeScript 6 compiler API.
+  # SvelteKit 3.4 and svelte-check 4.7 require the TypeScript 6 compiler API.
   typescript: ~6.0.3
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
-  wrangler: ^4.160.1
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+  wrangler: ^4.170.0
 overrides:
   vite@*: "catalog:"
   # runed 0.38 supports the SvelteKit 3 optional peer used by this workspace.
-  bits-ui@2.21.0>runed: 0.38.0
+  bits-ui@2.22.0>runed: 0.38.0
   svelte-toolbelt@0.10.7>runed: 0.38.0
 minimumReleaseAgeExclude:
-  - "@voidzero-dev/vite-plus-core@1.6.0"
-  - "@voidzero-dev/vite-plus-darwin-arm64@1.6.0"
-  - "@voidzero-dev/vite-plus-darwin-x64@1.6.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.6.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.6.0"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.6.0"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@1.6.0"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.6.0"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.6.0"
-  - vite-plus@1.6.0
-  - bits-ui@2.21.0
-  - miniflare@5.20261110.1-beta
-  - wrangler@4.160.1
+  - "@sveltejs/vite-plugin-svelte@7.3.3"
+  - "@voidzero-dev/vite-plus-core@8.4.0"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.9.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
+  - vite-plus@1.9.0
