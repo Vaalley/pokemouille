@@ -30,9 +30,7 @@
 <article class="entry">
   <header class="page-masthead entry-header">
     <a class="catalogue-link" href={catalogueHref}>
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <path d="M8 2 4 6l4 4" stroke="currentColor" stroke-width="1.5" />
-      </svg>
+      <span class="pixel-icon" data-icon="chevron-left" aria-hidden="true"></span>
       {catalogueText(lang, "item")}
     </a>
     <h1><ItemIcon identifier={data.identifier} /><span><Localized text={data.name} /></span></h1>
@@ -53,7 +51,6 @@
           <p class="source-text"><Localized text={data.effect} /></p>
         </details>
       {/if}
-      <p class="page-meta">{t(lang, "effect.scope")}</p>
     </div>
   </section>
 
@@ -76,13 +73,11 @@
 
   <details class="page-disclosure reference-notes">
     <summary id="descriptions-heading">{t(lang, "flavor.heading")} <small>({data.descriptions.length})</small></summary>
-    <p class="page-meta" id="descriptions-scope">{t(lang, "flavor.scope")}</p>
     {#if data.descriptions.length}
       <div
         class="detail-table description-table"
         role="region"
         aria-labelledby="descriptions-heading"
-        aria-describedby="descriptions-scope"
         use:scrollable
       >
         <table>

@@ -18,8 +18,7 @@ const en = {
   effect: "Effect",
   fullEffect: "Full effect",
   overview: "At a glance",
-  scope:
-    "Current move data, not specific to the selected game. Older games may use different values or effects, and being listed doesn’t mean a move is available in a given game.",
+  metaDescription: "{name}: move stats, battle properties, and in-game descriptions.",
   missing: "Not recorded",
   variable: "Varies or doesn’t apply",
   descriptions: "In-game descriptions",
@@ -45,8 +44,7 @@ const fr = {
   effect: "Effet",
   fullEffect: "Effet détaillé",
   overview: "En bref",
-  scope:
-    "Données actuelles, indépendantes du jeu sélectionné. Les valeurs et effets peuvent différer dans les jeux plus anciens, et une capacité listée n’est pas forcément disponible dans un jeu donné.",
+  metaDescription: "{name} : caractéristiques, propriétés en combat et descriptions en jeu.",
   missing: "Non renseigné",
   variable: "Variable ou sans objet",
   descriptions: "Descriptions dans les jeux",
@@ -72,8 +70,7 @@ const ja = {
   effect: "効果",
   fullEffect: "効果の詳細",
   overview: "基本情報",
-  scope:
-    "現在のわざデータで、選択したゲーム固有のものではありません。過去のゲームでは数値や効果が違う場合があり、掲載されていても、そのゲームで使えるとは限りません。",
+  metaDescription: "{name}の基本情報、バトルでの特性、ゲーム内の説明。",
   missing: "データなし",
   variable: "変動または該当なし",
   descriptions: "ゲーム内の説明",

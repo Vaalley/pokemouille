@@ -198,9 +198,7 @@
         {/if}
         <button type="button" class="play-toggle" onclick={play} aria-disabled={starting}
           aria-label={t(lang, action)} title={t(lang, action)}>
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-            <path d={playing ? "M4 2h2v10H4zm4 0h2v10H8z" : "M4 2v10l8-5z"} fill="currentColor" />
-          </svg>
+          <span class="pixel-icon" data-icon={playing ? "pause" : "play"} aria-hidden="true"></span>
         </button>
       </div>
       <div class="waveform">

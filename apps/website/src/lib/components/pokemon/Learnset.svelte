@@ -163,7 +163,9 @@
   >
     <button class="sort-button" type="button" onclick={() => sortBy(key)}>
       {t(lang, `moves.${key}`)}
-      <span class="sort-mark" aria-hidden="true">{current ? (ascending ? "▲" : "▼") : "↕"}</span>
+      <span class="sort-mark" aria-hidden="true">
+        <span class="pixel-icon" data-icon={current ? (ascending ? "caret-up" : "caret-down") : "sort"} aria-hidden="true"></span>
+      </span>
     </button>
   </th>
 {/snippet}
@@ -174,10 +176,7 @@
     {#if moves.length}
       <label class="search">
         <span class="visually-hidden">{t(lang, "moves.search")}</span>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="2" />
-          <path d="m10 10 4 4" stroke="currentColor" stroke-width="2" />
-        </svg>
+        <span class="pixel-icon search-icon" data-icon="search" aria-hidden="true"></span>
         <input type="search" bind:value={query} placeholder={t(lang, "moves.search")} />
       </label>
     {/if}
@@ -197,7 +196,9 @@
         type="button"
         aria-label={t(lang, ascending ? "moves.asc" : "moves.desc")}
         onclick={() => (ascending = !ascending)}
-      ><span aria-hidden="true">{ascending ? "▲" : "▼"}</span></button>
+      >
+        <span class="pixel-icon" data-icon={ascending ? "caret-up" : "caret-down"} aria-hidden="true"></span>
+      </button>
     </div>
     <table aria-labelledby="moves-heading">
       <thead>
@@ -272,9 +273,7 @@
                 aria-expanded={expanded}
                 onclick={() => (expandedId = expanded ? null : move.id)}
               >
-                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-                  <path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="2" />
-                </svg>
+                <span class="pixel-icon row-chevron" data-icon="chevron-down" aria-hidden="true"></span>
               </button>
             </td>
           </tr>
@@ -324,7 +323,7 @@
   h2 { margin: 0; font: 400 1.25rem / 1.25 var(--font-display); }
   h2 span { color: var(--muted); font-size: 0.875em; }
   .search { position: relative; flex: 0 1 14rem; min-inline-size: 0; }
-  .search svg {
+  .search-icon {
     position: absolute;
     inset-inline-start: 0.5rem;
     inset-block-start: 50%;
@@ -386,7 +385,6 @@
     inline-size: 1.125rem;
     block-size: 1.125rem;
     color: var(--muted);
-    font: 0.6875rem / 1 var(--font-body);
   }
   th[aria-sort] .sort-button { color: var(--page-text); }
   th[aria-sort] .sort-mark { background: var(--page-text); color: var(--surface); }
@@ -437,7 +435,7 @@
       font-size: var(--data-label-size);
     }
     .mobile-sort select { padding-inline: 0.375rem; }
-    .mobile-sort button { width: 2.25rem; padding: 0; }
+    .mobile-sort button { display: grid; place-items: center; width: 2.25rem; padding: 0; }
     .metric { display: none; }
     .source-heading { width: auto; }
     .move-row th { width: 54%; }
@@ -453,7 +451,7 @@
       background: transparent;
       color: var(--page-text);
     }
-    .disclosure button[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .disclosure button[aria-expanded="true"] .row-chevron { transform: rotate(180deg); }
     .move-details { display: table-row; }
     .move-details td { padding-block: 0.625rem; background: var(--surface-muted); }
     .move-details dl {

@@ -3,11 +3,9 @@ import type { Language } from "./core.ts";
 
 const en = {
   heading: "Battle properties",
-  scope:
-    "Current source mechanics, not historical rules for the selected game. Conditions and exceptions are described in the move’s effect text.",
   target: "Target",
   flags: "Source flags",
-  noFlags: "No flags recorded. Missing flags do not establish that an interaction is impossible.",
+  noFlags: "No flags recorded.",
   stats: "Stat-stage changes",
   noStats: "No stat-stage changes recorded.",
   stat: "Stat #{id}",
@@ -34,20 +32,14 @@ const en = {
   flinchChance: "Flinch chance",
   statChance: "Stat-change chance",
   zeroChance: "0% (conditional or unspecified in source)",
-  chanceNote:
-    "A source chance of 0% can mean a conditional or unspecified chance, not necessarily no effect or a guaranteed effect. Critical-hit modifiers are stages, not probabilities.",
   raw: "All recorded metadata values",
-  rawNote:
-    "The summary omits most zero values and unrecorded ranges. This list preserves zero separately from missing values; see the effect text for their meaning.",
+  rawNote: "Includes zero and missing values omitted from the summary.",
 };
 const fr = {
   heading: "Propriétés en combat",
-  scope:
-    "Mécaniques actuelles de la source, et non règles historiques du jeu sélectionné. Les conditions et exceptions figurent dans le texte de l’effet.",
   target: "Cible",
   flags: "Indicateurs de la source",
-  noFlags:
-    "Aucun indicateur renseigné. Un indicateur absent ne prouve pas qu’une interaction est impossible.",
+  noFlags: "Aucun indicateur renseigné.",
   stats: "Modifications de niveaux de statistiques",
   noStats: "Aucune modification de niveau de statistique renseignée.",
   stat: "Statistique nº {id}",
@@ -74,20 +66,14 @@ const fr = {
   flinchChance: "Probabilité d’apeurement",
   statChance: "Probabilité de modification de statistique",
   zeroChance: "0 % (conditionnel ou non précisé dans la source)",
-  chanceNote:
-    "Une probabilité source de 0 % peut être conditionnelle ou non précisée, sans forcément indiquer un effet impossible ou garanti. Les modificateurs de coups critiques sont des niveaux, pas des probabilités.",
   raw: "Toutes les valeurs des métadonnées",
-  rawNote:
-    "Le résumé omet la plupart des valeurs égales à zéro et les plages non renseignées. Cette liste distingue zéro des données manquantes ; consulter le texte de l’effet pour leur signification.",
+  rawNote: "Inclut les valeurs nulles et les données manquantes omises du résumé.",
 } satisfies Record<keyof typeof en, string>;
 const ja = {
   heading: "バトルでの特性",
-  scope:
-    "現在の出典データの仕様であり、選択したゲームの過去の仕様ではありません。条件や例外はわざの効果説明を確認してください。",
   target: "対象",
   flags: "出典のフラグ",
-  noFlags:
-    "フラグの記録はありません。記録がないことは、その相互作用が起こらないことを意味しません。",
+  noFlags: "フラグの記録はありません。",
   stats: "能力ランクの変化",
   noStats: "能力ランク変化の記録はありません。",
   stat: "能力 #{id}",
@@ -114,11 +100,8 @@ const ja = {
   flinchChance: "ひるみの発生率",
   statChance: "能力変化の発生率",
   zeroChance: "0%（出典では条件付き、または未指定）",
-  chanceNote:
-    "出典の発生率が0%の場合、条件付きまたは未指定の可能性があり、効果が起こらないことや必ず起こることを意味しません。急所補正は確率ではなくランクです。",
   raw: "記録されたすべてのメタデータ値",
-  rawNote:
-    "概要では通常のゼロ値や未記録の範囲を省略しています。この一覧はゼロと未記録を区別します。意味は効果説明を確認してください。",
+  rawNote: "概要で省略したゼロ値や未記録の項目も表示します。",
 } satisfies Record<keyof typeof en, string>;
 
 export const t = createTranslator({ en, fr, ja } satisfies Record<

@@ -61,8 +61,6 @@ const en = {
   "sprites.loadError": "Couldn’t load this sprite.",
 
   "context.rejected": "This link’s game, “{version}”, isn’t recognized. Showing {game} instead.",
-  "context.mechanics":
-    "Types, stats and abilities follow the selected game’s generation. Rules specific to a single game aren’t checked.",
   "context.rejectedLink": "Open a link to this page for {game}",
 
   "state.loadingGames": "Loading the list of games…",
@@ -98,8 +96,6 @@ const en = {
 
   "abilities.heading": "Abilities",
   "abilities.hidden": "Hidden ability",
-
-  "scope.current": "Current data, not specific to the selected game.",
 
   "facts.height": "Height",
   "facts.weight": "Weight",
@@ -286,8 +282,6 @@ const messages = {
     "context.rejected":
       "Le jeu « {version} » indiqué dans ce lien n’est pas reconnu. Affichage de {game} à la place.",
     "context.rejectedLink": "Ouvrir un lien vers cette page pour {game}",
-    "context.mechanics":
-      "Les types, statistiques et talents suivent la génération du jeu sélectionné. Les règles propres à un seul jeu ne sont pas vérifiées.",
 
     "state.loadingGames": "Chargement de la liste des jeux…",
     "state.loading": "Chargement des données pour {game}…",
@@ -324,8 +318,6 @@ const messages = {
 
     "abilities.heading": "Talents",
     "abilities.hidden": "Talent caché",
-
-    "scope.current": "Données actuelles, non propres au jeu sélectionné.",
 
     "facts.height": "Taille",
     "facts.weight": "Poids",
@@ -508,8 +500,6 @@ const messages = {
     "context.rejected":
       "このリンクのゲーム「{version}」は認識できません。代わりに{game}を表示しています。",
     "context.rejectedLink": "{game}でこのページのリンクを開く",
-    "context.mechanics":
-      "タイプ・種族値・特性は選択したゲームの世代のデータです。ゲームごとのルールの違いは検証されていません。",
 
     "state.loadingGames": "ゲーム一覧を読み込み中…",
     "state.loading": "{game}のデータを読み込み中…",
@@ -546,8 +536,6 @@ const messages = {
 
     "abilities.heading": "特性",
     "abilities.hidden": "隠れ特性",
-
-    "scope.current": "現在のデータです。選択したゲーム固有ではありません。",
 
     "facts.height": "高さ",
     "facts.weight": "重さ",

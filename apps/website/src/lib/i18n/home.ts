@@ -17,8 +17,6 @@ const en = {
   generation: "Introduction generation",
   allGenerations: "All generations",
   generationNumber: "Generation {number}",
-  scope:
-    "Types are the default form’s current types, not the ones it had in the selected game. Generation is when the species first appeared. Being on this list doesn’t mean a Pokémon is available in any particular game.",
   count: "{filtered} of {total} Pokémon",
   empty: "No Pokémon match these filters.",
   reset: "Clear filters",
@@ -38,7 +36,6 @@ const en = {
   view: "Display",
   viewList: "Cards",
   viewTable: "Stats",
-  dataNotes: "About these results",
   resultRange: "Pokémon {first}–{last} of {count}",
   pagination: "Results pages",
   pageLabel: "Page {page} of {total}",
@@ -51,8 +48,6 @@ const en = {
   order: "Order",
   ascending: "Ascending",
   descending: "Descending",
-  currentScope:
-    "Base stats, abilities and legendary, mythical or baby status are also the default form’s current values, not the ones from the selected game.",
   tableCaption: "National Pokédex with current base stats",
   number: "No.",
   name: "Name",
@@ -76,8 +71,6 @@ const fr = {
   generation: "Génération d’apparition",
   allGenerations: "Toutes les générations",
   generationNumber: "Génération {number}",
-  scope:
-    "Les types sont ceux de la forme par défaut aujourd’hui, pas ceux qu’elle avait dans le jeu sélectionné. La génération indique la première apparition de l’espèce. Figurer dans cette liste ne veut pas dire qu’un Pokémon est disponible dans un jeu donné.",
   count: "{filtered} Pokémon sur {total}",
   empty: "Aucun Pokémon ne correspond à ces filtres.",
   reset: "Effacer les filtres",
@@ -97,7 +90,6 @@ const fr = {
   view: "Affichage",
   viewList: "Fiches",
   viewTable: "Stats",
-  dataNotes: "À propos de ces résultats",
   resultRange: "Pokémon {first}–{last} sur {count}",
   pagination: "Pages de résultats",
   pageLabel: "Page {page} sur {total}",
@@ -110,8 +102,6 @@ const fr = {
   order: "Ordre",
   ascending: "Croissant",
   descending: "Décroissant",
-  currentScope:
-    "Les stats de base, les talents et le statut légendaire, fabuleux ou bébé sont eux aussi les valeurs actuelles de la forme par défaut, pas celles du jeu sélectionné.",
   tableCaption: "Pokédex National avec les stats de base actuelles",
   number: "Nº",
   name: "Nom",
@@ -135,8 +125,6 @@ const ja = {
   generation: "初登場の世代",
   allGenerations: "すべての世代",
   generationNumber: "第{number}世代",
-  scope:
-    "タイプは標準のすがたの現在のタイプで、選択したゲーム当時のタイプではありません。世代はその種が初めて登場した世代です。一覧にいても、各ゲームで入手できるとは限りません。",
   count: "全{total}匹中{filtered}匹",
   empty: "条件に一致するポケモンはいません。",
   reset: "絞り込みを解除",
@@ -156,7 +144,6 @@ const ja = {
   view: "表示",
   viewList: "カード",
   viewTable: "種族値",
-  dataNotes: "検索結果について",
   resultRange: "全{count}匹中{first}〜{last}匹目",
   pagination: "結果ページ",
   pageLabel: "{total}ページ中{page}ページ目",
@@ -169,8 +156,6 @@ const ja = {
   order: "順序",
   ascending: "昇順",
   descending: "降順",
-  currentScope:
-    "種族値、とくせい、伝説・幻・ベイビィの分類も標準のすがたの現在の値で、選択したゲームのものではありません。",
   tableCaption: "現在の種族値つき全国図鑑",
   number: "No.",
   name: "名前",

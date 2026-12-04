@@ -56,8 +56,8 @@
       {#each places as { location, groups, count }, index (location.id)}
         {@const locationName = name(location)}
         <details class="place" open={index === 0}>
-          <summary>
-            <span class="chevron" aria-hidden="true"></span>
+          <summary class="custom-marker">
+            <span class="pixel-icon chevron" data-icon="chevron-right" aria-hidden="true"></span>
             <span class="location-name"><Localized text={locationName} /></span>
             <span class="count">{t(lang, "rowCount", { count })}</span>
           </summary>
@@ -116,15 +116,6 @@
       {/each}
     {/key}
   {/if}
-  <details class="source-notes">
-    <summary>{t(lang, "about")}</summary>
-    {#if !stateMessage}
-      {#if locations.variety}<p>{t(lang, "scope", { variety: locations.variety.identifier })}</p>{/if}
-      <p>{t(lang, "rarityNote")}</p>
-      <p>{t(lang, "defaultNote")}</p>
-    {/if}
-    <p>{t(lang, "limits")}</p>
-  </details>
 </section>
 
 <style>
@@ -143,9 +134,9 @@
   }
   h2 { margin: 0; font: 1.25rem / 1.25 var(--font-display); }
   .game, .location-name { font: 1rem / 1.25 var(--font-display); }
-  .game, .count, .source, .source-notes, .muted, small { color: var(--muted); }
-  .count, .source, .source-notes { font-size: var(--data-label-size); }
-  .place, .empty, .source-notes {
+  .game, .count, .source, .muted, small { color: var(--muted); }
+  .count, .source { font-size: var(--data-label-size); }
+  .place, .empty {
     border-block-start: var(--border-width) solid var(--border);
   }
   summary { cursor: pointer; }
@@ -160,14 +151,7 @@
   }
   .place > summary::-webkit-details-marker { display: none; }
   .place > summary:hover, .place > summary:focus-visible { background: var(--accent-soft); }
-  .chevron {
-    width: 0.42rem;
-    height: 0.42rem;
-    border: solid currentColor;
-    border-width: 0 var(--border-width) var(--border-width) 0;
-    transform: rotate(-45deg);
-  }
-  .place[open] > summary .chevron { transform: rotate(45deg); }
+  .place[open] > summary .chevron { rotate: 90deg; }
   .place-body { padding: var(--data-padding); padding-block-start: 0; }
   table {
     width: 100%;
@@ -191,8 +175,7 @@
   .conditions { margin: 0; padding: 0; list-style: none; }
   .source { margin-block-start: 0.25rem; }
   .source summary { width: fit-content; }
-  .source-notes, .empty { margin: 0; padding: var(--data-padding); }
-  .source-notes p { margin: 0.5rem 0 0; }
+  .empty { margin: 0; padding: var(--data-padding); }
   .location-link { display: inline-block; margin-block-start: 0.5rem; font-size: 0.875rem; }
   @media (max-width: 36rem) {
     th:first-child { width: 3.75rem; }

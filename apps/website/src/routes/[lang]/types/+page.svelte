@@ -193,14 +193,6 @@
         </div>
       {/each}
     {/if}
-    {#if viewMode === "pokemonHeading" || matchups}
-      <details class="page-disclosure">
-        <summary>{coverageText(data.lang, "dataNotes")}</summary>
-        <p>{viewMode === "pokemonHeading"
-          ? t(data.lang, "pokemonScope")
-          : t(data.lang, viewMode === "defensive" ? "scope" : "offensiveScope", { generation: game.group.generationId })}</p>
-      </details>
-    {/if}
   </section>
 {/if}
 

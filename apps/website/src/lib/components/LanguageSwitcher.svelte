@@ -44,7 +44,7 @@
   <Select.Root type="single" allowDeselect={false} value={lang} onValueChange={select} disabled={!hydrated} {items}>
     <Select.Trigger aria-label={`${t(lang, "language.label")}: ${LANGUAGE_ENDONYMS[lang]}`}>
       <span>{lang.toUpperCase()}</span>
-      <span aria-hidden="true">▾</span>
+      <span class="pixel-icon" data-icon="caret-down" aria-hidden="true"></span>
     </Select.Trigger>
     <Select.Portal>
       <Select.Content class="language-options" align="end" collisionPadding={8} sideOffset={4}>

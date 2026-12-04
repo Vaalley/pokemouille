@@ -4,16 +4,7 @@ import type { Language } from "./core.ts";
 const en = {
   heading: "Encounter locations",
   game: "Source records for {game}",
-  about: "About these records",
   viewLocation: "View location",
-  scope:
-    "These records belong to the Pokémon variety “{variety}”. They do not distinguish cosmetic forms within that variety and do not confirm a location for the selected cosmetic form.",
-  limits:
-    "This is not a complete guide to obtaining this Pokémon: gifts, trades, transfers and other methods may be absent. Missing encounter records do not mean the Pokémon is unobtainable.",
-  rarityNote:
-    "Each percentage is the source rarity of one encounter slot, not an overall encounter rate. Slots may overlap or depend on conditions; their percentages are not added.",
-  defaultNote:
-    "“Default” identifies a condition value marked as default by the source, not an unconditional encounter.",
   "state.not-introduced":
     "The selected Pokémon or form had not been introduced in {game}. Encounter records are not shown for this selection.",
   "state.unknown":
@@ -51,16 +42,7 @@ const messages = {
   fr: {
     heading: "Lieux de rencontre",
     game: "Données source pour {game}",
-    about: "À propos de ces données",
     viewLocation: "Voir le lieu",
-    scope:
-      "Ces données concernent la variété de Pokémon « {variety} ». Elles ne distinguent pas les formes cosmétiques de cette variété et ne confirment pas de lieu pour la forme cosmétique sélectionnée.",
-    limits:
-      "Ce n’est pas un guide exhaustif d’obtention : les cadeaux, échanges, transferts et d’autres méthodes peuvent manquer. L’absence de rencontres ne signifie pas que ce Pokémon est impossible à obtenir.",
-    rarityNote:
-      "Chaque pourcentage est la rareté d’un seul emplacement de rencontre dans la source, pas un taux global de rencontre. Les emplacements peuvent se chevaucher ou dépendre de conditions ; leurs pourcentages ne sont pas additionnés.",
-    defaultNote:
-      "« Par défaut » indique une valeur de condition marquée comme telle par la source, pas une rencontre sans condition.",
     "state.not-introduced":
       "Le Pokémon ou la forme sélectionnée n’avait pas encore été introduit dans {game}. Les rencontres ne sont pas affichées pour cette sélection.",
     "state.unknown":
@@ -94,16 +76,7 @@ const messages = {
   ja: {
     heading: "出会える場所",
     game: "{game}の出典データ",
-    about: "記録について",
     viewLocation: "場所の詳細",
-    scope:
-      "この記録はポケモンの種類「{variety}」に属します。同じ種類の見た目だけが異なるフォルムは区別されておらず、選択中の見た目のフォルムの出現場所を保証するものではありません。",
-    limits:
-      "入手方法の完全な一覧ではありません。もらえるポケモン、交換、転送などの方法が含まれていない場合があります。出現記録がないことは、入手不可能であることを意味しません。",
-    rarityNote:
-      "各割合は出典の出現枠1つのレア度であり、全体の出現率ではありません。出現枠は重複したり条件に依存したりするため、割合は合計しません。",
-    defaultNote:
-      "「既定」は出典で既定とされた条件の値を示します。無条件で出現するという意味ではありません。",
     "state.not-introduced":
       "選択中のポケモンまたはフォルムは{game}ではまだ登場していません。この選択の出現記録は表示しません。",
     "state.unknown":

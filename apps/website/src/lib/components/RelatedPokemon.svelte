@@ -140,6 +140,9 @@
         <span aria-hidden="true">·</span>
         {t(lang, "game")} <strong><Localized text={gameName} /></strong>
       </p>
+      {#if matches.missingIntroduction > 0}
+        <p class="page-meta">{t(lang, "sourceGap", { count: matches.missingIntroduction })}</p>
+      {/if}
     {/if}
   </div>
 
@@ -199,14 +202,6 @@
       </div>
     {/if}
   {/if}
-  <details class="page-disclosure related-scope">
-    <summary>{catalogueText(lang, "aboutList")}</summary>
-    <p>{t(lang, kind === "move" ? "move.scope" : "ability.scope")}</p>
-    {#if matches.missingIntroduction > 0}
-      <p>{t(lang, "sourceGap", { count: matches.missingIntroduction })}</p>
-    {/if}
-    {#if visibleRows.length > 0}<p>{t(lang, "scrollHint")}</p>{/if}
-  </details>
 </section>
 
 <style>
@@ -222,7 +217,7 @@
   .related-search { flex: 0 1 13rem; min-width: 0; }
   .related-search input { width: 100%; min-height: 2.5rem; padding: 0.375rem 0.5rem; border-radius: 0; font-size: 0.875rem; }
   .related-context { padding: var(--data-padding); }
-  .related-context p, .related-scope p { margin: 0; }
+  .related-context p { margin: 0; }
   .related-context strong { color: var(--page-text); }
   .related-message { margin: 0; padding: 0 0.75rem 0.625rem; font-size: 0.875rem; }
   .related-window {
@@ -251,8 +246,6 @@
   .detail code { white-space: normal; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-block-start: 0.25rem; list-style: none; }
   .tags li { min-width: 0; padding-inline: 0.3125rem; border: var(--border-width) solid var(--border); line-height: 1.35; }
-  .related .related-scope { padding: 0.25rem 0.75rem; border-block-start: var(--border-width) solid var(--border); }
-  .related-scope p { padding-block-end: 0.5rem; }
   @media (max-width: 36rem) {
     .related-search { flex: 1 1 100%; }
   }

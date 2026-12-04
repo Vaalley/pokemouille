@@ -74,10 +74,7 @@
     <div class="filter-field query-field">
       <label for="{id}-query">{t(lang, "query")}</label>
       <div class="search">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.5" />
-          <path d="m10.25 10.25 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-        </svg>
+        <span class="pixel-icon search-icon" data-icon="search" aria-hidden="true"></span>
         <input id="{id}-query" type="search" name="q" value={filters.q} placeholder={t(lang, "placeholder")}
           oninput={(event) => update({ q: event.currentTarget.value })} />
       </div>
@@ -114,11 +111,6 @@
   {#if active}
     <button type="button" class="page-action reset" onclick={resetFilters}>{t(lang, catalogue.kind === "move" ? "resetMoves" : "reset")}</button>
   {/if}
-  <details class="page-disclosure catalogue-scope">
-    <summary>{t(lang, catalogue.kind === "move" ? "aboutMoves" : "aboutList")}</summary>
-    <p>{t(lang, "scope")}</p>
-    <p>{t(lang, catalogue.kind === "move" ? "moveScope" : catalogue.kind === "ability" ? "abilityScope" : "itemScope")}</p>
-  </details>
 </div>
 
 {#if mounted && catalogue.kind === "move" && entries.length > 0}
@@ -139,7 +131,9 @@
     {#if mounted}
       <button class="sort-button" type="button" onclick={() => update({}, key)}>
         {t(lang, key)}
-        <span class="sort-mark" aria-hidden="true">{current ? (key === "name" ? "▲" : "▼") : "↕"}</span>
+        <span class="sort-mark" aria-hidden="true">
+          <span class="pixel-icon" data-icon={current ? (key === "name" ? "caret-up" : "caret-down") : "sort"} aria-hidden="true"></span>
+        </span>
       </button>
     {/if}
     <span class="sort-label">{t(lang, key)}</span>
@@ -201,9 +195,7 @@
               {:else}<ItemIcon identifier={entry.identifier} />{/if}
             </span>
             <span class="resource-name"><Localized text={entry.name} /></span>
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="m4 2 4 4-4 4" stroke="currentColor" stroke-width="1.5" />
-            </svg>
+            <span class="pixel-icon resource-chevron" data-icon="chevron-right" aria-hidden="true"></span>
           </a>
         </li>
       {/each}
@@ -236,7 +228,7 @@
   .query-field:only-child { flex: 0 1 33rem; }
   label { color: var(--muted); font-size: var(--data-label-size); font-weight: 600; }
   .search { position: relative; }
-  .search svg {
+  .search-icon {
     position: absolute;
     inset-inline-start: 0.625rem;
     inset-block-start: 50%;
@@ -262,9 +254,6 @@
     margin-block: 0.125rem 0.25rem;
   }
   .result-count { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .catalogue-scope { margin-inline-start: auto; }
-  .catalogue-scope[open] { flex: 1 1 100%; }
-  .catalogue-scope p { margin-block: 0.25rem; }
   .results-toolbar .reset {
     min-height: 2.25rem;
     padding-inline: 0.375rem;
@@ -298,7 +287,7 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .resource-list a > svg { color: var(--muted); }
+  .resource-chevron { color: var(--muted); }
   .resource-list a:is(:hover, :focus-visible) { background: var(--accent-soft); }
   .resource-list a:is(:hover, :focus-visible) .resource-name,
   .move-link:is(:hover, :focus-visible) .move-name { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -348,7 +337,6 @@
     place-items: center;
     width: 1rem;
     height: 1rem;
-    font: 0.6875rem / 1 var(--font-body);
   }
   .move-list th[aria-sort], .sort-button:hover { color: var(--page-text); }
   .sort-label { display: inline-block; padding-block: 0.625rem; }

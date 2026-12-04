@@ -25,7 +25,7 @@
           {#each group.rows as row (row.typeId)}
             <li>
               <a class="matchup-chip" href={resolve(typesHref(lang, [row.typeId], version) as PathnameWithSearchOrHash)}>
-                <TypeBadge typeId={row.typeId} name={name(row.typeId)} linked={false} />
+                <TypeBadge typeId={row.typeId} name={name(row.typeId)} linked={false} embedded />
                 <strong data-multiplier={row.multiplier}>×{row.multiplier}</strong>
               </a>
             </li>
@@ -54,7 +54,6 @@
     text-decoration: none;
   }
   .matchup-chip:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--accent-soft); }
-  .matchup-chip :global(.type-badge) { padding: 0; border: 0; background: transparent; }
   strong { font-size: var(--data-label-size); font-variant-numeric: tabular-nums; white-space: nowrap; }
   strong[data-multiplier="0"] { color: var(--muted); }
   strong[data-multiplier="0.25"] { color: light-dark(#1b502e, #68b67a); }

@@ -194,9 +194,10 @@
   </div>
   </div>
   <details class="advanced-filters">
-    <summary id="{id}-advanced-toggle">
+    <summary id="{id}-advanced-toggle" class="custom-marker">
       <span>{home(data.lang, "advancedFilters")}</span>
       {#if advancedCount > 0}<span class="filter-count" aria-label={home(data.lang, "activeCount", { count: advancedCount })}>{advancedCount}</span>{/if}
+      <span class="pixel-icon advanced-chevron" data-icon="chevron-down" aria-hidden="true"></span>
     </summary>
     <div class="advanced-fields">
   <div class="filter-field">
@@ -244,6 +245,9 @@
     </div>
   </details>
 </form>
+{#if mounted && version && dexes.length === 0}
+  <p class="page-meta">{dex(data.lang, "noMapped")}</p>
+{/if}
 <div class="results-toolbar page-toolbar" role="group" aria-label={home(data.lang, "resultsOptions")} tabindex="-1" bind:this={resultsStart}>
   <div class="results-summary">
   {#if mounted && (dexSelection.status === "national" || dexSelection.status === "regional")}
@@ -275,7 +279,7 @@
               aria-label={home(data.lang, "removeFilter", { filter: `${filter.label}: ${typeof filter.value === "string" ? filter.value : filter.value.text}` })}
               onclick={(event) => removeFilter(filter.key, event.currentTarget)}>
               <span>{filter.label}: {#if typeof filter.value === "string"}{filter.value}{:else}<Localized text={filter.value} />{/if}</span>
-              <span aria-hidden="true">×</span>
+              <span class="pixel-icon filter-close" data-icon="close" aria-hidden="true"></span>
             </button>
           </li>
         {/each}
@@ -313,7 +317,9 @@
     </select>
   </div>
   <button class="page-action order-switch" type="button" disabled={!mounted} aria-label={orderLabel} title={orderLabel}
-    onclick={() => sortBy(display.sort)}>{display.order === "asc" ? "↑" : "↓"}</button>
+    onclick={() => sortBy(display.sort)}>
+    <span class="pixel-icon" data-icon={display.order === "asc" ? "arrow-up" : "arrow-down"} aria-hidden="true"></span>
+  </button>
   </div>
 </div>
 
@@ -350,7 +356,7 @@
     aria-sort={current ? (display.order === "asc" ? "ascending" : "descending") : undefined}>
     <button type="button" class="sort-button" onclick={() => sortBy(sort)}>
       {#if typeof label === "string"}{label}{:else}<Localized text={label} />{/if}
-      <span class="sort-indicator" aria-hidden="true">{current ? (display.order === "asc" ? "▲" : "▼") : "↕"}</span>
+      <span class="pixel-icon sort-indicator" data-icon={current ? (display.order === "asc" ? "caret-up" : "caret-down") : "sort"} aria-hidden="true"></span>
     </button>
   </th>
 {/snippet}
@@ -438,14 +444,6 @@
   {/if}
 {/if}
 
-<details class="page-disclosure">
-  <summary>{home(data.lang, "dataNotes")}</summary>
-  <p>{home(data.lang, "scope")}</p>
-  <p>{home(data.lang, "currentScope")}</p>
-  <p>{dex(data.lang, "scope")}</p>
-  {#if mounted && version && dexes.length === 0}<p>{dex(data.lang, "noMapped")}</p>{/if}
-</details>
-
 <style>
   .catalogue-filters { display: grid; padding: var(--data-padding); }
   .primary-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.625rem; align-items: end; }
@@ -454,14 +452,14 @@
   .advanced-filters { min-width: 0; margin-block-start: 0.75rem; border-block-start: var(--border-width) solid var(--border); }
   .advanced-filters > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.25rem 0.375rem; cursor: pointer; list-style: none; }
   .advanced-filters > summary::-webkit-details-marker { display: none; }
-  .advanced-filters > summary::after { content: ""; width: 0.45rem; height: 0.45rem; margin-inline: auto 0.25rem; border-inline-end: var(--border-width) solid currentColor; border-block-end: var(--border-width) solid currentColor; transform: translateY(-0.125rem) rotate(45deg); }
-  .advanced-filters[open] > summary::after { transform: translateY(0.125rem) rotate(225deg); }
+  .advanced-chevron { flex: none; margin-inline: auto 0.25rem; }
+  .advanced-filters[open] .advanced-chevron { transform: rotate(180deg); }
   .filter-field label { font-size: var(--data-label-size); font-weight: 600; }
   .advanced-filters > summary { font: 1rem / 1.25 var(--font-display); }
   .filter-count { min-width: 1.5rem; padding: 0.125rem 0.375rem; border-radius: var(--radius-control); background: var(--accent-soft); color: var(--accent); text-align: center; font-size: var(--data-label-size); font-weight: 600; font-variant-numeric: tabular-nums; }
   .advanced-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-block: 0.75rem 1rem; }
   .catalogue-filters :is(input, select), .toolbar-fields select, .page-picker select { min-width: 0; width: 100%; min-height: 2.5rem; padding: 0.375rem 0.5rem; }
-  .catalogue-filters :is(input, select):disabled, .toolbar-fields select:disabled { background: var(--surface-muted); color: var(--muted); cursor: not-allowed; }
+  .catalogue-filters :is(input, select):disabled, .toolbar-fields select:disabled { background-color: var(--surface-muted); color: var(--muted); cursor: not-allowed; }
   .results-summary { flex: 1 1 15rem; min-width: 0; display: grid; gap: 0.5rem; }
   .active-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; }
   .active-filters { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; min-width: 0; }
@@ -471,7 +469,7 @@
   .active-filter-bar button:hover { border-color: var(--accent); }
   .filter-chip { display: flex; align-items: center; gap: 0.75rem; max-width: 100%; text-align: start; overflow-wrap: anywhere; }
   .filter-chip > span:first-child { min-width: 0; }
-  .filter-chip > span:last-child { color: var(--accent); font-size: 1.25rem; line-height: 1; }
+  .filter-close { flex: none; color: var(--accent); }
   .results-toolbar { margin-block: 0.875rem 0.625rem; }
   .result-position { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; }
   .results-toolbar .result-count { margin: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
@@ -480,7 +478,7 @@
   .toolbar-fields select { font-size: 0.875rem; }
   .view-switch { display: flex; flex: 0 0 auto; gap: 0.25rem; }
   .view-switch .page-action[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 0.2em; }
-  .order-switch { min-width: 2.5rem; font-family: var(--font-body); }
+  .order-switch { min-width: 2.5rem; }
   .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.375rem; margin-block: 1rem; }
   .pokemon-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
   @media (max-width: 40rem) {
@@ -522,9 +520,7 @@
     line-height: 1.4;
   }
   .pokemon-card-name { min-width: 0; font: 1.0625rem / 1.2 var(--font-display); overflow-wrap: anywhere; }
-  .pokemon-cards .pokemon-card > .pokemon-card-types { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.125rem 0.5rem; min-width: 0; }
-  .pokemon-card-types :global(.type-badge) { border: 0; padding: 0; background: transparent; gap: 0.25rem; font-size: 0.75rem; }
-  .pokemon-card-types :global(.type-badge img) { width: 14px; height: 14px; flex-basis: 14px; }
+  .pokemon-cards .pokemon-card > .pokemon-card-types { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }
   .pokemon-card:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--accent-soft); }
   .pokemon-card:is(:hover, :focus-visible) .pokemon-card-name { text-decoration: underline; text-underline-offset: 0.2em; }
   .catalogue-state { margin-block: 1rem 0; padding-block: 1.5rem; border-block: var(--border-width) solid var(--border); color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
@@ -565,7 +561,7 @@
   .numeric .sort-button { justify-content: flex-end; }
   .sort-button:is(:hover, :focus-visible) { color: var(--accent); }
   .sort-button:focus-visible { outline-offset: 2px; }
-  .sort-indicator { flex: 0 0 auto; min-width: 1ch; color: var(--muted); font-size: 0.75em; }
+  .sort-indicator { flex: none; color: var(--muted); }
   th[aria-sort] .sort-indicator { color: var(--accent); }
   .types { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 8rem; }
 </style>

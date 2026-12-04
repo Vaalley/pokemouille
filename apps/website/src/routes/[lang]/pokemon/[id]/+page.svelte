@@ -387,7 +387,7 @@
     {/if}
 
     <div id="pokemon-dex" tabindex="-1">
-      <Dex {lang} flavorText={pokemon.flavorText} flavorTexts={view.record.flavorTexts} references={view.references} versionId={pokemon.context.versionId} formShared={!isDefaultForm} />
+      <Dex {lang} flavorText={pokemon.flavorText} flavorTexts={view.record.flavorTexts} references={view.references} versionId={pokemon.context.versionId} />
     </div>
     <div>
       <div class="detail-section" id="pokemon-sprites" tabindex="-1">
@@ -437,9 +437,4 @@
   }
 
   article > nav a:hover { background: var(--accent-soft); }
-
-  article :global(.type-badge[data-type]) {
-    border: var(--border-width) solid var(--border-strong);
-    background: transparent;
-  }
 </style>

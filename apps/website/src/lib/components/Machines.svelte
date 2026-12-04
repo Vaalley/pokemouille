@@ -12,7 +12,6 @@
   import { pokemonHref } from "#lib/data/context.ts";
   import { getGames } from "#lib/data/loader.ts";
   import { machinesForGroup, type MachinesData } from "#lib/data/machines.ts";
-  import { t as catalogueText } from "#lib/i18n/catalogues.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { t } from "#lib/i18n/machines.ts";
   import { localizeVersion } from "#lib/i18n/pokemon.ts";
@@ -96,10 +95,6 @@
       {/each}
     </ul>
   {/if}
-  <details class="page-disclosure machine-scope">
-    <summary>{catalogueText(lang, "aboutList")}</summary>
-    <p>{t(lang, "scope")}</p>
-  </details>
 </section>
 
 <style>
@@ -126,6 +121,4 @@
   .pokemon-list li { min-width: 0; }
   .pokemon-list a { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; height: 100%; padding-inline: 0.25rem; border-block-end: var(--border-width) solid var(--border); font-size: 0.875rem; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
   .pokemon-list a:is(:hover, :focus-visible) { background: var(--accent-soft); text-decoration: underline; text-underline-offset: 0.2em; }
-  .machines .machine-scope { padding: 0.25rem 0.75rem; border-block-start: var(--border-width) solid var(--border); }
-  .machine-scope p { margin: 0 0 0.5rem; }
 </style>

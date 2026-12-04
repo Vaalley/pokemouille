@@ -2,8 +2,8 @@
   import { onMount } from "svelte";
   import { pushState } from "$app/navigation";
   import { page } from "$app/state";
-  import { asset, resolve } from "$app/paths";
-  import type { AssetPath, PathnameWithSearchOrHash } from "$app/types";
+  import { resolve } from "$app/paths";
+  import type { PathnameWithSearchOrHash } from "$app/types";
   import type { GameOption } from "../../../../../../../packages/pokemon-data/src/index.ts";
   import { localize } from "../../../../../../../packages/pokemon-data/src/localization.ts";
   import { scrollable } from "#lib/actions/scrollable.ts";
@@ -103,8 +103,7 @@
           <input type="checkbox" name="attack" value={type.id} {checked}
             disabled={!mounted || !generation || (!checked && !isIntroduced(type.id, generation))}
             onchange={(event) => toggle(type.id, event.currentTarget.checked)} />
-          <img src={asset(`type-icons/${type.identifier}.svg` as AssetPath)} alt="" width="22" height="22" />
-          <span><Localized text={name(type.id)} /></span>
+          <TypeBadge typeId={type.id} name={name(type.id)} linked={false} embedded />
         </label>
       {/each}
     </div>
@@ -195,11 +194,6 @@
       {:else}
         <p>{t(data.lang, "resistNone")}</p>
       {/if}
-      <details class="page-disclosure coverage-notes">
-        <summary>{t(data.lang, "dataNotes")}</summary>
-        <p>{t(data.lang, "coverageScope", { generation })}</p>
-        <p>{t(data.lang, "resistScope")}</p>
-      </details>
     {/if}
   </section>
 
@@ -238,11 +232,8 @@
           <tr>
             <th scope="col">{t(data.lang, "defending")}</th>
             {#each visibleChartTypes as type (type.id)}
-              <th scope="col" class:selected={attackIds.has(type.id)}>
-                <span class="attack-head">
-                  <img src={asset(`type-icons/${type.identifier}.svg` as AssetPath)} alt="" width="22" height="22" />
-                  <span><Localized text={name(type.id)} /></span>
-                </span>
+              <th scope="col" class="attack-head" class:selected={attackIds.has(type.id)}>
+                <TypeBadge typeId={type.id} name={name(type.id)} linked={false} embedded />
               </th>
             {/each}
           </tr>
@@ -252,7 +243,9 @@
             <tr>
               <th scope="row">
                 <a href={resolve(typesHref(data.lang, row.types, game.version.identifier) as PathnameWithSearchOrHash)}>
-                  {#each row.types as typeId, index (typeId)}{#if index} / {/if}<Localized text={name(typeId)} />{/each}
+                  {#each row.types as typeId (typeId)}
+                    <TypeBadge {typeId} name={name(typeId)} linked={false} embedded />
+                  {/each}
                 </a>
               </th>
               {#each row.multipliers as cell (cell.typeId)}
@@ -267,10 +260,6 @@
         </tbody>
       </table>
     </div>
-    <details class="page-disclosure coverage-notes">
-      <summary>{t(data.lang, "dataNotes")}</summary>
-      <p>{t(data.lang, "chartScope", { generation })}</p>
-    </details>
     {/if}
   </details>
 {/if}
@@ -283,9 +272,7 @@
   .attack-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: 0.375rem; }
   .attack-options label, .toggle { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
   .attack-options label { min-width: 0; padding: 0.375rem 0.5rem; border: var(--border-width) solid var(--border-strong); background: var(--surface); font-size: var(--data-label-size); font-weight: 600; }
-  .attack-options label > span { min-width: 0; overflow-wrap: anywhere; }
-  .attack-options label > img { flex: 0 0 22px; }
-  .attack-options label.chosen { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .attack-options label.chosen { border-color: var(--accent); background: var(--accent-soft); --type-weight: 700; }
   .attack-options label:not(:has(input:disabled)):hover { border-color: var(--accent); }
   .attack-options label:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .attack-options label:has(input:disabled) { color: var(--muted); border-style: dashed; cursor: not-allowed; }
@@ -294,7 +281,7 @@
   .result-panel, .chart-panel { margin-block-start: 1.25rem; }
   :is(.result-panel, .chart-trigger) h2, .result-panel > h3 { margin: 0; font: 1.25rem / 1.25 var(--font-display); overflow-wrap: anywhere; }
   .result-panel > h3 { font-size: 1.0625rem; }
-  .result-panel > :is(h2, h3, p), .chart-tools, .coverage-notes { padding: var(--data-padding); }
+  .result-panel > :is(h2, h3, p), .chart-tools { padding: var(--data-padding); }
   .result-panel > :is(h3, p) { margin: 0; }
   .result-panel > h3 { border-block-start: var(--border-width) solid var(--border); }
   .result-panel > .gap-note { padding-block-start: 0; }
@@ -318,7 +305,6 @@
   .combinations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0 1rem; margin: 0; padding: 0 0.75rem; list-style: none; }
   .combinations li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; padding: 0.75rem 0; border-block-end: var(--border-width) solid var(--border); }
   .combinations .multiplier { margin-inline-start: auto; }
-  .coverage-notes { border-block-start: var(--border-width) solid var(--border); }
   .chart-trigger { min-height: 2.75rem; padding: var(--data-padding); cursor: pointer; }
   .chart-trigger h2 { display: inline; }
   .chart-trigger:is(:hover, :focus-visible), .chart-panel[open] .chart-trigger { background: var(--surface-muted); }
@@ -335,19 +321,16 @@
   .chart thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-muted); vertical-align: bottom; border-block-end: var(--border-width) solid var(--border-strong); }
   .chart th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface-muted); text-align: start; font-size: var(--data-label-size); font-weight: 600; border-inline-end: var(--border-width) solid var(--border-strong); }
   .chart th:first-child { min-width: 7rem; width: 8.5rem; max-width: 8.5rem; overflow-wrap: anywhere; }
-  .chart th[scope="row"] a { display: flex; align-items: center; max-width: 7.5rem; min-height: 2.75rem; padding-block: 0.25rem; }
+  .chart th[scope="row"] a { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.25rem; max-width: 7.5rem; min-height: 2.75rem; padding-block: 0.25rem; }
   .chart thead th:first-child { left: 0; z-index: 3; text-align: start; border-inline-end: var(--border-width) solid var(--border-strong); }
-  .attack-head { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 0.25rem; width: 4.5rem; min-height: 3.75rem; font-size: var(--data-label-size); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-  .attack-head img { flex: 0 0 22px; }
+  .attack-head { min-width: 5.25rem; }
   .chart td { text-align: center; }
   .chart .selected { background: var(--accent-soft); }
-  .chart thead th.selected { border-block-end-color: var(--page-text); }
-  .chart thead th.selected .attack-head { font-weight: 700; }
+  .chart thead th.selected { border-block-end-color: var(--page-text); --type-weight: 700; }
   .chart tbody tr:last-child :is(th, td) { border-block-end: 0; }
   @media (max-width: 30rem) {
     .attack-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .attack-options label { gap: 0.375rem; padding: 0.5rem 0.375rem; font-size: 0.75rem; }
-    .attack-options label > img { flex-basis: 1rem; width: 1rem; height: 1rem; }
     .attack-options input[type="checkbox"] { flex-basis: 1rem; width: 1rem; height: 1rem; }
     .chart th:first-child { min-width: 6rem; width: 7rem; max-width: 7rem; }
     .chart th[scope="row"] a { max-width: 6rem; }

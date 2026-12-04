@@ -67,11 +67,10 @@
 </script>
 <svelte:head><title>{name.text} — {t(data.lang, "index")} — Pokémouille</title></svelte:head>
 <nav class="directory-link" aria-label={t(data.lang, "index")}>
-  <a class="page-action" href={eggGroupHref()}><span aria-hidden="true">←</span> {t(data.lang, "index")}</a>
+  <a class="page-action" href={eggGroupHref()}><span class="pixel-icon" data-icon="arrow-left" aria-hidden="true"></span> {t(data.lang, "index")}</a>
 </nav>
 <header class="page-masthead">
   <h1 class="group-title"><ItemIcon identifier="lucky-egg" /> <span><Localized text={name} /></span></h1>
-  <p>{copy(data.lang, "memberIntro")}</p>
 </header>
 <section class="page-panel members" aria-labelledby="members-heading">
   <header class="members-header">
@@ -98,12 +97,6 @@
     {:else if mounted && !game}
       <p class="page-meta game-message" role="status">{t(data.lang, "gamePending")}</p>
     {/if}
-    <details class="page-disclosure">
-      <summary>{t(data.lang, "sourceNotes")}</summary>
-      <p>{t(data.lang, "current")}</p>
-      <p>{t(data.lang, "chronology")}</p>
-      <p>{t(data.lang, "formScope")}</p>
-    </details>
   </header>
   {#if members.length}
     <ul class="member-list" role="list">
@@ -163,7 +156,7 @@
   .page-toolbar { margin-block-start: 0.5rem; }
   .member-filter { display: grid; flex: 1 1 15rem; max-width: 32rem; min-width: 0; gap: 0.25rem; }
   .member-filter input { width: 100%; min-height: 2.5rem; padding: 0.375rem 0.625rem; }
-  .game-message, details p { margin: 0.375rem 0; }
+  .game-message { margin: 0.375rem 0; }
   .member-list, .other-groups { margin: 0; padding: 0; list-style: none; }
   .member-row, .empty-state { border-block-start: var(--border-width) solid var(--border); }
   .member-row {

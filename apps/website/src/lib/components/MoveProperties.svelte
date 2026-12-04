@@ -54,7 +54,6 @@
           <dt>{t(lang, row.key)}</dt><dd>{row.value}</dd>
         {/each}
       </dl>
-      <p class="page-meta">{t(lang, "chanceNote")}</p>
       <details class="page-disclosure metadata-raw">
         <summary>{t(lang, "raw")}</summary>
         <div class="raw-content">
@@ -70,7 +69,6 @@
       <p>{t(lang, "missingMetadata")}</p>
     {/if}
   </details>
-  <p class="page-meta properties-scope">{t(lang, "scope")}</p>
 </section>
 
 <style>
@@ -86,7 +84,7 @@
   .properties { max-width: var(--measure); margin: 0; }
   .properties :is(dt, dd) { padding-block: 0.375rem; }
   .properties dd { font-variant-numeric: tabular-nums; }
-  .mechanics .metadata-details, .properties-scope { margin: 0; padding: var(--data-padding); border-block-start: var(--border-width) solid var(--border); }
+  .mechanics .metadata-details { margin: 0; padding: var(--data-padding); border-block-start: var(--border-width) solid var(--border); }
   .metadata-details > summary { color: var(--page-text); font-size: 1rem; }
   .metadata-details .properties { color: var(--page-text); }
   .metadata-raw { max-width: var(--measure); }

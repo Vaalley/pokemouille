@@ -288,7 +288,7 @@
             type="button"
             aria-label={t(data.lang, "remove", { move: move.name.text })}
             onclick={() => remove(moveId)}
-          ><span aria-hidden="true">×</span></button>
+          ><span class="pixel-icon" data-icon="close" aria-hidden="true"></span></button>
         </li>
       {/each}
     </ul>
@@ -418,12 +418,6 @@
       </details>
     {/if}
   {/if}
-  <details class="page-disclosure scope-notes">
-    <summary>{t(data.lang, "scopeHeading")}</summary>
-    <p>{t(data.lang, "scope")}</p>
-    <p>{t(data.lang, "obtainable")}</p>
-    <p>{t(data.lang, "legality")}</p>
-  </details>
 </section>
 
 <style>
@@ -470,6 +464,8 @@
   }
   .selected a { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; min-height: 2.75rem; }
   .selected button {
+    display: grid;
+    place-items: center;
     flex: 0 0 2.75rem;
     width: 2.75rem;
     min-height: 2.75rem;
@@ -478,7 +474,6 @@
     border-radius: 0;
     background: transparent;
     color: inherit;
-    font-size: 1.5rem;
     cursor: pointer;
   }
   .selected button:hover { background: var(--surface); }
@@ -494,7 +489,7 @@
   .game-context strong { color: var(--page-text); }
   .result-toolbar { align-items: end; }
   .result-toolbar .filter-field { max-inline-size: 24rem; }
-  .per-move-details, .scope-notes { padding-inline: var(--data-padding); border-block-start: var(--border-width) solid var(--border); }
+  .per-move-details { padding-inline: var(--data-padding); border-block-start: var(--border-width) solid var(--border); }
   .per-move { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-block: 0 0.75rem; }
   .per-move li { display: grid; gap: 0.125rem; min-width: 0; font-size: var(--data-label-size); overflow-wrap: anywhere; }
   .per-move strong { font-variant-numeric: tabular-nums; }

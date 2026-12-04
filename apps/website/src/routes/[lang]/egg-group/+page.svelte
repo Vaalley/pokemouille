@@ -30,7 +30,6 @@
 <svelte:head><title>{t(data.lang, "index")} — Pokémouille</title></svelte:head>
 <header class="page-masthead">
   <h1 class="directory-title"><ItemIcon identifier="lucky-egg" /> <span>{t(data.lang, "index")}</span></h1>
-  <p>{copy(data.lang, "intro")}</p>
 </header>
 
 {#if groups.length}
@@ -41,7 +40,7 @@
         <li>
           <a href={resolve(`${data.lang}/egg-group/${group.id}/${version ? `?${new URLSearchParams({ version })}` : ""}` as PathnameWithSearchOrHash)}>
             <span><Localized text={group.name} /></span>
-            <span class="arrow" aria-hidden="true">→</span>
+            <span class="pixel-icon arrow" data-icon="arrow-right" aria-hidden="true"></span>
           </a>
         </li>
       {/each}
@@ -50,11 +49,6 @@
 {:else}
   <p class="page-panel empty-state">{copy(data.lang, "emptyGroups")}</p>
 {/if}
-
-<details class="page-disclosure">
-  <summary>{t(data.lang, "sourceNotes")}</summary>
-  <p>{t(data.lang, "current")}</p>
-</details>
 
 <style>
   .directory-title { display: flex; align-items: center; gap: 0.625rem; }
@@ -67,6 +61,4 @@
   .group-list :global(small) { font-family: var(--font-body); }
   .arrow { flex: 0 0 auto; color: var(--muted); }
   .empty-state { margin: 0; padding: var(--data-padding); }
-  details { margin-block-start: 0.625rem; }
-  details p { margin-block: 0.375rem 0; }
 </style>

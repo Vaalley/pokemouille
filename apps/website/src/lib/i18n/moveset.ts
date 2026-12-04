@@ -5,13 +5,6 @@ const en = {
   heading: "Moveset search",
   intro:
     "Choose up to {max} moves to find every Pokémon variety that can learn all of them in the selected game.",
-  scopeHeading: "Individual learnability, not a legal moveset",
-  scope:
-    "Only learnsets recorded for the selected game’s exact version group are used, with that group’s methods and levels. Forms introduced after the selected game are left out.",
-  obtainable:
-    "Learnable doesn’t mean obtainable: being listed doesn’t mean the Pokémon can be caught or received in that game.",
-  legality:
-    "Combinations aren’t checked: some egg, event or special moves can’t be known together by the same Pokémon, even if it can learn each one.",
   picker: "Choose moves",
   search: "Find a move",
   placeholder: "e.g. Thunderbolt",
@@ -68,13 +61,6 @@ const fr = {
   heading: "Recherche par capacités",
   intro:
     "Choisissez jusqu’à {max} capacités pour trouver toutes les variétés de Pokémon capables de les apprendre toutes dans le jeu sélectionné.",
-  scopeHeading: "Apprentissage individuel, pas validation d’une combinaison",
-  scope:
-    "Seuls les apprentissages enregistrés pour le groupe de versions exact du jeu sélectionné sont utilisés, avec les méthodes et niveaux de ce groupe. Les formes apparues après le jeu sélectionné ne sont pas incluses.",
-  obtainable:
-    "Pouvoir apprendre ne veut pas dire pouvoir obtenir : figurer dans cette liste ne veut pas dire que le Pokémon peut être capturé ou reçu dans ce jeu.",
-  legality:
-    "Les combinaisons ne sont pas vérifiées : certaines capacités Œuf, d’évènement ou spéciales ne peuvent pas être connues ensemble par un même Pokémon, même s’il peut apprendre chacune d’elles.",
   picker: "Choisir des capacités",
   search: "Trouver une capacité",
   placeholder: "Ex. Tonnerre",
@@ -132,13 +118,6 @@ const fr = {
 const ja = {
   heading: "覚えるわざ検索",
   intro: "わざを{max}つまで選ぶと、選択したゲームでそのすべてを覚えられるポケモンを探せます。",
-  scopeHeading: "各わざの習得可否であり、同時習得の保証ではありません",
-  scope:
-    "選択したゲームと同じバージョングループで記録された習得データだけを、そのグループでの方法とレベルで使います。選択したゲームより後に登場したフォルムは含みません。",
-  obtainable:
-    "覚えられることは入手できることを意味しません。一覧にいても、そのゲームで捕まえたりもらったりできるとは限りません。",
-  legality:
-    "組み合わせは確認していません。タマゴわざや配信限定のわざなどは、それぞれ覚えられても同じポケモンが同時に覚えられない場合があります。",
   picker: "わざを選ぶ",
   search: "わざを探す",
   placeholder: "例：10まんボルト",

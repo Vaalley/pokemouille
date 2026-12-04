@@ -87,7 +87,7 @@
           data-status={form.status}
         >
           {#if megaIcon}
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
               <defs>
                 <linearGradient id={`${id}-${form.id}-mega`} x2="0" y2="1">
                   <stop stop-color="#f47099" />
@@ -97,15 +97,15 @@
                   <stop offset="1" stop-color="#ae85ed" />
                 </linearGradient>
               </defs>
-              <path fill={`url(#${id}-${form.id}-mega)`} stroke="currentColor" stroke-width="1"
-                d="M14 1c1 5-7 6-7 10 0 2 2 3 4 3-1-2 1-4 3-5 2-2 3-4 0-8ZM10 23c-1-5 7-6 7-10 0-2-2-3-4-3 1 2-1 4-3 5-2 2-3 4 0 8Z" />
-              <circle cx="12" cy="12" r="1.65" fill="currentColor" />
+              <path fill={`url(#${id}-${form.id}-mega)`}
+                d="M7 0h2v3H8v1H7v1H5v2H3V4h1V3h1V2h2zm0 5h2v3H8v1H7v1H5v2H3V9h1V8h1V7h2z" />
+              <path fill="currentColor" d="M5 5h2v2H5z" />
             </svg>
             {#if megaSuffix}<span class="mega-suffix" aria-hidden="true">{megaSuffix}</span>{/if}
           {:else if gigantamax}
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path stroke="#e96889" stroke-width="2" d="m4 5 8 7 8-7M4 19l8-7 8 7M7 4l2 4m8-4-2 4M7 20l2-4m8 4-2-4" />
-              <path fill="currentColor" d="m12 8 3 4-3 4-3-4Z" />
+            <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#e96889" d="M1 2h2v1h2v1h2V3h2V2h2v2H9v1H7v2h2v1h2v2H9V9H7V8H5v1H3v1H1V8h2V7h2V5H3V4H1z" />
+              <path fill="currentColor" d="M5 5h2v2H5z" />
             </svg>
           {:else if image && !failedImages[image]}
             <img src={image} alt="" width="36" height="36" onerror={() => { failedImages[image] = true; }} />

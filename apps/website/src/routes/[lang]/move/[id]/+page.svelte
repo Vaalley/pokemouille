@@ -33,15 +33,15 @@
 
 <svelte:head>
   <title>{data.name.text} | {t(lang, "heading")} | Pokémouille</title>
-  <meta name="description" content={`${data.name.text} (${t(lang, "heading")}). ${data.shortEffect?.text ?? t(lang, "scope")}`} />
+  <meta name="description" content={data.shortEffect
+    ? `${data.name.text} (${t(lang, "heading")}). ${data.shortEffect.text}`
+    : t(lang, "metaDescription", { name: data.name.text })} />
 </svelte:head>
 
 <article class="entry">
   <header class="page-masthead entry-header">
     <a class="catalogue-link" href={catalogueHref}>
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <path d="M8 2 4 6l4 4" stroke="currentColor" stroke-width="1.5" />
-      </svg>
+      <span class="pixel-icon" data-icon="chevron-left" aria-hidden="true"></span>
       {catalogueText(lang, "move")}
     </a>
     <h1><MoveIcon typeId={data.typeId} /><span><Localized text={data.name} /></span></h1>
@@ -87,7 +87,6 @@
         <p class="effect-text"><Localized text={data.effect} /></p>
       </details>
     {/if}
-    <p class="page-meta">{t(lang, "scope")}</p>
   </section>
 
   <div class="page-toolbar jump-links">
@@ -155,7 +154,6 @@
   .effect-summary, .effect-text { margin-block: 0.5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .effect-summary { font-weight: 600; }
   .effect-text { margin: 0; color: var(--page-text); font-size: 0.9375rem; }
-  .move-effect .page-meta { margin-block: 0.625rem 0; }
   .jump-links { margin-block-start: -0.5rem; }
   .descriptions { border-block: var(--border-width) solid var(--border); }
   .descriptions summary { color: var(--page-text); font-size: 1.125rem; }

@@ -166,7 +166,6 @@
       }
     }),
   );
-  const ready = $derived(columns.flatMap((column) => (column.state === "ready" ? [column] : [])));
   const hasFailures = $derived(columns.some((column) => column.state === "error"));
 
   /** The Pokémon's resolved data for this game, or null while loading, failed or not in it. */
@@ -187,7 +186,6 @@
   );
   // Stat 9 is the single Generation I "Special".
   const SPECIAL_STAT_ID = 9;
-  const hasSpecial = $derived(stats.rows.some((row) => row.stat.id === SPECIAL_STAT_ID));
 
   function matchups(pokemon: ResolvedPokemon) {
     if (pokemon.types.status !== "available") return null;
@@ -236,14 +234,6 @@
   }
 
   let failedImages = $state<string[]>([]);
-
-  const availabilityReason = $derived(
-    ready.find((column) => column.pokemon.status === "available")?.pokemon.availability.reason ??
-      null,
-  );
-  const unverifiedMechanics = $derived(
-    ready.some((column) => column.pokemon.mechanics.gameSpecificRules === "unverified"),
-  );
 </script>
 
 <svelte:head>
@@ -572,21 +562,6 @@
         {/if}
       </table>
     </div>
-
-    <details class="page-disclosure compare-notes">
-      <summary>{t(lang, "dataNotes")}</summary>
-      {#if hasSpecial}
-        <p>{pokemonText(lang, "stats.special")}</p>
-      {/if}
-      <p>{t(lang, "matchupScope", { generation: game.group.generationId })}</p>
-      <p>{t(lang, "currentScope")}</p>
-      {#if availabilityReason}
-        <p>{reasonText(lang, availabilityReason)}</p>
-      {/if}
-      {#if unverifiedMechanics}
-        <p>{pokemonText(lang, "context.mechanics")}</p>
-      {/if}
-    </details>
   {/if}
 {/if}
 
@@ -713,14 +688,5 @@
 
   .abilities li + li {
     margin-block-start: 0.25rem;
-  }
-
-  .compare-notes {
-    max-width: var(--measure);
-    margin-block: 1.25rem;
-  }
-
-  .compare-notes p {
-    margin-block: 0.25rem;
   }
 </style>

@@ -7,7 +7,6 @@
   import Localized from "#lib/components/pokemon/Localized.svelte";
   import { getGames } from "#lib/data/loader.ts";
   import type { Language } from "#lib/i18n/core.ts";
-  import { t as catalogueText } from "#lib/i18n/catalogues.ts";
   import { t } from "#lib/i18n/item.ts";
   import { localizeVersion } from "#lib/i18n/pokemon.ts";
   import type { ItemEvolutionData } from "#lib/server/item-evolutions.ts";
@@ -68,10 +67,6 @@
     {/each}
     </div>
   {/if}
-  <details class="page-disclosure evolution-scope">
-    <summary>{catalogueText(lang, "aboutList")}</summary>
-    <p>{t(lang, "evolution.scope")}</p>
-  </details>
 </section>
 
 <style>
@@ -80,9 +75,8 @@
   .evolution-message { margin: 0; padding: var(--data-padding); font-size: 0.875rem; }
   .evolution-message strong { color: var(--page-text); }
   .evolution-families { display: grid; }
-  .item-evolutions :is(.evolution-family, .evolution-scope) { min-width: 0; padding: 0.25rem 0.75rem; border-block-start: var(--border-width) solid var(--border); }
+  .item-evolutions .evolution-family { min-width: 0; padding: 0.25rem 0.75rem; border-block-start: var(--border-width) solid var(--border); }
   .evolution-family > summary { color: var(--page-text); font-size: 1rem; overflow-wrap: anywhere; }
   .evolution-family[open] > summary { margin-block-end: 0.375rem; }
   .family-body { min-width: 0; padding-block-end: 0.5rem; }
-  .evolution-scope p { margin: 0 0 0.5rem; }
 </style>

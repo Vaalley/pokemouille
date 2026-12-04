@@ -33,11 +33,13 @@
   import Localized from "./pokemon/Localized.svelte";
 
   // Extra attributes (e.g. LinkPreview trigger props) land only on the link.
-  let { typeId, name, defendingTypes, linked = true, ...rest }: Omit<HTMLAnchorAttributes, "href"> & {
+  let { typeId, name, defendingTypes, linked = true, embedded = false, ...rest }: Omit<HTMLAnchorAttributes, "href"> & {
     typeId: number;
     name: LocalizedText;
     defendingTypes?: readonly number[];
     linked?: boolean;
+    /** The surrounding link, filter or table already supplies the frame. */
+    embedded?: boolean;
   } = $props();
   const type = $derived(TYPES[typeId]);
   const selectedVersion = getSelectedVersion();
@@ -46,23 +48,23 @@
     ? resolve(typesHref(lang, defendingTypes ?? [typeId], selectedVersion()) as PathnameWithSearchOrHash)
     : undefined);
 
-  // Icons: MIT © James Watkins; see static/type-icons/LICENSE.
+  // Pixel emblems adapted from MIT-licensed icons by James Watkins; see static/type-icons/LICENSE.
   // https://github.com/partywhale/pokemon-type-icons/tree/fcbe6978c61c359680bc07636c3f9bdc0f346b43
 </script>
 
 {#snippet label()}
   {#if type}
-    <img src={asset(`type-icons/${type.icon}.svg` as AssetPath)} alt="" width="18" height="18" />
+    <img src={asset(`type-icons/${type.icon}.svg` as AssetPath)} alt="" width="16" height="16" />
   {/if}
   <span class="type-name"><Localized text={name} /></span>
 {/snippet}
 
 {#if linked}
-  <a {...rest} class="type-badge" data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"} {href}>
+  <a {...rest} class="type-badge" class:embedded data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"} {href}>
     {@render label()}
   </a>
 {:else}
-  <span class="type-badge" data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"}>
+  <span class="type-badge" class:embedded data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"}>
     {@render label()}
   </span>
 {/if}
@@ -74,19 +76,18 @@
     justify-content: flex-start;
     gap: 0.375rem;
     max-width: 100%;
-    padding: 0.25rem 0.5rem;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.375rem;
     border: var(--border-width) solid var(--border);
     border-inline-start: var(--data-rule) solid var(--type-color);
     border-radius: var(--radius-control);
     background: var(--surface-muted);
     color: var(--page-text);
     font-size: var(--data-label-size);
-    font-weight: 600;
+    font-weight: var(--type-weight, 600);
     line-height: 1.4;
     vertical-align: middle;
   }
-
-  a.type-badge { min-height: 2.75rem; }
 
   a.type-badge:any-link,
   a.type-badge:visited {
@@ -95,6 +96,7 @@
   }
 
   a.type-badge:any-link:hover {
+    border-color: var(--accent);
     border-inline-start-color: var(--type-color);
     background: var(--accent-soft);
   }
@@ -105,9 +107,9 @@
   }
 
   img {
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
   }
 
   .type-name {
@@ -136,5 +138,13 @@
     a.type-badge:focus-visible {
       outline-color: Highlight;
     }
+  }
+
+  .type-badge.embedded {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
   }
 </style>

@@ -48,7 +48,7 @@
           <a {...props} class="types" href={resolve(typesHref(lang, defendingTypes, selectedVersion()) as PathnameWithSearchOrHash)}>
             {#each types.value as type, index (type.slot)}
               {#if index > 0}<span class="joiner">&amp;</span>{/if}
-              <TypeBadge typeId={type.id} name={type.name} linked={false} />
+              <TypeBadge typeId={type.id} name={type.name} linked={false} embedded />
             {/each}
           </a>
         {/snippet}
@@ -68,7 +68,7 @@
                     {#each group.rows as row (row.typeId)}
                       <li>
                         <a class="matchup-chip" href={resolve(typesHref(lang, [row.typeId], selectedVersion()) as PathnameWithSearchOrHash)}>
-                          <TypeBadge typeId={row.typeId} name={typeName(row.typeId)} linked={false} />
+                          <TypeBadge typeId={row.typeId} name={typeName(row.typeId)} linked={false} embedded />
                           <strong data-multiplier={row.multiplier}>×{row.multiplier}</strong>
                         </a>
                       </li>
@@ -101,11 +101,6 @@
     border: var(--border-width) solid var(--border-strong);
     color: var(--page-text);
     text-decoration: none;
-  }
-  .types :global(.type-badge[data-type]) {
-    padding-inline: 0;
-    border: 0;
-    background: transparent;
   }
   .types:hover,
   .types[data-state="open"] { background: var(--accent-soft); }
@@ -161,7 +156,6 @@
     text-decoration: none;
   }
   .matchup-chip:is(:hover, :focus-visible) { border-color: var(--page-text); }
-  .matchup-chip :global(.type-badge) { padding: 0; border: 0; background: transparent; }
   .matchup-chip strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .matchup-chip strong[data-multiplier="0"] { color: var(--muted); }
   .matchup-chip strong[data-multiplier="0.25"] { color: light-dark(#1b502e, #68b67a); }

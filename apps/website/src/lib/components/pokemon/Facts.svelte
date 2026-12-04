@@ -68,41 +68,5 @@
       </dd>
     </div>
   </dl>
-  {#if capture.status === "computed" || hatch.status === "computed" || hatch.status === "cycles-only"}
-    <details class="calculation-notes">
-      <summary>{calc(lang, "methodology")}</summary>
-      {#if capture.status === "computed" || hatch.status === "computed"}
-        <p class="note">{calc(lang, "calcScope")}</p>
-      {/if}
-      {#if capture.status === "computed"}
-        <p class="note">{calc(lang, "captureAssumptions")}</p>
-        {#if capture.min !== capture.max}
-          <p class="note">{calc(lang, "captureHpRange")}</p>
-        {/if}
-        {#if capture.approximate}
-          <p class="note">{calc(lang, "captureRounding")}</p>
-        {/if}
-      {/if}
-      {#if hatch.status === "computed"}
-        <p class="note">{calc(lang, "eggStepsNote")}</p>
-        {#each hatch.notes as note (note)}
-          <p class="note">
-            {calc(lang, note === "extra-cycle" ? "eggExtraCycle" : "eggSpecialDates")}
-          </p>
-        {/each}
-      {:else if hatch.status === "cycles-only"}
-        <p class="note">{calc(lang, "eggCyclesOnlyNote")}</p>
-      {/if}
-    </details>
-  {/if}
 {/if}
-
-<style>
-  .calculation-notes {
-    margin-block-start: 0.375rem;
-    font-size: 0.875rem;
-  }
-  .calculation-notes summary { cursor: pointer; }
-  .calculation-notes p { margin: 0.5rem 0 0; }
-</style>
 

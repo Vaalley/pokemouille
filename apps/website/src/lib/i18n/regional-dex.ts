@@ -14,10 +14,7 @@ const en = {
   invalidOption: "{dex} — invalid for this game",
   unknownDex: "Pokédex ID {id}",
   reset: "Use National Pokédex",
-  noMapped:
-    "The source maps no regional Pokédex to this game. This is missing mapping data, not evidence that the game has no regional Pokédex.",
-  scope:
-    "Regional membership and numbers follow the selected game’s exact version group, including its mapped DLC Pokédexes. Membership does not establish obtainability; missing entries do not establish unavailability.",
+  noMapped: "No regional Pokédex mapping is available for this game.",
   loading: "Waiting for the selected game’s Pokédex mapping…",
 };
 const fr = {
@@ -34,10 +31,7 @@ const fr = {
   invalidOption: "{dex} — non associé à ce jeu",
   unknownDex: "Pokédex nº {id}",
   reset: "Utiliser le Pokédex National",
-  noMapped:
-    "La source n’associe aucun Pokédex régional à ce jeu. Il manque une association ; cela ne prouve pas que le jeu n’a pas de Pokédex régional.",
-  scope:
-    "L’appartenance et les numéros suivent le groupe de versions exact du jeu sélectionné, y compris les Pokédex de ses DLC associés. Figurer au Pokédex ne prouve pas qu’un Pokémon est obtenable ; une entrée absente ne prouve pas son indisponibilité.",
+  noMapped: "Aucun Pokédex régional n’est associé à ce jeu dans les données.",
   loading: "En attente des Pokédex associés au jeu sélectionné…",
 } satisfies Record<keyof typeof en, string>;
 const ja = {
@@ -54,10 +48,7 @@ const ja = {
   invalidOption: "{dex} — このゲームとの対応なし",
   unknownDex: "図鑑ID {id}",
   reset: "全国図鑑に戻す",
-  noMapped:
-    "データ元には、このゲームに対応する地方図鑑の情報がありません。対応情報の不足であり、ゲームに地方図鑑が存在しない証拠ではありません。",
-  scope:
-    "図鑑への登録と番号は、選択したゲームの正確なバージョングループに従い、対応するDLCの図鑑も含みます。図鑑への登録は入手可能である証拠ではなく、登録がなくても入手不可能とは限りません。",
+  noMapped: "このゲームに対応する地方図鑑の情報がありません。",
   loading: "選択したゲームの図鑑情報を待っています…",
 } satisfies Record<keyof typeof en, string>;
 

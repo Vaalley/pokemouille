@@ -9,6 +9,7 @@
     type PokemonHistory,
     type Segment,
   } from "#lib/data/pokemon-history.ts";
+  import TypeBadge from "#lib/components/TypeBadge.svelte";
   import type { Language } from "#lib/i18n/core.ts";
   import { generationRange, t as historyT } from "#lib/i18n/pokemon-history.ts";
   import { t } from "#lib/i18n/pokemon.ts";
@@ -69,7 +70,7 @@
           {:else if segment.value === "none"}
             {historyT(lang, "history.noAbility")}
           {:else if Array.isArray(segment.value)}
-            {#each segment.value as type, index (type.id)}{#if index > 0} / {/if}<Localized text={type.name} />{/each}
+            {#each segment.value as type, index (type.id)}{#if index > 0} / {/if}<TypeBadge typeId={type.id} name={type.name} linked={false} embedded />{/each}
           {:else}
             <Localized text={segment.value.name} />
           {/if}

@@ -177,11 +177,9 @@
 {#snippet methodList(node: EvolutionTreeNode, method: EvolutionMethod)}
   {@const multiple = node.methods.length > 1}
   <details class="methods" open={methodsOpen}>
-    <summary>
+    <summary class="custom-marker">
       <span class="method-toggle">
-        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-          <path d="m4 2 4 4-4 4" stroke="currentColor" stroke-width="2" />
-        </svg>
+        <span class="pixel-icon" data-icon="chevron-right" aria-hidden="true"></span>
         {t(lang, "evolution.methods")}
         {#if multiple}<span class="method-count">{node.methods.length}</span>{/if}
       </span>
@@ -412,8 +410,7 @@
     color: var(--muted);
     font: 1rem / 1.2 var(--font-display);
   }
-  .method-toggle svg { flex: none; }
-  .methods[open] .method-toggle svg { rotate: 90deg; }
+  .methods[open] .pixel-icon { rotate: 90deg; }
   .methods[open] .method-toggle {
     background: var(--surface-muted);
     color: var(--page-text);

@@ -255,7 +255,11 @@
         {/snippet}
       </Command.Root>
       <div class="search-keyboard-hints">
-        <span><kbd>↑</kbd> <kbd>↓</kbd> {t(lang, "search.navigate")}</span>
+        <span>
+          <kbd><span class="pixel-icon" data-icon="arrow-up" aria-hidden="true"></span><span class="visually-hidden">↑</span></kbd>
+          <kbd><span class="pixel-icon" data-icon="arrow-down" aria-hidden="true"></span><span class="visually-hidden">↓</span></kbd>
+          {t(lang, "search.navigate")}
+        </span>
         <span><kbd>Enter</kbd> {t(lang, "search.open")}</span>
         <span><kbd>Esc</kbd> {t(lang, "search.close")}</span>
       </div>

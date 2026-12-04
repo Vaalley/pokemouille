@@ -172,9 +172,6 @@
                 <Dialog.Title>{t(lang, "facts.moreData")}</Dialog.Title>
                 <Dialog.Close>{t(lang, "facts.close")}</Dialog.Close>
               </div>
-              {#if pokemon.physical.status === "available" || pokemon.speciesFacts.status === "available" || pokemon.eggGroups.status === "available"}
-                <Dialog.Description class="raw-facts-scope">{t(lang, "scope.current")}</Dialog.Description>
-              {/if}
               <dl class="raw-facts-list">
                 {#if pokemon.physical.status === "available"}
                   {@const experience = pokemon.physical.value.baseExperience}
@@ -292,9 +289,8 @@
     overflow-wrap: anywhere;
     border-radius: 0;
   }
-  .raw-facts-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .raw-facts-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-block-end: 0.75rem; }
   .raw-facts-header :global([data-dialog-title]) { margin: 0; font-size: 1.125rem; }
-  :global(.raw-facts-scope) { margin: 0.5rem 0 1rem; font-size: 0.875rem; color: var(--muted); }
   :global(.raw-facts-dialog .raw-facts-heading) { margin: 1rem 0 0.375rem; font-size: 0.875rem; }
   :global(.raw-facts-dialog .raw-facts-list) { margin: 0; font-size: 0.875rem; }
   :global(.raw-facts-dialog .raw-facts-list > div) {

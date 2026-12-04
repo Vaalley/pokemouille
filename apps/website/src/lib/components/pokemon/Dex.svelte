@@ -17,7 +17,6 @@
     flavorTexts,
     references,
     versionId,
-    formShared,
   }: {
     lang: Language;
     flavorText: ResolvedPokemon["flavorText"];
@@ -26,8 +25,6 @@
     references: Pick<PokemonReferences, "versions" | "versionGroups">;
     /** Exact selected version, marked in the list. */
     versionId: number;
-    /** A non-default form is selected: say that it shares the species' entries. */
-    formShared: boolean;
   } = $props();
 
   const entries = $derived(dexEntries(flavorTexts, references, lang));
@@ -40,10 +37,6 @@
   {/if}
   <details>
     <summary>{historyT(lang, "entries.summary", { count: entries.length })}</summary>
-    <p class="note">{historyT(lang, "entries.scope")}</p>
-    {#if formShared}
-      <p class="note">{historyT(lang, "entries.form")}</p>
-    {/if}
     {#if entries.length}
       <div class="entries-scroll" role="region" aria-label={historyT(lang, "entries.summary", { count: entries.length })} use:scrollable>
       <table>

@@ -72,7 +72,7 @@
 
 <article class="location-detail">
   <nav class="directory-link" aria-label={t(lang, "back")}>
-    <a class="page-action" href={directoryHref}><span aria-hidden="true">←</span> {t(lang, "back")}</a>
+    <a class="page-action" href={directoryHref}><span class="pixel-icon" data-icon="arrow-left" aria-hidden="true"></span> {t(lang, "back")}</a>
   </nav>
   <header class="page-masthead">
     <h1 class="location-title"><ItemIcon identifier="town-map" /> <span><Localized text={location.location.name} /></span></h1>
@@ -113,8 +113,8 @@
           {#each view.areas as area, index (area.area.id)}
             {@const rowCount = area.methods.reduce((count, method) => count + method.rows.length, 0)}
             <details class="area" open={index === 0}>
-              <summary>
-                <span class="area-chevron" aria-hidden="true"></span>
+              <summary class="custom-marker">
+                <span class="pixel-icon area-chevron" data-icon="chevron-right" aria-hidden="true"></span>
                 <span class="area-name"><Localized text={area.area.name} /></span>
                 <span class="page-meta area-count">{encounters(lang, "rowCount", { count: rowCount })}</span>
               </summary>
@@ -183,15 +183,6 @@
         {/key}
       {/if}
     {/if}
-    <details class="page-disclosure record-notes">
-      <summary>{encounters(lang, "about")}</summary>
-      {#if view?.status === "rows"}
-        <p>{encounters(lang, "rarityNote")}</p>
-        <p>{encounters(lang, "defaultNote")}</p>
-        <p>{t(lang, "formsNote")}</p>
-      {/if}
-      <p>{t(lang, "limits")}</p>
-    </details>
   </section>
 </article>
 
@@ -199,11 +190,10 @@
   .location-detail { min-width: 0; }
   .directory-link { margin-block-end: 0.75rem; }
   .location-title { display: flex; align-items: center; gap: 0.625rem; }
-  .encounter-header, .state-message, .scroll-hint, .record-notes.page-disclosure, .other-games.page-disclosure { padding: var(--data-padding); }
+  .encounter-header, .state-message, .scroll-hint, .other-games.page-disclosure { padding: var(--data-padding); }
   .encounter-header h2 { margin: 0; font-size: 1.375rem; }
-  .record-notes p { max-width: var(--measure); margin: 0.375rem 0 0; }
   .state-message, .scroll-hint { margin: 0; overflow-wrap: anywhere; }
-  .state-message, .other-games, .record-notes, .area { border-block-start: var(--border-width) solid var(--border); }
+  .state-message, .other-games, .area { border-block-start: var(--border-width) solid var(--border); }
   .state-message p { margin: 0 0 0.5rem; }
   .other-games ul { padding: 0; margin: 0.5rem 0 0; list-style: none; }
   .area > summary {
@@ -218,14 +208,7 @@
   }
   .area > summary::-webkit-details-marker { display: none; }
   .area > summary:is(:hover, :focus-visible) { background: var(--accent-soft); }
-  .area-chevron {
-    width: 0.42rem;
-    height: 0.42rem;
-    border: solid currentColor;
-    border-width: 0 var(--border-width) var(--border-width) 0;
-    transform: rotate(-45deg);
-  }
-  .area[open] > summary .area-chevron { transform: rotate(45deg); }
+  .area[open] > summary .area-chevron { transform: rotate(90deg); }
   .area-name { font: 1.125rem/1.25 var(--font-display); overflow-wrap: anywhere; }
   .area-count, .method-heading p, .numeric { font-variant-numeric: tabular-nums; }
   .area-content { display: grid; min-width: 0; gap: 1rem; padding: var(--data-padding); }

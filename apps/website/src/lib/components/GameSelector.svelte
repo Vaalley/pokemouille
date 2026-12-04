@@ -131,7 +131,7 @@
       <span>{t(lang, "game.generationShort", { number: activeGame.group.generationId })}</span>
       <span aria-hidden="true">·</span>
       <span class="active-game" lang={activeLabel.fallback && activeLabel.sourceLanguageId === 9 ? "en" : undefined}>{activeLabel.text}</span>
-      <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+      <span class="pixel-icon" data-icon={expanded ? "caret-up" : "caret-down"} aria-hidden="true"></span>
     </button>
     <div id={gamesId} class="games" class:expanded role="group" aria-label={t(lang, "game.label")}>
       {#each shortcuts as { generationId, identifier } (generationId)}
@@ -148,7 +148,7 @@
         <Select.Trigger class="all-games">
           <span>{t(lang, "game.all")}</span>
           <span class="active-game" lang={activeLabel.fallback && activeLabel.sourceLanguageId === 9 ? "en" : undefined}>{activeLabel.text}</span>
-          <span aria-hidden="true">▾</span>
+          <span class="pixel-icon" data-icon="caret-down" aria-hidden="true"></span>
         </Select.Trigger>
         <Select.Portal>
           <Select.Content class="game-options" collisionPadding={8} sideOffset={4} preventScroll>
