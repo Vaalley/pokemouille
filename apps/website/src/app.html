@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark light" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -12,12 +12,11 @@
       rel="stylesheet"
     />
     <script>
-      // Apply the saved theme before first paint (key: "theme" in src/lib/data/context.ts).
-      // Blocked storage or any other value keeps "auto", which follows prefers-color-scheme.
+      // Apply the explicit light preference before first paint; dark is the default.
       try {
-        var theme = localStorage.getItem("pokemouille.theme");
-        if (["light", "dark", "dark-red", "dark-blue", "dark-yellow"].includes(theme))
-          document.documentElement.dataset.theme = theme;
+        if (localStorage.getItem("pokemouille.theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+        }
       } catch {}
     </script>
     %sveltekit.head%

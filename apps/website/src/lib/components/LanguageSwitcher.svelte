@@ -1,18 +1,17 @@
 <script lang="ts">
-  import { Label, Select } from "bits-ui";
+  import { Select } from "bits-ui";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import type { PathnameWithSearchOrHash } from "$app/types";
-  import { swapLanguageHref, writePreference } from "../data/context.ts";
+  import { swapLanguageHref } from "../data/context.ts";
   import { LANGUAGES } from "../i18n/core.ts";
   import type { Language } from "../i18n/core.ts";
   import { LANGUAGE_ENDONYMS, t } from "../i18n/messages.ts";
 
   let { lang }: { lang: Language } = $props();
 
-  const id = $props.id();
   const items = LANGUAGES.map((language) => ({
     value: language,
     label: LANGUAGE_ENDONYMS[language],
@@ -36,20 +35,19 @@
   function select(next: string) {
     const language = LANGUAGES.find((entry) => entry === next);
     if (!language || language === lang) return;
-    writePreference("language", language);
     void goto(href(language));
   }
 </script>
 
 <div class="language-selector">
-  <Label.Root for="{id}-language">{t(lang, "language.label")}</Label.Root>
   <!-- Disabled until hydrated, like the game selector: without JavaScript it can't navigate. -->
   <Select.Root type="single" allowDeselect={false} value={lang} onValueChange={select} disabled={!hydrated} {items}>
-    <Select.Trigger id="{id}-language">
-      <span {lang}>{LANGUAGE_ENDONYMS[lang]}</span>
+    <Select.Trigger aria-label={`${t(lang, "language.label")}: ${LANGUAGE_ENDONYMS[lang]}`}>
+      <span>{lang.toUpperCase()}</span>
+      <span class="pixel-icon" data-icon="caret-down" aria-hidden="true"></span>
     </Select.Trigger>
     <Select.Portal>
-      <Select.Content>
+      <Select.Content class="language-options" align="end" collisionPadding={8} sideOffset={4}>
         <Select.Viewport>
           {#each LANGUAGES as language (language)}
             <Select.Item value={language} label={LANGUAGE_ENDONYMS[language]} lang={language}>
@@ -78,9 +76,26 @@
 </div>
 
 <style>
-  .language-selector { display: grid; align-content: start; gap: 0.375rem; min-width: 0; }
-  .language-selector :global(label) { font-size: var(--data-label-size); font-weight: 600; }
-  .language-selector :global([data-select-trigger]) { width: 100%; min-width: 0; min-height: 2.75rem; text-align: start; font-weight: 600; background: var(--surface); }
+  .language-selector :global([data-select-trigger]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    padding: 0.125rem 0.5rem;
+    border-width: 2px;
+    border-radius: 0;
+    font: 0.875rem / 1.25 var(--font-display);
+  }
+
+  :global(.language-options) {
+    --data-rule: 2px;
+    border-width: 2px;
+    border-radius: 0;
+  }
+
+  :global(.language-options [data-select-item][data-selected]::after) {
+    content: none;
+  }
   .inline-list { margin: 0; padding: 0; list-style: none; }
   .inline-list a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; }
   .inline-list a[aria-current] { border-inline-start: var(--data-rule) solid var(--accent); font-weight: 600; }

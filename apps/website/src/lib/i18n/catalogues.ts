@@ -7,8 +7,6 @@ const en = {
   item: "Items",
   intro: "Browse the full list and select a name to see its details.",
   filters: "Catalogue filters",
-  aboutMoves: "Current values · About this list",
-  aboutList: "About this list",
   resultsFilters: "Results and filters",
   resultsOptions: "Results and sorting",
   activeFilters: "Active filters",
@@ -33,13 +31,6 @@ const en = {
   physical: "Physical",
   special: "Special",
   unknown: "Unknown category ({id})",
-  scope:
-    "This list has every entry in our data, not only the ones in the selected game. Names with no translation appear in English. Links to details keep the selected game.",
-  moveScope:
-    "Type, damage category, power, accuracy and PP are current values; historical values aren’t exported and may differ in the selected game. — means no fixed value is recorded (not applicable, variable, or missing), not zero; these values sort last. Disc icons show the type only, not that a TM exists.",
-  abilityScope:
-    "Abilities don’t have their own icons in the games, so every ability uses the Ability Capsule icon.",
-  itemScope: "Items without artwork show a dashed placeholder.",
   count: "{filtered} of {total}",
   empty: "No entries match these filters.",
   reset: "Reset filters",
@@ -53,8 +44,6 @@ const fr = {
   item: "Objets",
   intro: "Parcourez la liste complète et sélectionnez un nom pour afficher sa fiche.",
   filters: "Filtres du catalogue",
-  aboutMoves: "Valeurs actuelles · À propos de cette liste",
-  aboutList: "À propos de cette liste",
   resultsFilters: "Résultats et filtres",
   resultsOptions: "Résultats et tri",
   activeFilters: "Filtres actifs",
@@ -79,13 +68,6 @@ const fr = {
   physical: "Physique",
   special: "Spéciale",
   unknown: "Catégorie inconnue ({id})",
-  scope:
-    "Cette liste contient toutes les entrées de nos données, pas seulement celles du jeu sélectionné. Les noms sans traduction s’affichent en anglais. Les liens vers les fiches conservent le jeu sélectionné.",
-  moveScope:
-    "Le type, la catégorie, la puissance, la précision et les PP sont les valeurs actuelles ; les valeurs historiques ne sont pas exportées et peuvent différer dans le jeu sélectionné. — indique l’absence de valeur fixe enregistrée (sans objet, variable ou manquante), pas zéro ; ces valeurs sont triées en dernier. Les disques indiquent le type, pas l’existence d’une CT.",
-  abilityScope:
-    "Les talents n’ont pas d’icône propre dans les jeux : ils utilisent tous l’icône de la Pilule Talent.",
-  itemScope: "Un repère en pointillés remplace l’icône des objets sans illustration.",
   count: "{filtered} sur {total}",
   empty: "Aucune entrée ne correspond à ces filtres.",
   reset: "Réinitialiser les filtres",
@@ -99,8 +81,6 @@ const ja = {
   item: "どうぐ",
   intro: "全項目を一覧できます。名前を選ぶと詳細が表示されます。",
   filters: "一覧の絞り込み",
-  aboutMoves: "現在の値・この一覧について",
-  aboutList: "この一覧について",
   resultsFilters: "結果と絞り込み",
   resultsOptions: "結果と並び替え",
   activeFilters: "適用中の絞り込み条件",
@@ -125,13 +105,6 @@ const ja = {
   physical: "物理",
   special: "特殊",
   unknown: "不明な分類（{id}）",
-  scope:
-    "この一覧にはデータ内の全項目が含まれ、選択したゲームのものに限りません。翻訳がない名前は英語で表示されます。詳細へのリンクでは選択したゲームが引き継がれます。",
-  moveScope:
-    "タイプ・分類・威力・命中率・PPは現在の値です。過去の値は収録されておらず、選択したゲームとは異なる場合があります。—は固定値の記録がないこと（対象外・変動・データ欠落）を表し、0ではありません。並べ替えでは末尾になります。ディスクのアイコンはタイプを表すだけで、わざマシンの存在を示しません。",
-  abilityScope:
-    "ゲーム内でとくせいごとのアイコンはないため、すべてとくせいカプセルのアイコンを使っています。",
-  itemScope: "画像がないどうぐには点線のマークを表示します。",
   count: "全{total}件中{filtered}件",
   empty: "条件に一致する項目はありません。",
   reset: "絞り込みをリセット",

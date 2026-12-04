@@ -2,22 +2,19 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import type { PathnameWithSearchOrHash } from "$app/types";
-  import { LinkPreview } from "bits-ui";
   import type { ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { reasonText, t } from "#lib/i18n/pokemon.ts";
   import AbilityIcon from "../AbilityIcon.svelte";
   import Localized from "./Localized.svelte";
+  import ResourceLinkPreview from "./ResourceLinkPreview.svelte";
 
   let {
     lang,
     abilities,
-    games,
   }: {
     lang: Language;
     abilities: ResolvedPokemon["abilities"];
-    /** Localized names of the selected version group's games. */
-    games: string;
   } = $props();
 
   const versionQuery = $derived.by(() => {
@@ -26,41 +23,31 @@
   });
 </script>
 
-<section aria-labelledby="abilities-heading">
+<section class="overview-abilities" aria-labelledby="abilities-heading">
   <h2 id="abilities-heading">{t(lang, "abilities.heading")}</h2>
   {#if abilities.status === "available"}
     <ul class="ability-list">
       {#each abilities.value as ability (ability.slot)}
         <li>
-          <h3>
-            <LinkPreview.Root openDelay={150} closeDelay={250}>
-              <LinkPreview.Trigger>
-                {#snippet child({ props })}
-                  {@const { role: _role, ...linkProps } = props}
-                  <a
-                    {...linkProps}
-                    class="ability-link"
-                    href={resolve(
-                      `${lang}/ability/${ability.id}/${versionQuery}` as PathnameWithSearchOrHash,
-                    )}><AbilityIcon /><Localized text={ability.name} /></a
-                  >
-                {/snippet}
-              </LinkPreview.Trigger>
-              <LinkPreview.Portal>
-                <LinkPreview.Content class="ability-preview" side="bottom" align="start" sideOffset={8} collisionPadding={12}>
-                  <p class="ability-preview-scope">{t(lang, "abilities.gameText", { games })}</p>
-                  <p>
-                    {#if ability.flavorText.status === "available"}
-                      <Localized text={ability.flavorText.value} />
-                    {:else}
-                      {reasonText(lang, ability.flavorText.reason)}
-                    {/if}
-                  </p>
-                </LinkPreview.Content>
-              </LinkPreview.Portal>
-            </LinkPreview.Root>
-            {#if ability.isHidden}<small>({t(lang, "abilities.hidden")})</small>{/if}
-          </h3>
+          <ResourceLinkPreview
+            href={resolve(`${lang}/ability/${ability.id}/${versionQuery}` as PathnameWithSearchOrHash)}
+            class="ability-link"
+          >
+            <AbilityIcon />
+            <span class="ability-name"><Localized text={ability.name} /></span>
+            {#if ability.isHidden}<small class="hidden-ability">{t(lang, "abilities.hidden")}</small>{/if}
+            {#snippet heading()}
+              <AbilityIcon />
+              <span><Localized text={ability.name} /></span>
+            {/snippet}
+            {#snippet description()}
+              {#if ability.flavorText.status === "available"}
+                <Localized text={ability.flavorText.value} />
+              {:else}
+                {reasonText(lang, ability.flavorText.reason)}
+              {/if}
+            {/snippet}
+          </ResourceLinkPreview>
         </li>
       {/each}
     </ul>
@@ -70,28 +57,43 @@
 </section>
 
 <style>
-  section { min-width: 0; overflow-wrap: anywhere; }
-  h2 { margin-block: 0 0.625rem; }
-  .ability-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-  .ability-list > li { min-width: 0; padding-block: 0.25rem; }
-  .ability-list > li + li { border-block-start: 1px solid var(--border); }
-  h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.75rem; margin: 0; font-family: var(--font-body); font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
-  .ability-link { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; min-height: 2.75rem; font-weight: 600; }
-  h3 small { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
-  :global(.ability-preview) {
-    z-index: 60;
-    width: min(22rem, calc(100vw - 1.5rem));
-    max-height: var(--bits-floating-available-height, calc(100dvh - 1.5rem));
-    overflow-y: auto;
-    padding: 0.75rem;
-    border: var(--border-width) solid var(--border-strong);
-    border-radius: var(--radius-panel);
-    background: var(--surface);
-    color: var(--page-text);
-    box-shadow: var(--popover-shadow);
-    font-size: 1rem;
-    font-weight: normal;
+  .overview-abilities { margin-block-start: 1rem; }
+  .overview-abilities h2 { margin: 0 0 0.5rem; }
+
+  .ability-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  :global(.ability-preview p) { margin: 0; white-space: pre-line; line-height: 1.6; overflow-wrap: anywhere; }
-  :global(.ability-preview .ability-preview-scope) { margin-block-end: 0.625rem; color: var(--muted); font-size: 0.875rem; }
+
+  .ability-list li { min-width: 0; max-width: 100%; }
+
+  .ability-list :global(.ability-link:any-link) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.625rem;
+    border: var(--border-width) solid var(--border-strong);
+    color: var(--page-text);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .ability-list :global(.ability-link:is(:hover, :focus-visible)) {
+    border-color: var(--page-text);
+    background: var(--surface-muted);
+  }
+
+  .ability-name { font-weight: 600; overflow-wrap: anywhere; }
+  .hidden-ability {
+    padding-inline-start: 0.5rem;
+    border-inline-start: var(--border-width) solid var(--border-strong);
+    color: var(--muted);
+    font-size: var(--data-label-size);
+  }
 </style>

@@ -1,10 +1,11 @@
-import { asset } from "$app/paths";
+import { asset, resolve } from "$app/paths";
 import type { AssetPath } from "$app/types";
 import { datasetFiles } from "../../../../../packages/pokemon-data/src/index.ts";
 import type {
   EvolutionChainProjection,
   GameOption,
   Language,
+  LocalizedText,
   PokemonReferences,
   SearchEntry,
   SearchReferences,
@@ -127,6 +128,29 @@ const gamesCache = new PromiseCache<GameOption[]>(1);
 const searchCache = new PromiseCache<SearchEntry[]>(3);
 const speciesCache = new PromiseCache<SpeciesRecord>(24);
 const evolutionCache = new PromiseCache<EvolutionChainProjection>(24);
+type MovePreviews = Partial<Record<number, LocalizedText>>;
+const movePreviewsCache = new PromiseCache<MovePreviews>(4);
+
+export async function getMovePreviews(
+  lang: Language,
+  versionGroupId: number,
+): Promise<MovePreviews> {
+  const revision = import.meta.env.DATASET_REVISION;
+  if (!revision) throw new DataError("invalid", "This site was built without a published dataset");
+  const url = resolve("/move-previews/[revision]/[lang]/[group].json", {
+    revision,
+    lang,
+    group: String(versionGroupId),
+  });
+  return movePreviewsCache.get(url, async () => {
+    const response = await fetch(url);
+    if (!response.ok)
+      throw new DataError("network", `Could not load move descriptions from ${url}`);
+    const value: unknown = await response.json();
+    if (!isObject(value)) throw new DataError("invalid", `${url} has an unexpected shape`);
+    return value as MovePreviews;
+  });
+}
 
 export async function getPokemonReferences(
   fetchImpl: typeof fetch = fetch,

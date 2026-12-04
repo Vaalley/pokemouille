@@ -7,7 +7,6 @@ const en = {
   other: "Other egg group",
   membership: "Current group membership",
   candidates: "Compatible parent candidates",
-  sourceNotes: "Source & eligibility notes",
   chronologyLabel: "Introduction chronology",
   memberFacts: "Recorded group facts",
   noOtherGroups: "No other recorded group",
@@ -15,10 +14,6 @@ const en = {
   genderless: "Genderless",
   ratio: "♂ {male}% / ♀ {female}%",
   unknown: "Missing source data",
-  current:
-    "Egg groups and sex ratios are current source assignments, not reconstructed historical facts. Group membership does not establish obtainability, form inheritance, or a legal combination in the selected game.",
-  chronology:
-    "Introduction chronology only; introduced does not mean obtainable. Historical egg-group changes are unknown.",
   introduced: "Introduced by this game",
   later: "Not introduced yet",
   undated: "Introduction chronology unknown",
@@ -51,8 +46,6 @@ const en = {
   gap: "{count} relevant sources have unknown introduction chronology and are omitted, not declared unavailable.",
   groupsLink: "Browse all egg groups",
   move: "Move",
-  formScope:
-    "Group membership and sex ratio are species-level current facts, shared by forms; form-specific breeding eligibility is unverified.",
   gamePending: "Loading the selected game…",
   gameError: "Couldn’t resolve the selected game. Reload the page.",
   selectedUnknown:
@@ -68,7 +61,6 @@ const messages = {
     other: "Autre groupe d’Œufs",
     membership: "Groupes actuels",
     candidates: "Candidats parents compatibles",
-    sourceNotes: "Source et conditions",
     chronologyLabel: "Chronologie d’introduction",
     memberFacts: "Données du groupe",
     noOtherGroups: "Aucun autre groupe enregistré",
@@ -76,10 +68,6 @@ const messages = {
     genderless: "Asexué",
     ratio: "♂ {male}% / ♀ {female}%",
     unknown: "Données source manquantes",
-    current:
-      "Les groupes d’Œufs et ratios des sexes sont les valeurs actuelles de la source, sans reconstitution historique. Ils ne prouvent ni l’obtention, ni l’hérédité des formes, ni la légalité d’une combinaison dans le jeu choisi.",
-    chronology:
-      "Chronologie d’introduction uniquement ; introduit ne signifie pas obtenable. Les changements historiques de groupes d’Œufs sont inconnus.",
     introduced: "Déjà introduit dans ce jeu",
     later: "Pas encore introduit",
     undated: "Chronologie d’introduction inconnue",
@@ -113,8 +101,6 @@ const messages = {
     gap: "{count} sources pertinentes sont omises car leur chronologie est inconnue, sans être déclarées indisponibles.",
     groupsLink: "Voir tous les groupes d’Œufs",
     move: "Capacité",
-    formScope:
-      "Groupes et ratio des sexes sont des faits actuels de l’espèce, partagés entre les formes ; la reproduction propre aux formes n’est pas vérifiée.",
     gamePending: "Chargement du jeu sélectionné…",
     gameError: "Impossible de déterminer le jeu choisi. Rechargez la page.",
     selectedUnknown:
@@ -127,7 +113,6 @@ const messages = {
     other: "もう一つのタマゴグループ",
     membership: "現在の所属グループ",
     candidates: "組み合わせ可能な親候補",
-    sourceNotes: "出典と条件の注意事項",
     chronologyLabel: "登場時期",
     memberFacts: "記録されている情報",
     noOtherGroups: "ほかのグループの記録なし",
@@ -135,10 +120,6 @@ const messages = {
     genderless: "性別不明",
     ratio: "♂ {male}% / ♀ {female}%",
     unknown: "出典データなし",
-    current:
-      "タマゴグループと性別比は現在の出典の値で、過去の値を復元したものではありません。グループは入手可能性、フォルムの遺伝、選択中のゲームでの組み合わせの合法性を証明しません。",
-    chronology:
-      "登場時期のみを示します。登場済みでも入手可能とは限りません。過去のタマゴグループの変更は不明です。",
     introduced: "このゲームまでに登場済み",
     later: "まだ登場していない",
     undated: "登場時期不明",
@@ -171,8 +152,6 @@ const messages = {
     gap: "関連する{count}件は登場時期が不明なため除外しています。入手不可能という意味ではありません。",
     groupsLink: "すべてのタマゴグループを見る",
     move: "技",
-    formScope:
-      "グループと性別比は種族単位の現在の値で、各フォルムで共有します。フォルムごとのタマゴ作りの可否は未確認です。",
     gamePending: "選択中のゲームを読み込み中…",
     gameError: "選択中のゲームを確認できませんでした。ページを再読み込みしてください。",
     selectedUnknown: "選択中の姿がこのゲームまでに登場したと確認できないため、親候補は示しません。",

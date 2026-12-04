@@ -616,11 +616,11 @@ export type SpeciesPageQuery = {
       learnsets: Array<{
         id: number;
         level: number;
-        mastery: number | null;
         order: number | null;
         moveId: number | null;
         versionGroupId: number | null;
         learnMethodId: number | null;
+        mastery: number | null;
       }>;
       learnsetsCount: { aggregate: { count: number } | null };
       encounters: Array<{

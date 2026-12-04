@@ -14,7 +14,7 @@ const config: CodegenConfig = {
         enumsAsTypes: true,
         useTypeImports: true,
         defaultScalarType: "unknown",
-        scalars: { jsonb: "unknown", float8: "number" },
+        scalars: { jsonb: "unknown", float8: "number", smallint: "number" },
       },
     },
   },
