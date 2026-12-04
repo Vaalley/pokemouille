@@ -5,7 +5,7 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import type { PathnameWithSearchOrHash } from "$app/types";
-  import { swapLanguageHref, writePreference } from "../data/context.ts";
+  import { swapLanguageHref } from "../data/context.ts";
   import { LANGUAGES } from "../i18n/core.ts";
   import type { Language } from "../i18n/core.ts";
   import { LANGUAGE_ENDONYMS, t } from "../i18n/messages.ts";
@@ -35,7 +35,6 @@
   function select(next: string) {
     const language = LANGUAGES.find((entry) => entry === next);
     if (!language || language === lang) return;
-    writePreference("language", language);
     void goto(href(language));
   }
 </script>

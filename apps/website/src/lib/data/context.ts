@@ -64,17 +64,9 @@ export function swapLanguageHref(
   return `${segments.join("/")}${url.search}${url.hash}`;
 }
 
-/** Saved valid language → first browser language supported by primary subtag → English. */
-export function pickRootLanguage(
-  saved: string | null,
-  browserLanguages: readonly string[],
-): Language {
-  if (isLanguage(saved)) return saved;
-  for (const tag of browserLanguages) {
-    const primary = tag.toLowerCase().split(/[-_]/)[0];
-    if (isLanguage(primary)) return primary;
-  }
-  return DEFAULT_LANGUAGE;
+/** Resume a supported language, otherwise start in English. */
+export function pickRootLanguage(saved: string | null): Language {
+  return isLanguage(saved) ? saved : DEFAULT_LANGUAGE;
 }
 
 export type PreferenceKey = "version" | "language" | "theme" | `generation-${number}`;

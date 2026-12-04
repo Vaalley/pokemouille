@@ -25,6 +25,11 @@
   let stripHeight = $state(0);
 
   $effect(() => {
+    document.documentElement.lang = data.lang;
+    writePreference("language", data.lang);
+  });
+
+  $effect(() => {
     if (!stripHeight) return;
     const root = document.documentElement;
     root.style.setProperty("--site-strip-height", `${stripHeight}px`);

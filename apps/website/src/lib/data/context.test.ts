@@ -113,21 +113,15 @@ describe("swapLanguageHref", () => {
 });
 
 describe("pickRootLanguage", () => {
-  it("prefers a valid saved language", () => {
-    expect(pickRootLanguage("ja", ["fr-FR"])).toBe("ja");
+  it("uses a supported saved language", () => {
+    expect(pickRootLanguage("ja")).toBe("ja");
   });
 
-  it("matches browser languages by primary subtag", () => {
-    expect(pickRootLanguage(null, ["fr-CA", "en"])).toBe("fr");
-    expect(pickRootLanguage(null, ["de-DE", "ja-JP"])).toBe("ja");
+  it("starts in English without a saved language", () => {
+    expect(pickRootLanguage(null)).toBe("en");
   });
 
-  it("ignores an invalid saved language", () => {
-    expect(pickRootLanguage("jp", ["fr"])).toBe("fr");
-  });
-
-  it("falls back to English", () => {
-    expect(pickRootLanguage(null, ["de", "es-MX"])).toBe("en");
-    expect(pickRootLanguage(null, [])).toBe("en");
+  it("ignores an unsupported saved language", () => {
+    expect(pickRootLanguage("jp")).toBe("en");
   });
 });
