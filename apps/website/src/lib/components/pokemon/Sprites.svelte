@@ -164,8 +164,7 @@
 
 <style>
   .sprite-gallery {
-    max-inline-size: 55rem;
-    margin-block: 1.5rem;
+    container: sprites / inline-size;
     border: var(--border-width) solid var(--border-strong);
   }
   h2 {
@@ -273,9 +272,12 @@
     text-align: center;
     font-size: var(--data-label-size);
   }
-  @media (max-width: 40rem) {
+  @container sprites (max-width: 36rem) {
     .sprite-gallery :global(.sprite-tabs) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sprite-grid:not(.large-art, .menu-icons) { --tile-width: 7.5rem; --frame-height: 8rem; }
+    .sprite-grid:not(.large-art, .menu-icons) {
+      --frame-height: 8rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .sprite-grid.large-art { --tile-width: 13rem; --frame-height: 11rem; }
   }
 </style>

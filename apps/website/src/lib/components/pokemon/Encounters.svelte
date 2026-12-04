@@ -120,8 +120,7 @@
 
 <style>
   section {
-    max-inline-size: 55rem;
-    margin-block: 1.5rem;
+    container: encounters / inline-size;
     border: var(--border-width) solid var(--border-strong);
   }
   header {
@@ -177,7 +176,7 @@
   .source summary { width: fit-content; }
   .empty { margin: 0; padding: var(--data-padding); }
   .location-link { display: inline-block; margin-block-start: 0.5rem; font-size: 0.875rem; }
-  @media (max-width: 36rem) {
+  @container encounters (max-width: 36rem) {
     th:first-child { width: 3.75rem; }
     th:nth-child(2) { width: 5rem; }
     .place > summary { grid-template-columns: auto minmax(0, 1fr); row-gap: 0.25rem; }

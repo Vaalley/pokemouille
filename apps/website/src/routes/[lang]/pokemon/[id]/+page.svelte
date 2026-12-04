@@ -293,42 +293,14 @@
       {/if}
     {/snippet}
   </Identity>
-  {#if view && pokemon && context && game}
-    <div class="detail-section" id="pokemon-evolution" tabindex="-1">
-      <Evolution
-        {lang}
-        {chain}
-        loading={evolutionLoading}
-        failed={evolutionFailure}
-        onretry={() => { evolutionAttempt += 1; }}
-        forms={data.evolutionForms}
-        hasChain={view.record.evolutionChainId !== null}
-        speciesId={data.speciesId}
-        formId={pokemon.formId}
-        version={context.version}
-        generationId={pokemon.context.generationId}
-        game={gameName}
-        references={view.references}
-      />
-    </div>
-    <div class="detail-section" id="pokemon-moves" tabindex="-1">
-      <Learnset
-        {lang}
-        learnset={pokemon.learnset}
-        games={groupName}
-        versionGroupId={pokemon.context.versionGroupId}
-        referenceMoves={view.references.moves}
-      />
-    </div>
+  {#if context?.rejectedVersion}
+    <p class="note">
+      {t(lang, "context.rejected", { version: context.rejectedVersion, game: gameName })}
+      <a href={href(pokemonHref(lang, data.speciesId, context))}
+        >{t(lang, "context.rejectedLink", { game: gameName })}</a
+      >
+    </p>
   {/if}
-    {#if context?.rejectedVersion}
-      <p class="note">
-        {t(lang, "context.rejected", { version: context.rejectedVersion, game: gameName })}
-        <a href={href(pokemonHref(lang, data.speciesId, context))}
-          >{t(lang, "context.rejectedLink", { game: gameName })}</a
-        >
-      </p>
-    {/if}
 
   <div aria-live="polite">
     {#if errorMessage}
@@ -386,20 +358,50 @@
       </ul>
     {/if}
 
-    <div id="pokemon-dex" tabindex="-1">
-      <Dex {lang} flavorText={pokemon.flavorText} flavorTexts={view.record.flavorTexts} references={view.references} versionId={pokemon.context.versionId} />
-    </div>
-    <div>
-      <div class="detail-section" id="pokemon-sprites" tabindex="-1">
-        {#key pokemon.pokemonId}
-          <Sprites {lang} name={pokemon.name.text} sprites={pokemon.media.sprites} versions={view.references.versions} versionGroups={view.references.versionGroups} />
-        {/key}
+    <div class="detail-columns">
+      <div class="detail-column detail-column--main">
+        <div id="pokemon-evolution" tabindex="-1">
+          <Evolution
+            {lang}
+            {chain}
+            loading={evolutionLoading}
+            failed={evolutionFailure}
+            onretry={() => { evolutionAttempt += 1; }}
+            forms={data.evolutionForms}
+            hasChain={view.record.evolutionChainId !== null}
+            speciesId={data.speciesId}
+            formId={pokemon.formId}
+            version={context.version}
+            generationId={pokemon.context.generationId}
+            game={gameName}
+            references={view.references}
+          />
+        </div>
+        <div id="pokemon-moves" tabindex="-1">
+          <Learnset
+            {lang}
+            learnset={pokemon.learnset}
+            games={groupName}
+            versionGroupId={pokemon.context.versionGroupId}
+            referenceMoves={view.references.moves}
+          />
+        </div>
       </div>
-      <div class="detail-section" id="pokemon-history" tabindex="-1">
-        <History {lang} record={view.record} references={view.references} form={context.form ?? undefined} />
-      </div>
-      <div class="detail-section" id="pokemon-encounters" tabindex="-1">
-        <Encounters {lang} varieties={view.record.varieties} {pokemon} version={context.version} references={view.references} game={gameName} />
+      <div class="detail-column">
+        <div id="pokemon-dex" tabindex="-1">
+          <Dex {lang} flavorText={pokemon.flavorText} flavorTexts={view.record.flavorTexts} references={view.references} versionId={pokemon.context.versionId} />
+        </div>
+        <div id="pokemon-sprites" tabindex="-1">
+          {#key pokemon.pokemonId}
+            <Sprites {lang} name={pokemon.name.text} sprites={pokemon.media.sprites} versions={view.references.versions} versionGroups={view.references.versionGroups} />
+          {/key}
+        </div>
+        <div id="pokemon-history" tabindex="-1">
+          <History {lang} record={view.record} references={view.references} form={context.form ?? undefined} />
+        </div>
+        <div id="pokemon-encounters" tabindex="-1">
+          <Encounters {lang} varieties={view.record.varieties} {pokemon} version={context.version} references={view.references} game={gameName} />
+        </div>
       </div>
     </div>
   {/if}
@@ -437,4 +439,29 @@
   }
 
   article > nav a:hover { background: var(--accent-soft); }
+
+  .detail-columns { margin-block-start: 2rem; }
+
+  .detail-column {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .detail-column + .detail-column { margin-block-start: 1.5rem; }
+
+  #pokemon-evolution :global(h2),
+  #pokemon-dex :global(h2) { margin-block-start: 0; }
+
+  @media (min-width: 76rem) {
+    .detail-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .detail-column + .detail-column { margin-block-start: 0; }
+    .detail-column--main { --learnset-max-height: clamp(24rem, 56vh, 36rem); }
+  }
 </style>

@@ -5,6 +5,7 @@
     ResolvedPokemon,
     ReferenceData,
   } from "../../../../../../packages/pokemon-data/src/index.ts";
+  import { scrollable } from "#lib/actions/scrollable.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { reasonText, t } from "#lib/i18n/pokemon.ts";
   import { normalizeSearchText } from "#lib/search/rank.ts";
@@ -200,6 +201,7 @@
         <span class="pixel-icon" data-icon={ascending ? "caret-up" : "caret-down"} aria-hidden="true"></span>
       </button>
     </div>
+    <div class="learnset-scroll" role="region" aria-labelledby="moves-heading" use:scrollable>
     <table aria-labelledby="moves-heading">
       <thead>
         <tr>
@@ -294,6 +296,7 @@
         {/each}
       </tbody>
     </table>
+    </div>
     {#if visibleMoves.length === 0}
       <p class="note" role="status">{t(lang, "moves.noMatches")}</p>
     {/if}
@@ -306,8 +309,6 @@
 
 <style>
   section {
-    max-inline-size: 55rem;
-    margin-block: 1.5rem;
     border: var(--border-width) solid var(--border-strong);
   }
   .toolbar {
@@ -347,9 +348,20 @@
     color: var(--muted);
     font-size: var(--data-label-size);
   }
-  table { width: 100%; font-size: 0.875rem; }
+  .learnset-scroll {
+    /* Keep absolutely positioned screen-reader labels in the clipped scrollport. */
+    position: relative;
+    max-height: var(--learnset-max-height, min(48dvh, 22rem));
+    overflow: auto;
+    scroll-padding-block-start: 2.75rem;
+  }
+  .learnset-scroll:focus-visible { outline-offset: -2px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
   th, td { padding: 0.125rem 0.625rem; vertical-align: middle; }
   thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
     padding-block: 0;
     background: var(--surface);
     color: var(--muted);

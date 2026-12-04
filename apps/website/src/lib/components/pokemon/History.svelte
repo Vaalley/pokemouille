@@ -128,8 +128,7 @@
 
 <style>
   section {
-    max-inline-size: 55rem;
-    margin-block: 1.5rem;
+    container: history / inline-size;
     border: var(--border-width) solid var(--border-strong);
   }
   h2 {
@@ -172,7 +171,7 @@
   }
   .history-note { color: var(--muted); font-size: var(--data-label-size); }
   .history-note p { margin: 0; }
-  @media (max-width: 36rem) {
+  @container history (max-width: 36rem) {
     .change { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

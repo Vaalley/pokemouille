@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { PathnameWithSearchOrHash } from "$app/types";
+  import { Popover } from "bits-ui";
   import { SvelteMap } from "svelte/reactivity";
   import { localize } from "../../../../../../packages/pokemon-data/src/localization.ts";
   import type {
@@ -174,36 +175,66 @@
   }
 </script>
 
-{#snippet methodList(node: EvolutionTreeNode, method: EvolutionMethod)}
-  {@const multiple = node.methods.length > 1}
-  <details class="methods" open={methodsOpen}>
-    <summary class="custom-marker">
-      <span class="method-toggle">
-        <span class="pixel-icon" data-icon="chevron-right" aria-hidden="true"></span>
-        {t(lang, "evolution.methods")}
-        {#if multiple}<span class="method-count">{node.methods.length}</span>{/if}
-      </span>
-    </summary>
-    <div class="method">
-      {#if multiple}
-        <label class="picker">
-          <span class="visually-hidden">{evolutionText(lang, "chooseMethod")}</span>
-          <select
-            bind:value={
-              () => method.id,
-              (id) => methodSelections.set(node.key, { version, id })
-            }
+{#snippet methodLabel(count: number)}
+  <span class="method-toggle">
+    <span class="pixel-icon" data-icon="chevron-right" aria-hidden="true"></span>
+    {t(lang, "evolution.methods")}
+    {#if count > 1}<span class="method-count">{count}</span>{/if}
+  </span>
+{/snippet}
+
+{#snippet methodContent(node: EvolutionTreeNode, method: EvolutionMethod)}
+  <div class="method">
+    {#if node.methods.length > 1}
+      <label class="picker">
+        <span class="visually-hidden">{evolutionText(lang, "chooseMethod")}</span>
+        <select
+          bind:value={
+            () => method.id,
+            (id) => methodSelections.set(node.key, { version, id })
+          }
+        >
+          {#each node.methods as option, index (option.id)}
+            <option value={option.id}>{index + 1} · {methodProvenance(option)}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+    <strong><Localized text={triggerName(method)} /></strong>
+    {@render requirements(method)}
+  </div>
+{/snippet}
+
+{#snippet methodList(node: EvolutionTreeNode, method: EvolutionMethod, name: LocalizedText)}
+  {#if embedded}
+    <details class="methods" open={methodsOpen}>
+      <summary class="custom-marker">{@render methodLabel(node.methods.length)}</summary>
+      {@render methodContent(node, method)}
+    </details>
+  {:else}
+    <div class="methods">
+      <Popover.Root>
+        <Popover.Trigger class="method-trigger">
+          {@render methodLabel(node.methods.length)}
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            class="evolution-method-popover"
+            aria-label={`${t(lang, "evolution.methods")} · ${name.text}`}
+            align="start"
+            sideOffset={4}
+            collisionPadding={8}
           >
-            {#each node.methods as option, index (option.id)}
-              <option value={option.id}>{index + 1} · {methodProvenance(option)}</option>
-            {/each}
-          </select>
-        </label>
-      {/if}
-      <strong><Localized text={triggerName(method)} /></strong>
-      {@render requirements(method)}
+            <div class="method-heading">
+              <strong><Localized text={name} /></strong>
+              <Popover.Close>{t(lang, "facts.close")}</Popover.Close>
+            </div>
+            {@render methodContent(node, method)}
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
     </div>
-  </details>
+  {/if}
 {/snippet}
 
 {#snippet requirements(method: EvolutionMethod)}
@@ -267,7 +298,7 @@
             >{@render identity()}</a>
           {/if}
           {#if method}
-            {@render methodList(node, method)}
+            {@render methodList(node, method, name)}
           {/if}
         </article>
         {#if node.children.length}
@@ -401,6 +432,14 @@
     list-style: none;
   }
   .methods summary::-webkit-details-marker { display: none; }
+  .methods :global(.method-trigger) {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    text-align: start;
+  }
   .method-toggle {
     display: flex;
     align-items: center;
@@ -410,8 +449,10 @@
     color: var(--muted);
     font: 1rem / 1.2 var(--font-display);
   }
-  .methods[open] .pixel-icon { rotate: 90deg; }
-  .methods[open] .method-toggle {
+  .methods[open] .pixel-icon,
+  .methods :global(.method-trigger[aria-expanded="true"] .pixel-icon) { rotate: 90deg; }
+  .methods[open] .method-toggle,
+  .methods :global(.method-trigger[aria-expanded="true"] .method-toggle) {
     background: var(--surface-muted);
     color: var(--page-text);
   }
@@ -438,6 +479,27 @@
     border-block-start: var(--border-width) solid var(--border);
     font-size: 0.875rem;
   }
+  :global(.evolution-method-popover) {
+    z-index: 60;
+    width: min(22rem, calc(100vw - 1rem));
+    max-height: var(--bits-floating-available-height, calc(100dvh - 1rem));
+    overflow: auto;
+    border: var(--border-width) solid var(--border-strong);
+    background: var(--surface);
+    color: var(--page-text);
+    box-shadow: var(--popover-shadow);
+    overflow-wrap: anywhere;
+  }
+  .method-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    background: var(--surface-muted);
+    font: 1rem / 1.25 var(--font-display);
+  }
+  .method-heading :global(button) { min-height: 2rem; }
   .picker { display: block; margin-block-end: 0.625rem; }
   .picker select {
     width: 100%;
