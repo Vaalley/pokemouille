@@ -3,7 +3,6 @@
   import type { PathnameWithSearchOrHash } from "$app/types";
   import type { NamedResource, PokemonReferences, PokemonVariety, ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
   import { localize } from "../../../../../../packages/pokemon-data/src/localization.ts";
-  import { scrollable } from "#lib/actions/scrollable.ts";
   import { resolveEncounters } from "#lib/data/encounters.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { t } from "#lib/i18n/encounters.ts";
@@ -26,6 +25,19 @@
   } = $props();
 
   const locations = $derived(resolveEncounters({ varieties, pokemon, version, references }));
+  const places = $derived.by(() => {
+    const byId = new Map<number, { location: NamedResource; groups: typeof locations.groups; count: number }>();
+    for (const group of locations.groups) {
+      const place = byId.get(group.location.id);
+      if (place) {
+        place.groups.push(group);
+        place.count += group.rows.length;
+      } else {
+        byId.set(group.location.id, { location: group.location, groups: [group], count: group.rows.length });
+      }
+    }
+    return [...byId.values()];
+  });
   const stateMessage = $derived(locations.status === "rows" ? null : t(lang, `state.${locations.status}`, { game }));
   function name(resource: NamedResource) {
     return localize(resource.names, lang, resource.identifier);
@@ -33,161 +45,141 @@
 </script>
 
 <section aria-labelledby="encounters-heading">
-  <h2 id="encounters-heading">{t(lang, "heading")}</h2>
-  <p class="game-scope">{t(lang, "game", { game })}</p>
+  <header>
+    <h2 id="encounters-heading">{t(lang, "heading")}</h2>
+    <span class="game">{game}</span>
+  </header>
   {#if stateMessage}
-    <p>{stateMessage}</p>
-    <p class="note">{t(lang, "limits")}</p>
+    <p class="empty">{stateMessage}</p>
   {:else}
-    <details class="source-notes">
-      <summary>{t(lang, "about")}</summary>
-      {#if locations.variety}<p class="note">{t(lang, "scope", { variety: locations.variety.identifier })}</p>{/if}
-      <p class="note">{t(lang, "rarityNote")}</p>
-      <p class="note">{t(lang, "defaultNote")}</p>
-      <p class="note">{t(lang, "limits")}</p>
-    </details>
-    <div class="encounter-groups">
-      {#each locations.groups as group, index (`${group.location.id}:${group.area.id}:${group.method.id}`)}
-        <details class="encounter-group" open={index === 0}>
-          <summary>
-            <span class="group-summary">
-              <span class="group-location"><Localized text={name(group.location)} /></span>
-              <span class="group-context">
-                <span><Localized text={name(group.area)} /> · <Localized text={name(group.method)} /></span>
-                <span class="group-count">{t(lang, "rowCount", { count: group.rows.length })}</span>
-              </span>
-            </span>
+    {#key `${version}:${pokemon.pokemonId}`}
+      {#each places as { location, groups, count }, index (location.id)}
+        {@const locationName = name(location)}
+        <details class="place" open={index === 0}>
+          <summary class="custom-marker">
+            <span class="pixel-icon chevron" data-icon="chevron-right" aria-hidden="true"></span>
+            <span class="location-name"><Localized text={locationName} /></span>
+            <span class="count">{t(lang, "rowCount", { count })}</span>
           </summary>
-          <div class="group-body">
-          <h3>
-            <a href={resolve(`${lang}/location/${group.location.id}/?version=${encodeURIComponent(version)}` as PathnameWithSearchOrHash)}>
-              <Localized text={name(group.location)} />
-            </a>
-          </h3>
-          <p class="visually-hidden" id={`encounters-guide-${group.location.id}-${group.area.id}-${group.method.id}`}>
-            <strong>{t(lang, "allRows", { count: group.rows.length })}</strong>
-            <span>{t(lang, "scrollHint")}</span>
-          </p>
-          <div class="table-scroll" role="region" aria-label={`${name(group.location).text} · ${name(group.area).text} · ${t(lang, "table", { method: name(group.method).text })}`} aria-describedby={`encounters-guide-${group.location.id}-${group.area.id}-${group.method.id}`} use:scrollable>
-            <table>
-              <caption>{t(lang, "table", { method: name(group.method).text })}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t(lang, "levels")}</th>
-                  <th scope="col">{t(lang, "rarity")}</th>
-                  <th scope="col">{t(lang, "conditions")}</th>
-                  <th scope="col">{t(lang, "slot")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each group.rows as row (row.id)}
+          <div class="place-body">
+            {#each groups as group (`${group.area.id}:${group.method.id}`)}
+              {@const area = name(group.area)}
+              <table>
+                <caption>
+                  {#if area.text !== locationName.text}
+                    <Localized text={area} /><span aria-hidden="true"> · </span>
+                  {/if}
+                  <Localized text={name(group.method)} />
+                </caption>
+                <thead>
                   <tr>
-                    <td class="numeric">{row.minLevel === row.maxLevel ? row.minLevel : `${row.minLevel}–${row.maxLevel}`}</td>
-                    <td class="numeric">{row.slot.rarity}%</td>
-                    <td>
-                      {#if row.conditions.length > 0}
-                        <ul class="conditions">
-                          {#each row.conditions as condition (condition.id)}
-                            <li>
-                              <Localized text={name(condition.condition)} />:
-                              <Localized text={name(condition)} />
-                              <small>({t(lang, condition.isDefault ? "default" : "nonDefault")})</small>
-                            </li>
-                          {/each}
-                        </ul>
-                      {:else}
-                        {t(lang, "noConditions")}
-                      {/if}
-                      {#if row.sourceCounts.conditions > row.conditions.length}
-                        <p class="note">{t(lang, "incompleteConditions")}</p>
-                      {/if}
-                    </td>
-                    <td class="source">
-                      <span>{row.slot.slot === null ? t(lang, "slotUnknown") : t(lang, "slotNumber", { slot: row.slot.slot })}</span>
-                      <small>{t(lang, "sourceSlot", { id: row.slot.id })} · {t(lang, "sourceRow", { id: row.id })}</small>
-                    </td>
+                    <th scope="col">{t(lang, "levels")}</th>
+                    <th scope="col">{t(lang, "rarity")}</th>
+                    <th scope="col">{t(lang, "conditions")}</th>
                   </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {#each group.rows as row (row.id)}
+                    <tr>
+                      <td class="numeric">{row.minLevel === row.maxLevel ? row.minLevel : `${row.minLevel}–${row.maxLevel}`}</td>
+                      <td class="numeric">{row.slot.rarity}%</td>
+                      <td>
+                        {#if row.conditions.length > 0}
+                          <ul class="conditions" role="list">
+                            {#each row.conditions as condition (condition.id)}
+                              <li>
+                                <span class="muted"><Localized text={name(condition.condition)} />:</span>
+                                <Localized text={name(condition)} />
+                                <small>({t(lang, condition.isDefault ? "default" : "nonDefault")})</small>
+                              </li>
+                            {/each}
+                          </ul>
+                        {:else}
+                          <span class="muted">{t(lang, "noConditions")}</span>
+                        {/if}
+                        {#if row.sourceCounts.conditions > row.conditions.length}
+                          <p class="muted">{t(lang, "incompleteConditions")}</p>
+                        {/if}
+                        <details class="source">
+                          <summary>{row.slot.slot === null ? t(lang, "slotUnknown") : t(lang, "slotNumber", { slot: row.slot.slot })}</summary>
+                          <span>{t(lang, "sourceSlot", { id: row.slot.id })} · {t(lang, "sourceRow", { id: row.id })}</span>
+                        </details>
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            {/each}
+            <a class="location-link" href={resolve(`${lang}/location/${location.id}/?version=${encodeURIComponent(version)}` as PathnameWithSearchOrHash)}>{t(lang, "viewLocation")}</a>
           </div>
         </details>
       {/each}
-    </div>
+    {/key}
   {/if}
 </section>
 
 <style>
-  .game-scope { margin-block: 0 0.5rem; font-weight: 700; overflow-wrap: anywhere; }
-  section { min-width: 0; }
-  .source-notes { max-width: 75ch; margin-block: 0.25rem 1rem; color: var(--muted); font-size: 0.875rem; }
-  .source-notes > summary { min-height: 2.75rem; padding: 0.5rem 0; border: 0; border-radius: var(--radius-control); font-size: 0.875rem; font-weight: 600; }
-  .source-notes .note { margin-block: 0.5rem; line-height: 1.6; }
-  .encounter-groups { display: grid; gap: 0.75rem; }
-  .encounter-group {
-    min-width: 0;
+  section {
+    container: encounters / inline-size;
     border: var(--border-width) solid var(--border-strong);
-    border-radius: var(--radius-panel);
-    background: var(--surface);
   }
-  summary {
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: var(--data-padding);
+  }
+  h2 { margin: 0; font: 1.25rem / 1.25 var(--font-display); }
+  .game, .location-name { font: 1rem / 1.25 var(--font-display); }
+  .game, .count, .source, .muted, small { color: var(--muted); }
+  .count, .source { font-size: var(--data-label-size); }
+  .place, .empty {
+    border-block-start: var(--border-width) solid var(--border);
+  }
+  summary { cursor: pointer; }
+  .place > summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
     min-height: 2.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius-panel);
-    cursor: pointer;
+    padding: var(--data-padding);
+    list-style: none;
   }
-  .encounter-group[open] > summary {
-    border-block-end: var(--border-width) solid var(--border);
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
+  .place > summary::-webkit-details-marker { display: none; }
+  .place > summary:hover, .place > summary:focus-visible { background: var(--accent-soft); }
+  .place[open] > summary .chevron { rotate: 90deg; }
+  .place-body { padding: var(--data-padding); padding-block-start: 0; }
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.875rem;
   }
-  .group-summary {
-    display: inline-grid;
-    gap: 0.375rem;
-    width: calc(100% - 1.5rem);
-    vertical-align: top;
-    overflow-wrap: anywhere;
-  }
-  .group-location { font-weight: 650; }
-  .group-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem 0.75rem; color: var(--muted); font-size: var(--data-label-size); }
-  .group-count { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .group-body { min-width: 0; padding: 0.5rem 1rem 1rem; }
-  h3 { margin-block: 0 0.625rem; font-size: 1rem; overflow-wrap: anywhere; }
-  h3 a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  .table-scroll {
-    max-width: 100%;
-    max-height: min(30rem, 65dvh);
-    overflow: auto;
-    scrollbar-gutter: stable;
-    border: 0;
-    border-radius: 0;
-    background: var(--surface);
-  }
-  .table-scroll:focus-visible { outline: var(--border-width) solid var(--focus-ring); outline-offset: 3px; }
-  table { width: 100%; min-width: 38rem; border-collapse: separate; border-spacing: 0; text-align: start; }
-  caption { padding: 0.5rem 0.75rem; text-align: start; font-size: 0.875rem; }
-  th, td { padding: 0.625rem 0.75rem; vertical-align: top; border-block-end: var(--border-width) solid var(--border); }
-  thead th {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
-    background: var(--surface-muted);
+  table + table { margin-block-start: 0.75rem; }
+  caption {
+    padding: 0.375rem 0.5rem;
+    background: var(--accent-soft);
     color: var(--page-text);
-    font-size: var(--data-label-size);
+    text-align: start;
     font-weight: 600;
   }
-  .numeric { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .conditions { display: grid; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
-  .conditions li { overflow-wrap: anywhere; }
-  .conditions li + li { padding-block-start: 0.375rem; border-block-start: var(--border-width) solid var(--border); }
-  .conditions small { color: var(--muted); }
-  .source span, .source small { display: block; }
-  .source small { margin-block-start: 0.25rem; }
-  .note { font-size: 0.875rem; }
-  tbody tr:last-child > td { border-block-end: 0; }
-  @media (max-width: 30rem) {
-    .encounter-group > summary { padding-inline: 0.75rem; }
-    .group-body { padding-inline: 0.75rem; }
+  th, td { padding: 0.375rem 0.5rem; text-align: start; vertical-align: top; }
+  th:first-child { width: 5rem; }
+  th:nth-child(2) { width: 8rem; }
+  tbody tr:last-child td { border-block-end: 0; }
+  .numeric { font-variant-numeric: tabular-nums; }
+  .conditions { margin: 0; padding: 0; list-style: none; }
+  .source { margin-block-start: 0.25rem; }
+  .source summary { width: fit-content; }
+  .empty { margin: 0; padding: var(--data-padding); }
+  .location-link { display: inline-block; margin-block-start: 0.5rem; font-size: 0.875rem; }
+  @container encounters (max-width: 36rem) {
+    th:first-child { width: 3.75rem; }
+    th:nth-child(2) { width: 5rem; }
+    .place > summary { grid-template-columns: auto minmax(0, 1fr); row-gap: 0.25rem; }
+    .count { grid-column: 2; }
   }
 </style>

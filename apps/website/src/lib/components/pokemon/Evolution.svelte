@@ -1,6 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { PathnameWithSearchOrHash } from "$app/types";
+  import { Popover } from "bits-ui";
+  import { SvelteMap } from "svelte/reactivity";
   import { localize } from "../../../../../../packages/pokemon-data/src/localization.ts";
   import type {
     EvolutionChainProjection,
@@ -64,6 +66,29 @@
   const id = $props.id();
 
   const roots = $derived(chain ? evolutionTree(chain, forms) : []);
+  const versionGroupId = $derived(references.versions.find((row) => row.identifier === version)?.versionGroupId);
+  const methodSelections = new SvelteMap<string, { version: string; id: number }>();
+
+  function selectedMethod(node: EvolutionTreeNode) {
+    const saved = methodSelections.get(node.key);
+    return (saved?.version === version ? node.methods.find((method) => method.id === saved.id) : undefined)
+      ?? node.methods.find((method) => method.versionGroupId === versionGroupId)
+      ?? node.methods.find((method) => method.isDefault)
+      ?? node.methods[0];
+  }
+
+  function triggerName(method: EvolutionMethod) {
+    const trigger = references.evolutionTriggers.find((row) => row.id === method.triggerId);
+    return localize(trigger?.names ?? [], lang, trigger?.identifier ?? String(method.triggerId));
+  }
+
+  function methodProvenance(method: EvolutionMethod) {
+    return method.versionGroupId === null
+      ? t(lang, "evolution.noGame")
+      : t(lang, "evolution.recordedFor", {
+          games: versionGroupName(lang, references.versions, method.versionGroupId),
+        });
+  }
   // A variety with its own card is "this page" there; every other form of the species
   // (default, cosmetic, or without a card) marks the species card.
   const currentKey = $derived.by(() => {
@@ -150,92 +175,130 @@
   }
 </script>
 
-{#snippet methodList(methods: EvolutionMethod[])}
-  <details class="methods" open={methodsOpen}>
-    <summary>{t(lang, "evolution.methods")}</summary>
-    {#each methods as method, index (method.id)}
-      {@const trigger = references.evolutionTriggers.find((row) => row.id === method.triggerId)}
-      {@const rows = conditions(method)}
-      {#if index > 0}
-        <p class="alternative">{evolutionText(lang, "or")}</p>
-      {/if}
-      <div class="method">
-        <p class="trigger">
-          <Localized
-            text={localize(trigger?.names ?? [], lang, trigger?.identifier ?? String(method.triggerId))}
-          />
-        </p>
-        <p class="provenance">
-          {method.versionGroupId === null
-            ? t(lang, "evolution.noGame")
-            : t(lang, "evolution.recordedFor", {
-                games: versionGroupName(lang, references.versions, method.versionGroupId),
-              })}{method.isDefault ? `, ${t(lang, "evolution.sourceDefault")}` : ""}
-        </p>
-        {#if rows.length}
-          <p class="requirements">{evolutionText(lang, "requirements")}</p>
-          <dl class="conditions">
-            {#each rows as row, rowIndex (row.key)}
-              <div class="condition">
-                <dt>
-                  {#if rowIndex > 0}<span class="and">{evolutionText(lang, "and")}</span>{/if}
-                  {#if row.label}{row.label}{:else}<code>{row.key}</code>{/if}
-                </dt>
-                <dd>
-                  {#if row.item}
-                    <ItemLink item={row.item} {lang} {version} />
-                  {:else if row.typeId && typeof row.value !== "string"}
-                    <TypeBadge typeId={row.typeId} name={row.value} />
-                  {:else if row.move}
-                    <MoveIcon typeId={row.move.typeId} />
-                    {#if typeof row.value === "string"}{row.value}{:else}<Localized text={row.value} />{/if}
-                  {:else if typeof row.value !== "string"}
-                    <Localized text={row.value} />
-                  {:else if row.code}
-                    <code>{row.value}</code>
-                  {:else}
-                    {row.value}
-                  {/if}
-                </dd>
-              </div>
-            {/each}
-          </dl>
-        {/if}
-      </div>
-    {/each}
-  </details>
+{#snippet methodLabel(count: number)}
+  <span class="method-toggle">
+    <span class="pixel-icon" data-icon="chevron-right" aria-hidden="true"></span>
+    {t(lang, "evolution.methods")}
+    {#if count > 1}<span class="method-count">{count}</span>{/if}
+  </span>
+{/snippet}
+
+{#snippet methodContent(node: EvolutionTreeNode, method: EvolutionMethod)}
+  <div class="method">
+    {#if node.methods.length > 1}
+      <label class="picker">
+        <span class="visually-hidden">{evolutionText(lang, "chooseMethod")}</span>
+        <select
+          bind:value={
+            () => method.id,
+            (id) => methodSelections.set(node.key, { version, id })
+          }
+        >
+          {#each node.methods as option, index (option.id)}
+            <option value={option.id}>{index + 1} · {methodProvenance(option)}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+    <strong><Localized text={triggerName(method)} /></strong>
+    {@render requirements(method)}
+  </div>
+{/snippet}
+
+{#snippet methodList(node: EvolutionTreeNode, method: EvolutionMethod, name: LocalizedText)}
+  {#if embedded}
+    <details class="methods" open={methodsOpen}>
+      <summary class="custom-marker">{@render methodLabel(node.methods.length)}</summary>
+      {@render methodContent(node, method)}
+    </details>
+  {:else}
+    <div class="methods">
+      <Popover.Root>
+        <Popover.Trigger class="method-trigger">
+          {@render methodLabel(node.methods.length)}
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            class="evolution-method-popover"
+            aria-label={`${t(lang, "evolution.methods")} · ${name.text}`}
+            align="start"
+            sideOffset={4}
+            collisionPadding={8}
+          >
+            <div class="method-heading">
+              <strong><Localized text={name} /></strong>
+              <Popover.Close>{t(lang, "facts.close")}</Popover.Close>
+            </div>
+            {@render methodContent(node, method)}
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet requirements(method: EvolutionMethod)}
+  {@const rows = conditions(method)}
+  {#if rows.length}
+    {#if rows.length > 1}<p class="visually-hidden">{evolutionText(lang, "requirements")}</p>{/if}
+    <dl class="conditions">
+      {#each rows as row (row.key)}
+        <div class="condition">
+          <dt>{#if row.label}{row.label}{:else}<code>{row.key}</code>{/if}</dt>
+          <dd>
+            {#if row.item}
+              <ItemLink item={row.item} {lang} {version} />
+            {:else if row.typeId && typeof row.value !== "string"}
+              <TypeBadge typeId={row.typeId} name={row.value} />
+            {:else if row.move}
+              <MoveIcon typeId={row.move.typeId} />
+              {#if typeof row.value === "string"}{row.value}{:else}<Localized text={row.value} />{/if}
+            {:else if typeof row.value !== "string"}
+              <Localized text={row.value} />
+            {:else if row.code}
+              <code>{row.value}</code>
+            {:else}
+              {row.value}
+            {/if}
+          </dd>
+        </div>
+      {/each}
+    </dl>
+  {/if}
 {/snippet}
 
 {#snippet branch(nodes: EvolutionTreeNode[])}
   <ul class="branches" class:fan={nodes.length > 3 && nodes.every((node) => node.children.length === 0)}>
     {#each nodes as node (node.key)}
       {@const name = node.form?.name ?? localize(node.names, lang, node.identifier)}
+      {@const current = node.key === currentKey}
+      {@const notIntroduced = introducedGeneration(node) > generationId}
+      {@const method = selectedMethod(node)}
       <li class="branch">
-        <article class:current={node.key === currentKey} class="card">
-          <div class="identity">
+        <article class:current class:not-introduced={notIntroduced} class="card">
+          {#snippet identity()}
             <PokemonIcon speciesId={node.speciesId} />
-            <div>
-              <span class="dex"><span class="sr-only">{evolutionText(lang, "dex")} </span>#{String(node.speciesId).padStart(4, "0")}</span>
-              {#if node.key === currentKey}
-                <strong aria-current="page"><Localized text={name} /></strong>
-                <span class="badge">{t(lang, "evolution.current")}</span>
-              {:else}
-                <a
-                  href={resolve(
-                    pokemonHref(lang, node.speciesId, {
-                      version,
-                      form: node.form?.identifier ?? null,
-                    }).slice(1) as PathnameWithSearchOrHash,
-                  )}><Localized text={name} /></a
-                >
-              {/if}
-            </div>
-          </div>
-          {#if introducedGeneration(node) > generationId}
-            <p class="badge">{t(lang, "evolution.notIntroduced", { game })}</p>
+            <span class="identity-text">
+              <span class="dex"><span class="visually-hidden">{evolutionText(lang, "dex")} </span>#{String(node.speciesId).padStart(4, "0")}</span>
+              <span class="name"><Localized text={name} /></span>
+              {#if notIntroduced}<span class="badge">{t(lang, "evolution.notIntroduced", { game })}</span>{/if}
+            </span>
+          {/snippet}
+          {#if current}
+            <div class="identity" aria-current="page">{@render identity()}</div>
+          {:else}
+            <a
+              class="identity"
+              href={resolve(
+                pokemonHref(lang, node.speciesId, {
+                  version,
+                  form: node.form?.identifier ?? null,
+                }).slice(1) as PathnameWithSearchOrHash,
+              )}
+            >{@render identity()}</a>
           {/if}
-          {#if node.methods.length}
-            {@render methodList(node.methods)}
+          {#if method}
+            {@render methodList(node, method, name)}
           {/if}
         </article>
         {#if node.children.length}
@@ -246,9 +309,9 @@
   </ul>
 {/snippet}
 
-<section aria-labelledby={`${id}-heading`}>
+<section class:embedded aria-labelledby={`${id}-heading`}>
   {#if embedded}
-    <h3 id={`${id}-heading`}>{t(lang, "evolution.heading")}</h3>
+    <h3 id={`${id}-heading`} class="visually-hidden">{t(lang, "evolution.heading")}</h3>
   {:else}
     <h2 id={`${id}-heading`}>{t(lang, "evolution.heading")}</h2>
   {/if}
@@ -258,10 +321,6 @@
     <p role="alert">{t(lang, "evolution.error")}</p>
     {#if onretry}<button type="button" onclick={onretry}>{t(lang, "state.retry")}</button>{/if}
   {:else if chain}
-    <p class="note">{evolutionText(lang, "scope")}</p>
-    {#if chain.applicability === "unresolved"}
-      <p class="note">{t(lang, "evolution.note", { game })}</p>
-    {/if}
     {#key currentKey}
       {@render branch(roots)}
     {/key}
@@ -277,8 +336,7 @@
     min-width: 0;
     container: evolution / inline-size;
   }
-  h2 { margin-block: 0 1rem; }
-  .note { margin-block: 0.5rem; line-height: 1.6; overflow-wrap: anywhere; }
+
   .branches {
     display: grid;
     gap: 0.75rem;
@@ -322,39 +380,34 @@
   .card {
     min-width: 0;
     max-width: 24rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-panel);
-    padding: 1rem;
+    border: var(--border-width) solid var(--border-strong);
+    border-radius: 0;
     overflow-wrap: anywhere;
   }
+  .card.not-introduced { border-style: dashed; }
   .card.current {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    border-color: var(--page-text);
   }
   .identity {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     min-width: 0;
-    padding: 0;
+    min-height: 4rem;
+    padding: 0.5rem 0.625rem;
+    color: var(--page-text);
+    text-decoration: none;
   }
-  .identity > div {
-    min-width: 0;
+  a.identity:is(:hover, :focus-visible),
+  .current .identity {
+    background: var(--surface-inset, var(--surface-muted));
   }
-  .identity a,
-  .identity strong {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-size: 1rem;
-    font-weight: 600;
-    overflow-wrap: anywhere;
+  a.identity:focus-visible {
+    outline: var(--border-width) solid var(--focus-ring);
+    outline-offset: -2px;
   }
-  .identity a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
-    border-radius: 2px;
-  }
+  .identity-text { display: grid; min-width: 0; gap: 0.125rem; }
+  .name { font: 1rem / 1.2 var(--font-display); }
   .dex {
     display: block;
     font-size: var(--data-label-size);
@@ -370,84 +423,114 @@
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
-  .current .identity .badge { color: var(--accent); }
   .methods {
-    margin-block-start: 0.5rem;
-    padding-block-start: 0.25rem;
     border-block-start: var(--border-width) solid var(--border);
   }
   .methods summary {
+    display: block;
     cursor: pointer;
+    list-style: none;
+  }
+  .methods summary::-webkit-details-marker { display: none; }
+  .methods :global(.method-trigger) {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    text-align: start;
+  }
+  .method-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     min-height: 2.75rem;
-    align-content: center;
-    padding-block: 0.5rem;
-    font-weight: 600;
+    padding: 0.5rem 0.625rem;
+    color: var(--muted);
+    font: 1rem / 1.2 var(--font-display);
+  }
+  .methods[open] .pixel-icon,
+  .methods :global(.method-trigger[aria-expanded="true"] .pixel-icon) { rotate: 90deg; }
+  .methods[open] .method-toggle,
+  .methods :global(.method-trigger[aria-expanded="true"] .method-toggle) {
+    background: var(--surface-muted);
+    color: var(--page-text);
+  }
+  @media (hover: hover) {
+    .methods > summary:hover .method-toggle {
+      background: color-mix(in srgb, var(--surface-muted), var(--page-text) 8%);
+      color: var(--page-text);
+    }
   }
   .methods summary:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
-    border-radius: 2px;
+    outline: var(--border-width) solid var(--focus-ring);
+    outline-offset: -2px;
   }
-  .methods[open] summary {
-    margin-bottom: 0.625rem;
-  }
-  .trigger {
-    margin: 0 0 0.4rem;
-    font-weight: 600;
+  .method-count {
+    border: var(--border-width) solid var(--border);
+    background: var(--surface);
+    padding: 0.125rem 0.375rem;
+    color: var(--muted);
+    font-size: var(--data-label-size);
+    margin-inline-start: auto;
   }
   .method {
-    padding: 0;
+    padding: 0.625rem;
+    border-block-start: var(--border-width) solid var(--border);
     font-size: 0.875rem;
-    line-height: 1.6;
   }
-  .provenance,
-  .requirements {
-    margin: 0.25rem 0;
-    font-size: var(--data-label-size);
-    line-height: 1.5;
+  :global(.evolution-method-popover) {
+    z-index: 60;
+    width: min(22rem, calc(100vw - 1rem));
+    max-height: var(--bits-floating-available-height, calc(100dvh - 1rem));
+    overflow: auto;
+    border: var(--border-width) solid var(--border-strong);
+    background: var(--surface);
+    color: var(--page-text);
+    box-shadow: var(--popover-shadow);
+    overflow-wrap: anywhere;
   }
-  .provenance { color: var(--muted); }
-  .requirements {
-    margin-top: 0.75rem;
+  .method-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    background: var(--surface-muted);
+    font: 1rem / 1.25 var(--font-display);
   }
-  .conditions {
-    margin: 0.5rem 0 0;
+  .method-heading :global(button) { min-height: 2rem; }
+  .picker { display: block; margin-block-end: 0.625rem; }
+  .picker select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding-inline: 0.375rem;
+    border: var(--border-width) solid var(--border-strong);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--page-text);
+    font: inherit;
   }
+  .conditions { margin: 0.5rem 0 0; }
   .condition {
-    min-width: 0;
-    padding-block: 0.375rem;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    border-block-start: var(--border-width) solid var(--border);
   }
-  .condition dt {
-    font-size: var(--data-label-size);
-    color: var(--muted);
-    font-weight: 600;
-  }
+  .condition:nth-child(odd) { background: var(--surface-muted); }
+  .condition dt { color: var(--muted); font-size: var(--data-label-size); }
   .condition dd {
-    margin: 0.25rem 0 0;
+    min-width: 0;
+    margin: 0;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-  }
-  .and {
-    margin-right: 0.4rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-  .alternative {
-    text-align: center;
-    font-weight: 700;
-    margin: 0.5rem;
   }
   code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   /* Use the component's available width, including when embedded on item pages.
      A parent occupies one column; its children stay grouped in the next. */
@@ -531,7 +614,7 @@
   }
   @media (max-width: 30rem) {
     .card {
-      padding: 0.75rem;
+      max-width: none;
     }
     .branch > .branches {
       margin-left: 0.35rem;

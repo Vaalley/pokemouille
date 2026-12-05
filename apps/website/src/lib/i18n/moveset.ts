@@ -5,18 +5,13 @@ const en = {
   heading: "Moveset search",
   intro:
     "Choose up to {max} moves to find every Pokémon variety that can learn all of them in the selected game.",
-  scopeHeading: "Individual learnability, not a legal moveset",
-  scope:
-    "Only learnsets recorded for the selected game’s exact version group are used, with that group’s methods and levels. Forms introduced after the selected game are left out.",
-  obtainable:
-    "Learnable doesn’t mean obtainable: being listed doesn’t mean the Pokémon can be caught or received in that game.",
-  legality:
-    "Combinations aren’t checked: some egg, event or special moves can’t be known together by the same Pokémon, even if it can learn each one.",
   picker: "Choose moves",
   search: "Find a move",
   placeholder: "e.g. Thunderbolt",
+  resultSearch: "Filter by Pokémon name or Pokédex number",
+  filteredCount: "{count} of {total} varieties shown",
+  noFilteredResults: "No Pokémon in these results matches your filter.",
   searchHelp: "Type part of a move name, then add it from the list.",
-  limit: "Choose up to {max} moves. Results must match every selected move.",
   suggestions: "Matching moves",
   suggestionCount: "{count} matching moves",
   moreSuggestions: "Showing the first {shown}. Keep typing to narrow the list.",
@@ -66,19 +61,13 @@ const fr = {
   heading: "Recherche par capacités",
   intro:
     "Choisissez jusqu’à {max} capacités pour trouver toutes les variétés de Pokémon capables de les apprendre toutes dans le jeu sélectionné.",
-  scopeHeading: "Apprentissage individuel, pas validation d’une combinaison",
-  scope:
-    "Seuls les apprentissages enregistrés pour le groupe de versions exact du jeu sélectionné sont utilisés, avec les méthodes et niveaux de ce groupe. Les formes apparues après le jeu sélectionné ne sont pas incluses.",
-  obtainable:
-    "Pouvoir apprendre ne veut pas dire pouvoir obtenir : figurer dans cette liste ne veut pas dire que le Pokémon peut être capturé ou reçu dans ce jeu.",
-  legality:
-    "Les combinaisons ne sont pas vérifiées : certaines capacités Œuf, d’évènement ou spéciales ne peuvent pas être connues ensemble par un même Pokémon, même s’il peut apprendre chacune d’elles.",
   picker: "Choisir des capacités",
   search: "Trouver une capacité",
   placeholder: "Ex. Tonnerre",
+  resultSearch: "Filtrer par nom ou numéro de Pokédex",
+  filteredCount: "{count} variétés affichées sur {total}",
+  noFilteredResults: "Aucun Pokémon dans ces résultats ne correspond au filtre.",
   searchHelp: "Saisissez une partie du nom d’une capacité, puis ajoutez-la depuis la liste.",
-  limit:
-    "Choisissez jusqu’à {max} capacités. Les résultats doivent correspondre à toutes les capacités sélectionnées.",
   suggestions: "Capacités correspondantes",
   suggestionCount: "{count} capacités correspondantes",
   moreSuggestions: "Affichage des {shown} premières. Continuez à saisir pour affiner la liste.",
@@ -129,18 +118,13 @@ const fr = {
 const ja = {
   heading: "覚えるわざ検索",
   intro: "わざを{max}つまで選ぶと、選択したゲームでそのすべてを覚えられるポケモンを探せます。",
-  scopeHeading: "各わざの習得可否であり、同時習得の保証ではありません",
-  scope:
-    "選択したゲームと同じバージョングループで記録された習得データだけを、そのグループでの方法とレベルで使います。選択したゲームより後に登場したフォルムは含みません。",
-  obtainable:
-    "覚えられることは入手できることを意味しません。一覧にいても、そのゲームで捕まえたりもらったりできるとは限りません。",
-  legality:
-    "組み合わせは確認していません。タマゴわざや配信限定のわざなどは、それぞれ覚えられても同じポケモンが同時に覚えられない場合があります。",
   picker: "わざを選ぶ",
   search: "わざを探す",
   placeholder: "例：10まんボルト",
+  resultSearch: "ポケモン名または図鑑番号で絞り込む",
+  filteredCount: "{total}件中{count}件を表示",
+  noFilteredResults: "検索結果に絞り込み条件と一致するポケモンはいません。",
   searchHelp: "わざの名前の一部を入力し、一覧から追加してください。",
-  limit: "わざは{max}つまで選べます。選択したすべてのわざを覚えられるポケモンを表示します。",
   suggestions: "一致するわざ",
   suggestionCount: "一致するわざ：{count}件",
   moreSuggestions: "最初の{shown}件を表示しています。さらに入力すると絞り込めます。",

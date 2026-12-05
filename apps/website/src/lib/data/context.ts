@@ -64,34 +64,20 @@ export function swapLanguageHref(
   return `${segments.join("/")}${url.search}${url.hash}`;
 }
 
-/** Saved valid language → first browser language supported by primary subtag → English. */
-export function pickRootLanguage(
-  saved: string | null,
-  browserLanguages: readonly string[],
-): Language {
-  if (isLanguage(saved)) return saved;
-  for (const tag of browserLanguages) {
-    const primary = tag.toLowerCase().split(/[-_]/)[0];
-    if (isLanguage(primary)) return primary;
-  }
-  return DEFAULT_LANGUAGE;
+/** Resume a supported language, otherwise start in English. */
+export function pickRootLanguage(saved: string | null): Language {
+  return isLanguage(saved) ? saved : DEFAULT_LANGUAGE;
 }
 
-export type PreferenceKey = "version" | "language" | "sprite" | "theme";
-// `theme` is also read by the pre-paint inline script in src/app.html; keep the key in sync.
-const STORAGE_KEYS: Record<PreferenceKey, string> = {
-  version: "pokemouille.version",
-  language: "pokemouille.language",
-  sprite: "pokemouille.sprite",
-  theme: "pokemouille.theme",
-};
+export type PreferenceKey = "version" | "language" | "theme" | `generation-${number}`;
+const storageKey = (key: PreferenceKey) => `pokemouille.${key}`;
 
 // Storage is absent during SSR/prerender and may throw when blocked by the browser;
 // preferences are a convenience, so both cases degrade to "no preference".
 export function readPreference(key: PreferenceKey): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(STORAGE_KEYS[key]);
+    return window.localStorage.getItem(storageKey(key));
   } catch {
     return null;
   }
@@ -100,7 +86,7 @@ export function readPreference(key: PreferenceKey): string | null {
 export function writePreference(key: PreferenceKey, value: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEYS[key], value);
+    window.localStorage.setItem(storageKey(key), value);
   } catch {
     // Disabled, blocked, or full storage: the URL still carries the context.
   }

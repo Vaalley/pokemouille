@@ -255,33 +255,14 @@
         {/snippet}
       </Command.Root>
       <div class="search-keyboard-hints">
-        <span><kbd>↑</kbd> <kbd>↓</kbd> {t(lang, "search.navigate")}</span>
+        <span>
+          <kbd><span class="pixel-icon" data-icon="arrow-up" aria-hidden="true"></span><span class="visually-hidden">↑</span></kbd>
+          <kbd><span class="pixel-icon" data-icon="arrow-down" aria-hidden="true"></span><span class="visually-hidden">↓</span></kbd>
+          {t(lang, "search.navigate")}
+        </span>
         <span><kbd>Enter</kbd> {t(lang, "search.open")}</span>
         <span><kbd>Esc</kbd> {t(lang, "search.close")}</span>
       </div>
     </div>
   </Dialog.Content>
 </Dialog.Portal>
-
-<style>
-  .search-dialog-header { padding-block-end: 0.625rem; border-block-end: var(--border-width) solid var(--border); }
-  .search-dialog-header :global([data-dialog-title]) { font-size: 1rem; font-weight: 650; }
-  .search-field { padding: 0; }
-  .search-field :global(label) { font-size: var(--data-label-size); font-weight: 600; }
-  .search-field :global(input) { min-height: 2.75rem; background: var(--surface); }
-  .search-command > .search-feedback { padding: 1rem; border-radius: var(--radius-control); }
-  .search-status { font-size: var(--data-label-size); }
-  .search-command :global(.search-results) { padding: 0.25rem; }
-  .search-command :global(.search-results a[data-command-item]) { margin-block: 0.25rem; padding: 0.75rem; border: 1px solid transparent; border-radius: var(--radius-control); background: var(--surface); }
-  .search-command :global(.search-results a[data-command-item]:is([data-selected], :hover, :focus-visible)) { border-color: var(--accent); background: var(--accent-soft); outline: none; }
-  .search-command :global(.search-results a[data-command-item]:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-  .search-result-icon { border-radius: var(--radius-control); background: var(--surface-muted); }
-  .search-result-name { font-size: 1rem; font-weight: 650; }
-  .search-result-meta { font-size: var(--data-label-size); font-weight: 600; }
-  .search-result-kind { padding: 0; border: 0; border-radius: 0; }
-  .search-result-note { padding-block-start: 0.25rem; border-block-start: var(--border-width) solid var(--border); font-size: var(--data-label-size); }
-  .search-keyboard-hints { font-size: var(--data-label-size); }
-  @media (forced-colors: active) {
-    .search-command :global(.search-results a[data-command-item][data-selected]) { border-inline-start-color: Highlight; outline: 1px solid Highlight; outline-offset: -1px; }
-  }
-</style>

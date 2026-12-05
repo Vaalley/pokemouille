@@ -141,7 +141,7 @@
             bind:value={query}
             placeholder={t(lang, "pickerPlaceholder")}
             autocomplete="off"
-            disabled={full}
+            readonly={full}
             aria-describedby="{id}-status"
             onkeydown={(e) => {
               if (e.key === "Home" || e.key === "End") e.stopPropagation();
@@ -149,10 +149,10 @@
           />
         </div>
       </div>
-      <p id="{id}-status" class="note" role="status" aria-live="polite">{statusMessage}</p>
+      <p id="{id}-status" class="page-meta" role="status" aria-live="polite">{statusMessage}</p>
       {#if hasQuery && status === "error" && !full}
         <p>
-          <Button.Root type="button" onclick={() => ensureIndex(lang)}>{t(lang, "retry")}</Button.Root>
+          <Button.Root class="page-action" type="button" onclick={() => ensureIndex(lang)}>{t(lang, "retry")}</Button.Root>
         </p>
       {/if}
       <Command.List class="compare-results" aria-label={t(lang, "pickerResults")} hidden={results.length === 0}>
@@ -189,7 +189,7 @@
   .compare-picker { min-width: 0; }
   .compare-picker .filters { margin: 0 0 0.25rem; }
   .filter-field { min-width: 0; gap: 0.375rem; }
-  .filter-field :global(label) { font-size: var(--data-label-size); font-weight: 600; }
+  .filter-field :global(label) { font: 1.25rem / 1.25 var(--font-display); }
   .compare-picker :global(input) {
     width: 100%;
     min-width: 0;
@@ -201,6 +201,7 @@
     color: var(--page-text);
     font: inherit;
   }
+  .compare-picker :global(input[readonly]) { background: var(--surface-muted); }
 
   .compare-picker > p {
     margin-block: 0.25rem 0.5rem;
@@ -209,30 +210,27 @@
   :global(.compare-results) {
     max-height: 20rem;
     margin: 0;
-    padding: 0.375rem;
+    padding: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     border: var(--border-width) solid var(--border);
-    border-radius: var(--radius-panel);
     list-style: none;
   }
 
-  .picker-icon { display: grid; place-items: center; width: 3rem; height: 3rem; }
+  .picker-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; }
   .picker-result { display: grid; gap: 0.25rem; min-width: 0; overflow-wrap: anywhere; }
   .result-name { font-size: 1rem; font-weight: 650; line-height: 1.35; }
   .result-meta { display: flex; flex-wrap: wrap; gap: 0.125rem 0.5rem; color: var(--muted); font-size: var(--data-label-size); font-weight: 600; }
   .result-meta .species-number { font-variant-numeric: tabular-nums; }
   :global(.compare-results [data-command-item]) {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: 0.75rem;
-    margin-block: 0.375rem;
-    padding: 0.5rem 0.625rem;
-    min-height: 4rem;
-    border: 1px solid transparent;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.25rem 0.5rem;
+    min-height: 2.75rem;
+    border: var(--border-width) solid transparent;
     border-block-end-color: var(--border);
-    border-radius: var(--radius-control);
-    background: transparent;
     cursor: pointer;
   }
   :global(.compare-results [data-command-item]:not([data-disabled]):is([data-selected], :hover)) { border-color: var(--accent); background: var(--accent-soft); }
