@@ -6,16 +6,13 @@ import { isDerivedDataKey } from "../derived-assets.ts";
 import { DEFAULT_LANGUAGE } from "../src/lib/i18n/core.ts";
 import { SITE_ORIGIN } from "../src/lib/site.ts";
 
-
 interface Env {
   ASSETS: Pick<Fetcher, "fetch">;
   DATA: Pick<R2Bucket, "get">;
 }
 
-
 const IMMUTABLE = "public, max-age=31536000, immutable";
 const LEGACY_HOST = "pokemouille.vaaleyou.workers.dev";
-
 
 export default {
   async fetch(
@@ -53,7 +50,6 @@ export default {
       await asset.body?.cancel();
     }
 
-
     // The root manifest is mutable: always revalidate. Everything else is content-addressed.
     const immutable = key !== "data/manifest.json";
     const cache = caches.default;
@@ -62,7 +58,6 @@ export default {
       if (cached) return cached;
     }
 
-
     const object = await env.DATA.get(key, { onlyIf: request.headers });
     if (object === null) return new Response("Not found", { status: 404 });
     const headers = new Headers();
@@ -70,7 +65,6 @@ export default {
     headers.set("etag", object.httpEtag);
     headers.set("cache-control", immutable ? IMMUTABLE : "no-cache");
     if (!("body" in object)) return new Response(null, { status: 304, headers });
-
 
     const response = new Response(request.method === "HEAD" ? null : object.body, { headers });
     if (immutable && request.method === "GET") ctx.waitUntil(cache.put(request, response.clone()));
