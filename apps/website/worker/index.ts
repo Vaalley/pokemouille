@@ -3,6 +3,7 @@
 // R2 also retains earlier `_app/immutable` chunks and revision-pinned derived files so tabs
 // opened before a deploy keep working.
 import { isDerivedDataKey } from "../derived-assets.ts";
+import { DEFAULT_LANGUAGE } from "../src/lib/i18n/core.ts";
 import { SITE_ORIGIN } from "../src/lib/site.ts";
 
 interface Env {
@@ -25,6 +26,13 @@ export default {
     }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return env.ASSETS.fetch(request);
+    }
+    // Serve one permanent HTTP redirect for the default home instead of the prerendered shell.
+    if (url.pathname === "/") {
+      return new Response(null, {
+        status: 308,
+        headers: { location: `/${DEFAULT_LANGUAGE}/${url.search}` },
+      });
     }
     let key: string;
     try {
