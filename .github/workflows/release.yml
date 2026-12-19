@@ -82,6 +82,10 @@ jobs:
           }
           NODE
 
+      - name: Generate SvelteKit types and base tsconfig
+        working-directory: apps/website
+        run: vp exec svelte-kit sync
+
       - name: Check types, lint and run tests before publishing
         run: |
           vp check --deny-warnings
