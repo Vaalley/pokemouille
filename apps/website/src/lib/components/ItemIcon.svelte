@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { asset } from "$app/paths";
-  import type { AssetPath } from "$app/types";
   import { itemIconColumns, itemIconSlots } from "#lib/data/item-icons.ts";
 
   let { identifier }: { identifier: string } = $props();
@@ -14,7 +12,6 @@
   {:else}
     <span
       class="sprite"
-      style:background-image={`url("${asset("item-icons/sheet.png" as AssetPath)}")`}
       style:background-position={`${-(slot % itemIconColumns) * 30}px ${-Math.floor(slot / itemIconColumns) * 30}px`}
     ></span>
   {/if}
@@ -33,6 +30,7 @@
   .sprite {
     width: 30px;
     height: 30px;
+    background-image: url("../assets/item-icons.png");
     background-repeat: no-repeat;
     image-rendering: pixelated;
   }

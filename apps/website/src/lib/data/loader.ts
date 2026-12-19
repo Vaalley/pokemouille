@@ -221,16 +221,6 @@ export async function getPokemonReferences(
             Array.isArray(row.versionGroupIds) &&
             row.versionGroupIds.every(isInteger),
         ) &&
-        Array.isArray(value.machines) &&
-        value.machines.every(
-          (row) =>
-            isObject(row) &&
-            isInteger(row.id) &&
-            isInteger(row.number) &&
-            isInteger(row.versionGroupId) &&
-            isInteger(row.itemId) &&
-            isInteger(row.moveId),
-        ) &&
         Array.isArray(value.encounterCoverage) &&
         value.encounterCoverage.every(
           (row) => isObject(row) && isInteger(row.versionId) && isInteger(row.rows),

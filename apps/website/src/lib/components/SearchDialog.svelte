@@ -3,6 +3,7 @@
   import { Button, Dialog } from "bits-ui";
   import type { GameOption } from "../../../../../packages/pokemon-data/src/index.ts";
   import type SearchDialogContent from "#lib/components/SearchDialogContent.svelte";
+  import { getSearchIndex, getSearchReferences } from "#lib/data/loader.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { t } from "#lib/i18n/messages.ts";
 
@@ -45,7 +46,10 @@
   }
 
   $effect(() => {
-    if (isOpen && !Content && !contentFailed) loadContent();
+    if (!isOpen || Content || contentFailed) return;
+    loadContent();
+    // The dialog consumes the same cached promises and owns error display and retry.
+    void Promise.allSettled([getSearchIndex(lang), getSearchReferences(lang)]);
   });
 
   function restoreFocus(event: Event) {

@@ -151,7 +151,10 @@ export interface ReferenceData {
 export type AbilityDescriptions = Pick<Ability, "id" | "flavorTexts" | "effects">;
 
 /** Identity and battle data shared by detail and comparison pages, without resource prose. */
-export interface PokemonReferences extends Omit<ReferenceData, "moves" | "items" | "abilities"> {
+export interface PokemonReferences extends Omit<
+  ReferenceData,
+  "moves" | "items" | "abilities" | "machines"
+> {
   abilities: NamedResource[];
   moves: Pick<
     Move,
@@ -165,6 +168,7 @@ export interface PokemonReferences extends Omit<ReferenceData, "moves" | "items"
     | "pp"
     | "priority"
   >[];
+  /** Only items named in evolution conditions. */
   items: NamedResource[];
 }
 export interface SearchReferences {

@@ -238,6 +238,19 @@ describe("last-good static publication", () => {
       },
     ];
     input.references.sourceCounts.items = 1;
+    const record = input.species[0]!;
+    record.evolutions = [
+      {
+        id: 1,
+        evolvedSpeciesId: record.id,
+        triggerId: 1,
+        versionGroupId: 25,
+        isDefault: true,
+        conditions: { evolution_item_id: 83 },
+      },
+    ];
+    record.sourceCounts.evolutions = 1;
+    input.references.census.evolutions = 1;
     input.references.moves[0]!.names = names;
     input.references.abilities[0]!.names = names;
     input.references.abilities[0]!.effects = [
@@ -277,10 +290,7 @@ describe("last-good static publication", () => {
       expect(move).not.toHaveProperty("effects");
       expect(move).not.toHaveProperty("flavorTexts");
     }
-    for (const item of pokemon.items) {
-      expect(item).not.toHaveProperty("effects");
-      expect(item).not.toHaveProperty("flavorTexts");
-    }
+    expect(pokemon.items).toEqual([{ id: 83, identifier: "thunder-stone", names }]);
     for (const resources of [search.moves, search.abilities, search.items]) {
       for (const resource of resources) {
         expect(resource).not.toHaveProperty("effects");
@@ -314,7 +324,7 @@ describe("last-good static publication", () => {
     }
   });
 
-  it("keeps machine mappings and move stats but splits encounters by exact game, not slot group", async () => {
+  it("keeps machines in full references and splits encounters by exact game, not slot group", async () => {
     const outDir = await outputDirectory();
     const input = fixture();
     input.references.items = [
@@ -350,7 +360,12 @@ describe("last-good static publication", () => {
     const compact: PokemonReferences = JSON.parse(
       await readFile(join(outDir, manifest.files.pokemonReferences.path), "utf8"),
     );
-    expect(compact.machines).toEqual(input.references.machines);
+    expect(compact).not.toHaveProperty("machines");
+    expect(compact.items).toEqual([]);
+    const search = JSON.parse(
+      await readFile(join(outDir, manifest.files.searchReferences.en.path), "utf8"),
+    );
+    expect(search.items).toEqual([{ id: 1131, identifier: "tr01", names: [] }]);
     expect(compact.moves[0]).toMatchObject({
       damageClassId: 2,
       power: 40,
@@ -363,6 +378,7 @@ describe("last-good static publication", () => {
     expect(compact.pokedexes).toEqual(input.references.pokedexes);
     expect(compact.regions).toEqual(input.references.regions);
     const full = JSON.parse(await readFile(join(outDir, manifest.files.references.path), "utf8"));
+    expect(full.machines).toEqual(input.references.machines);
     expect(full.pokedexes[2]).toEqual({
       id: 31,
       identifier: "paldea",

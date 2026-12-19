@@ -103,8 +103,17 @@ async function publishRevision(
   }
   try {
     await emit(datasetFiles.references, input.references);
+    const evolutionItems = new Set<number>();
+    for (const record of input.species)
+      for (const { conditions } of record.evolutions)
+        for (const key of ["evolution_item_id", "held_item_id", "item_id", "trigger_item_id"]) {
+          const id = conditions[key];
+          if (typeof id === "number") evolutionItems.add(id);
+        }
+
+    const { machines: _machines, ...shared } = input.references;
     const pokemonReferences: PokemonReferences = {
-      ...input.references,
+      ...shared,
       abilities: input.references.abilities.map(({ id, identifier, names }) => ({
         id,
         identifier,
@@ -123,7 +132,9 @@ async function publishRevision(
           priority,
         }),
       ),
-      items: input.references.items.map(({ id, identifier, names }) => ({ id, identifier, names })),
+      items: input.references.items
+        .filter(({ id }) => evolutionItems.has(id))
+        .map(({ id, identifier, names }) => ({ id, identifier, names })),
     };
     await emit(datasetFiles.pokemonReferences, pokemonReferences);
     for (const { id, flavorTexts, effects } of input.references.abilities) {
@@ -144,7 +155,7 @@ async function publishRevision(
       const searchReferences: SearchReferences = {
         moves: pokemonReferences.moves.map((move) => ({ ...identity(move), typeId: move.typeId })),
         abilities: pokemonReferences.abilities.map(identity),
-        items: pokemonReferences.items.map(identity),
+        items: input.references.items.map(identity),
       };
       await emit(datasetFiles.searchReferences(language), searchReferences);
       await emit(datasetFiles.search(language), buildSearchIndex(input, language));

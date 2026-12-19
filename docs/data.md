@@ -67,16 +67,16 @@ Paths in the local manifest are relative to `.data/dataset/`. Each entry records
 | `references.json`          | Complete game mappings, moves, abilities, items, text, machines, encounter coverage, source counts and labels |
 | `pokemon/{speciesId}.json` | Complete species and variety records, including learnsets and encounter rows                                  |
 
-| Browser file under `/data/revisions/{datasetRevision}/` | When it's used                                                                               |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `games.json`                                            | Game selector and coverage                                                                   |
-| `details/{speciesId}.json`                              | Pokémon overview and comparison, with encounter counts by variety and version                |
-| `pokemon-references.json`                               | Historical mappings, machines, coverage, ability and item identities, and compact move stats |
-| `evolution/{chainId}.json`                              | Related species, methods and source conditions                                               |
-| `abilities/{abilityId}.json`                            | Ability descriptions and current effects, fetched when opening a preview                     |
-| `encounters/{pokemonId}/{versionId}.json`               | Encounters for one variety and game, fetched near the viewport only for a positive count     |
-| `search/{lang}.json`                                    | Pokémon names, aliases and species, variety and form IDs                                     |
-| `search/references/{lang}.json`                         | Move, ability and item names, identifiers and move type IDs, including fallback languages    |
+| Browser file under `/data/revisions/{datasetRevision}/` | When it's used                                                                            |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `games.json`                                            | Game selector and coverage                                                                |
+| `details/{speciesId}.json`                              | Pokémon overview and comparison, with encounter counts by variety and version             |
+| `pokemon-references.json`                               | Historical mappings, coverage, abilities, evolution items and compact move stats          |
+| `evolution/{chainId}.json`                              | Related species, methods and source conditions                                            |
+| `abilities/{abilityId}.json`                            | Ability descriptions and current effects, fetched when opening a preview                  |
+| `encounters/{pokemonId}/{versionId}.json`               | Encounters for one variety and game, fetched near the viewport only for a positive count  |
+| `search/{lang}.json`                                    | Pokémon names, aliases and species, variety and form IDs                                  |
+| `search/references/{lang}.json`                         | Move, ability and item names, identifiers and move type IDs, including fallback languages |
 
 The **website build** also emits `/learners/{revision}/{moveId}.json`, `/breeding/{revision}/{speciesId}.json` and `/move-previews/{revision}/{lang}/{versionGroupId}.json`. They aren't in the dataset manifest. Rebuild the website to regenerate them. [Release retention](deployment.md#retention-and-recovery) keeps them available to older tabs.
 

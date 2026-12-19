@@ -43,7 +43,7 @@ export default defineConfig({
       },
       "sprites:item-icons": {
         command:
-          "node tools/sprites/src/item-icons.ts --source tools/sprites/item-icons --sheet apps/website/static/item-icons/sheet.png --map apps/website/src/lib/data/item-icons.ts",
+          "node tools/sprites/src/item-icons.ts --source tools/sprites/item-icons --sheet apps/website/src/lib/assets/item-icons.png --map apps/website/src/lib/data/item-icons.ts",
         cache: false,
       },
       // Local Workers preview of apps/website/build; seed its bucket with `r2.ts sync --local`.

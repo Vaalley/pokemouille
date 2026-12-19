@@ -116,7 +116,6 @@ const referenceAssets = [
       eggGroups: [],
       pokedexes: [],
       regions: [],
-      machines: [],
       encounterCoverage: [],
     },
   },
@@ -207,7 +206,7 @@ describe("snapshot loader", () => {
     expect(count("/data/revisions/a/references.json")).toBe(0);
   });
 
-  it("retains nullable move stats and exact machine mappings without loading full references", async () => {
+  it("retains nullable move stats without loading full references", async () => {
     const value = {
       versions: [],
       versionGroups: [],
@@ -218,7 +217,6 @@ describe("snapshot loader", () => {
       regions: [],
       encounterCoverage: [],
       moves: [{ id: 85, damageClassId: 3, power: null, accuracy: null, pp: null, priority: -1 }],
-      machines: [{ id: 1, number: 1001, versionGroupId: 20, itemId: 1131, moveId: 85 }],
     };
     const { fetchImpl, count } = host({
       "/data/revisions/a/pokemon-references.json": () => json(value),
@@ -227,7 +225,7 @@ describe("snapshot loader", () => {
     expect(count("/data/revisions/a/references.json")).toBe(0);
   });
 
-  it("rejects compact references missing machine coverage or move battle columns", async () => {
+  it("rejects compact references missing move battle columns", async () => {
     const value = {
       versions: [],
       versionGroups: [],
@@ -237,7 +235,6 @@ describe("snapshot loader", () => {
       pokedexes: [],
       regions: [],
       encounterCoverage: [],
-      machines: [],
       moves: [{ id: 85, power: null, accuracy: null, pp: null, priority: 0 }],
     };
     const { fetchImpl } = host({ "/data/revisions/a/pokemon-references.json": () => json(value) });
