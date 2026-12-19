@@ -190,3 +190,39 @@ describe.each([
     expect(server.assets).toHaveBeenCalledOnce();
   });
 });
+
+it.each(["GET", "HEAD"])("redirects %s / permanently to the English home", async (method) => {
+  const server = host();
+  const response = await server.fetch("", { method });
+
+  expect(response.status).toBe(308);
+  expect(response.headers.get("location")).toBe("/en/");
+  expect(await response.text()).toBe("");
+  expect(server.assets).not.toHaveBeenCalled();
+  expect(server.get).not.toHaveBeenCalled();
+});
+
+it("preserves the root query string through the redirect", async () => {
+  const response = await host().fetch("?q=a+b&q=%2B");
+
+  expect(response.headers.get("location")).toBe("/en/?q=a+b&q=%2B");
+});
+
+it.each(["en/", "fr/", "ja/"])(
+  "serves the localized home at /%s without redirecting",
+  async (path) => {
+    const server = host();
+    const page = new Response("localized home");
+    server.assets.mockResolvedValueOnce(page);
+
+    await expect(server.fetch(path)).resolves.toBe(page);
+  },
+);
+
+it("does not redirect a POST to the root", async () => {
+  const server = host();
+  const result = new Response(null, { status: 405 });
+  server.assets.mockResolvedValueOnce(result);
+
+  await expect(server.fetch("", { method: "POST" })).resolves.toBe(result);
+});
