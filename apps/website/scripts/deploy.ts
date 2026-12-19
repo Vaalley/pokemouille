@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { SITE_ORIGIN } from "../src/lib/site.ts";
 
 const website = new URL("../", import.meta.url);
@@ -13,16 +14,51 @@ function deploy(config: string) {
   );
 }
 
-const version = await readFile(new URL("build/_app/version.json", website), "utf8");
-deploy("wrangler.jsonc");
-// Never replace the old site until the new Worker owns the canonical hostname.
-const response = await fetch(`${SITE_ORIGIN}/_app/version.json`, {
-  cache: "no-store",
-  redirect: "error",
-});
-if (!response.ok || (await response.text()) !== version) {
+export async function deploySite(
+  version: string,
+  publish: (config: string) => void,
+  request = fetch,
+) {
+  publish("wrangler.jsonc");
+
+  // Wrangler can finish before the new route and assets reach the checking edge.
+  const deadline = Date.now() + 60_000;
+  let reason = "version mismatch";
+  for (;;) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    const response = await request(`${SITE_ORIGIN}/_app/version.json`, {
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(remaining),
+    });
+    if (response.status === 200) {
+      if ((await response.text()) === version) {
+        if (Date.now() >= deadline) {
+          reason = "deadline exceeded";
+          break;
+        }
+        publish("wrangler.redirect.jsonc");
+        return;
+      }
+      reason = "version mismatch";
+    } else {
+      await response.body?.cancel();
+      reason = `HTTP ${response.status}`;
+      if (response.status !== 404 && response.status < 500) break;
+    }
+    const delay = Math.min(2_000, deadline - Date.now());
+    if (delay <= 0) break;
+    const pause = Promise.withResolvers<void>();
+    setTimeout(pause.resolve, delay);
+    await pause.promise;
+  }
   throw new Error(
-    "Canonical site does not serve this build yet. Leaving the legacy Worker unchanged.",
+    `Canonical version check failed (${reason}). Leaving the legacy Worker unchanged.`,
   );
 }
-deploy("wrangler.redirect.jsonc");
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const version = await readFile(new URL("build/_app/version.json", website), "utf8");
+  await deploySite(version, deploy);
+}
