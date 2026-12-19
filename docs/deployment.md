@@ -6,12 +6,12 @@ GitHub Actions deploys the static site to [pokemouille.app](https://pokemouille.
 
 **Before the next push to `main`**, set the two `R2_` secrets in GitHub under **Settings → Secrets and variables → Actions**. Keep the existing Cloudflare account ID and deployment token. Don't disconnect the domain, recreate the bucket or reset the ingestion state.
 
-| GitHub Actions secret   | Value                                                                   | Used by                  |
-| ----------------------- | ----------------------------------------------------------------------- | ------------------------ |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID                                                   | Storage and deployment   |
-| `CLOUDFLARE_API_TOKEN`  | Worker deployment token for this account and the `pokemouille.app` zone | Wrangler deployment only |
-| `R2_ACCESS_KEY_ID`      | Access Key ID from the R2 token                                         | R2 commands only         |
-| `R2_SECRET_ACCESS_KEY`  | Secret Access Key from the same R2 token                                | R2 commands only         |
+| GitHub Actions secret   | Value                                                                   | Used by                     |
+| ----------------------- | ----------------------------------------------------------------------- | --------------------------- |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID                                                   | Storage and deployment      |
+| `CLOUDFLARE_API_TOKEN`  | Worker deployment token for this account and the `pokemouille.app` zone | Deployment and verification |
+| `R2_ACCESS_KEY_ID`      | Access Key ID from the R2 token                                         | R2 commands only            |
+| `R2_SECRET_ACCESS_KEY`  | Secret Access Key from the same R2 token                                | R2 commands only            |
 
 In Cloudflare, open **R2 → Manage API tokens**. Create an [Object Read & Write token](https://developers.cloudflare.com/r2/api/tokens/) restricted to `pokemouille-data`. Use the S3-compatible key pair, **not the API token value**. For the deployment token, check Workers Scripts edit and the zone permissions for the Custom Domain (Zone read and Workers Routes edit). The deployment step doesn't need R2 object credentials.
 
@@ -56,8 +56,10 @@ The job installs the frozen lockfile, checks source freshness, runs lint, type c
 
 1. `sync` uploads missing browser files, derived JSON and app chunks. It rejects conflicting bytes at an immutable path. Full references and species go into `state/releases/{revision}/{sha256}.jsonl.gz`. A private `ready.json` records the source digest, inventory, derived hashes and publisher fingerprint. The public `data/manifest.json` changes last. `sync --site-only` requires a verified active revision and leaves the dataset pointer alone.
 2. `vp run cf:deploy` starts [the deploy script](../apps/website/scripts/deploy.ts). It deploys `pokemouille-site` to `pokemouille.app` first. Noninteractive Wrangler can reassign an existing Custom Domain, so check the domain owner and DNS record before the first release. Leave the old Worker attached until deployment.
-3. The script checks `https://pokemouille.app/_app/version.json` against the local build. It waits up to 60 seconds if Cloudflare still serves a different build, a 404 or a 5xx response. Only an exact match permits replacing `pokemouille` with the [legacy redirect](../apps/website/wrangler.redirect.jsonc), which returns HTTP 308 and preserves the path and query from `pokemouille.vaaleyou.workers.dev`. The check never follows redirects. If it fails, the legacy Worker stays unchanged. Check the public version and domain assignment before retrying.
+3. The script reads the deployed version ID from Wrangler. It gives Cloudflare's API up to 60 seconds to confirm that `pokemouille.app` is enabled on `pokemouille-site` in production and that this exact version receives 100% of traffic. Only then does it replace `pokemouille` with the [legacy redirect](../apps/website/wrangler.redirect.jsonc), which returns HTTP 308 and preserves the path and query from `pokemouille.vaaleyou.workers.dev`. If verification fails, the legacy Worker stays unchanged.
 4. After a data deployment, CI prunes old revisions and verifies retained files. Don't prune after a failed deployment.
+
+`vp run cf:deploy` requires `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The check verifies the [Custom Domain](https://developers.cloudflare.com/api/resources/workers/subresources/domains/methods/list/) and [active deployment](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/list/), not browser availability. Bot protection can challenge public requests from CI. Check the [live site](https://pokemouille.app/) separately rather than weakening that protection.
 
 ## Retention and recovery
 
