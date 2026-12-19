@@ -311,7 +311,7 @@
         update({}, { sort, order: defaultHomeOrder(sort) });
       }}>
       {#each HOME_SORTS as sort (sort)}
-        {@const label = sort === "number" ? home(data.lang, "sortNumberShort") : sortLabel(sort)}
+        {const label = $derived(sort === "number" ? home(data.lang, "sortNumberShort") : sortLabel(sort))}
         <option value={sort} lang={optionLang(label)}>{typeof label === "string" ? label : label.text}</option>
       {/each}
     </select>
@@ -340,7 +340,7 @@
           </span>
           <span class="pokemon-card-types">
             {#each entry.typeIds as typeId (typeId)}
-              {@const type = typesById.get(typeId)}
+              {const type = $derived(typesById.get(typeId))}
               {#if type}<TypeBadge typeId={type.id} name={type.name} linked={false} />{/if}
             {/each}
           </span>
@@ -351,8 +351,8 @@
 {/snippet}
 
 {#snippet sortHeader(sort: HomeSort, label: string | LocalizedText)}
-  {@const current = display.sort === sort}
-  <th scope="col" class:numeric={sort !== "name"}
+  {const current = $derived(display.sort === sort)}
+  <th scope="col" class={{ numeric: sort !== "name" }}
     aria-sort={current ? (display.order === "asc" ? "ascending" : "descending") : undefined}>
     <button type="button" class="sort-button" onclick={() => sortBy(sort)}>
       {#if typeof label === "string"}{label}{:else}<Localized text={label} />{/if}
@@ -362,7 +362,7 @@
 {/snippet}
 
 {#snippet speciesTable(entries: CatalogueSpecies[])}
-  <div class="table-scroll" role="region" aria-labelledby="{id}-caption" use:scrollable>
+  <div class="table-scroll" role="region" aria-labelledby="{id}-caption" {@attach scrollable}>
     <table class="species-table">
       <caption id="{id}-caption">{dex(data.lang, "table", { dex: dexName })}</caption>
       <thead>
@@ -385,7 +385,7 @@
             <td>
               <span class="types">
                 {#each entry.typeIds as typeId (typeId)}
-                  {@const type = typesById.get(typeId)}
+                  {const type = $derived(typesById.get(typeId))}
                   {#if type}<TypeBadge typeId={type.id} name={type.name} />{/if}
                 {/each}
               </span>
@@ -424,7 +424,7 @@
     {#if display.view === "table"}
       {@render speciesTable(visibleSpecies)}
     {:else}
-      {@const sort = sortLabel(display.sort)}
+      {const sort = $derived(sortLabel(display.sort))}
       {@render speciesList(visibleSpecies, display.sort === "number" && display.order === "asc"
         ? dex(data.lang, "list", { dex: dexName })
         : home(data.lang, "sortedList", {

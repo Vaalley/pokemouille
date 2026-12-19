@@ -3,7 +3,9 @@ import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import lockfile from "proper-lockfile";
 
-export const OUTPUT_VERSION = 3;
+// Only changes to the required upstream facts invalidate cached GraphQL responses.
+export const SOURCE_VERSION = 3;
+export const OUTPUT_VERSION = 4;
 export const CACHE_VERSION = 1;
 export const QUERY_VERSION = 1;
 export const PUBLIC_ENDPOINT = "https://graphql.pokeapi.co/v1beta2";
@@ -88,25 +90,32 @@ export interface RefreshRun {
   speciesPages: number[];
 }
 
+export type RunMode = "resume" | "fresh" | "auto" | "publish";
+
 export async function openRun(
   stateDir: string,
   endpoint: string,
   operationRevision: string,
-  fresh: boolean,
+  mode: RunMode,
 ): Promise<RefreshRun> {
   const path = join(stateDir, "active.json");
   const existing = await readJson<RefreshRun>(path);
-  if (existing && !fresh) {
-    if (
-      existing.formatVersion !== CACHE_VERSION ||
-      existing.endpoint !== endpoint ||
-      existing.operationRevision !== operationRevision
-    ) {
-      throw new Error(
-        "Active refresh uses a different endpoint/schema/query version; use --fresh to start a new refresh",
-      );
+  if (!existing && mode === "publish") throw new Error("No cached refresh exists to publish");
+  if (existing && mode !== "fresh") {
+    const compatible =
+      existing.formatVersion === CACHE_VERSION &&
+      existing.endpoint === endpoint &&
+      existing.operationRevision === operationRevision;
+    if (mode === "auto") {
+      if (compatible && existing.phase === "extracting") return existing;
+    } else {
+      if (!compatible) {
+        throw new Error(
+          "Active refresh uses a different endpoint/schema/query version; use --fresh to start a new refresh",
+        );
+      }
+      return existing;
     }
-    return existing;
   }
   const run: RefreshRun = {
     formatVersion: CACHE_VERSION,

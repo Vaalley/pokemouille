@@ -17,10 +17,12 @@ export const handle: Handle = ({ event, resolve }) => {
       // Every localized layout loads the games; pages add their own files. Downloads then
       // start with the document instead of after hydration. `crossorigin` matches the
       // loader's same-origin fetch() mode, so the browser reuses each preloaded response.
+      // These resources live outside Kit's static export. `external` keeps its crawler
+      // on app routes; browsers still preload the same-origin R2 URLs.
       const links = [datasetFiles.games, ...(event.locals.dataPreloads ?? [])]
         .map(
           (file) =>
-            `<link rel="preload" as="fetch" crossorigin href="${asset(datasetPath(file) as AssetPath)}">`,
+            `<link rel="preload external" as="fetch" crossorigin href="${asset(datasetPath(file) as AssetPath)}">`,
         )
         .join("");
       // Skip the default artwork preload when the URL requests a specific form.

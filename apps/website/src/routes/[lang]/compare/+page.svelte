@@ -325,7 +325,7 @@
       <p class="page-meta stats-key">{t(lang, "highestNote")}</p>
     {/if}
 
-    <div class="table-scroll" role="region" aria-labelledby="{id}-caption" use:scrollable>
+    <div class="table-scroll" role="region" aria-labelledby="{id}-caption" {@attach scrollable}>
       <table id="{id}-table" class="compare-table" style:--compared-count={columns.length}>
         <caption id="{id}-caption">{t(lang, "caption", { game: gameName })}</caption>
         <colgroup>
@@ -339,7 +339,7 @@
               <th scope="col" class="pokemon-heading">
                 <div class="selection-card">
                   {#if column.state === "ready"}
-                    {@const artwork = column.pokemon.media.artwork}
+                    {const artwork = $derived(column.pokemon.media.artwork)}
                     <div class="selection-artwork">
                       {#if artwork && !failedImages.includes(artwork)}
                         <img
@@ -395,12 +395,12 @@
           <tr>
             <th scope="row">{t(lang, "types")}</th>
             {#each columns as column (column.key)}
-              {@const pokemon = available(column)}
+              {const pokemon = $derived(available(column))}
               <td>
                 {#if !pokemon}
                   {@render blocked(column)}
                 {:else if pokemon.types.status === "available"}
-                  {@const defendingTypes = pokemon.types.value.map((type) => type.id)}
+                  {const defendingTypes = $derived(pokemon.types.value.map((type) => type.id))}
                   <span class="types">
                     {#each pokemon.types.value as type (type.slot)}
                       <TypeBadge typeId={type.id} name={type.name} {defendingTypes} />
@@ -432,12 +432,12 @@
                   {/if}
                 </th>
                 {#each columns as column, index (column.key)}
-                  {@const value = row.values[index]}
-                  {@const pokemon = available(column)}
+                  {const value = $derived(row.values[index])}
+                  {const pokemon = $derived(available(column))}
                   <td class="stat">
                     {#if value !== null && value !== undefined}
                       <span class="stat-measure">
-                        <span class="value" class:highest={row.highest[index]}>{value}</span>{#if row.highest[index]}<span class="visually-hidden"> ({t(lang, "highest")})</span>{/if}
+                        <span class={["value", { highest: row.highest[index] }]}>{value}</span>{#if row.highest[index]}<span class="visually-hidden"> ({t(lang, "highest")})</span>{/if}
                         <Meter.Root min={0} max={255} {value} aria-hidden="true"><span class="meter-fill" style="width: {(Math.min(255, value) / 255) * 100}%"></span></Meter.Root>
                       </span>
                     {:else if !pokemon}
@@ -454,11 +454,11 @@
             <tr class="total">
               <th scope="row">{pokemonText(lang, "stats.total")}</th>
               {#each columns as column, index (column.key)}
-                {@const value = stats.total.values[index]}
-                {@const pokemon = available(column)}
+                {const value = $derived(stats.total.values[index])}
+                {const pokemon = $derived(available(column))}
                 <td>
                   {#if value !== null && value !== undefined}
-                    <span class="value" class:highest={stats.total.highest[index]}>{value}</span>{#if stats.total.highest[index]}<span class="visually-hidden"> ({t(lang, "highest")})</span>{/if}
+                    <span class={["value", { highest: stats.total.highest[index] }]}>{value}</span>{#if stats.total.highest[index]}<span class="visually-hidden"> ({t(lang, "highest")})</span>{/if}
                   {:else if !pokemon}
                     {@render blocked(column)}
                   {:else if pokemon.stats.status !== "available"}
@@ -471,7 +471,7 @@
             <tr>
               <th scope="row">{t(lang, "stats")}</th>
               {#each columns as column (column.key)}
-                {@const pokemon = available(column)}
+                {const pokemon = $derived(available(column))}
                 <td>
                   {#if !pokemon}
                     {@render blocked(column)}
@@ -490,7 +490,7 @@
           <tr>
             <th scope="row">{t(lang, "abilities")}</th>
             {#each columns as column (column.key)}
-              {@const pokemon = available(column)}
+              {const pokemon = $derived(available(column))}
               <td>
                 {#if !pokemon}
                   {@render blocked(column)}
@@ -518,8 +518,8 @@
             <tr>
               <th scope="row">{typeText(lang, matchupRow)}</th>
               {#each columns as column, index (column.key)}
-                {@const pokemon = available(column)}
-                {@const groups = columnMatchups[index]}
+                {const pokemon = $derived(available(column))}
+                {const groups = $derived(columnMatchups[index])}
                 <td>
                   {#if !pokemon || column.state !== "ready"}
                     {@render blocked(column)}
@@ -543,7 +543,7 @@
             <tr>
               <th scope="row">{t(lang, measure)} <small>({t(lang, "current")})</small></th>
               {#each columns as column (column.key)}
-                {@const pokemon = available(column)}
+                {const pokemon = $derived(available(column))}
                 <td class="numeric">
                   {#if !pokemon}
                     {@render blocked(column)}

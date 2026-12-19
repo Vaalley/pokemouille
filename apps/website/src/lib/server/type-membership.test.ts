@@ -14,7 +14,7 @@ import { pokemonHref } from "../data/context.ts";
 import { filterTypeMembers, matchesTypes, type TypeMember } from "../data/type-membership.ts";
 import { projectTypeMembers } from "./catalogue.ts";
 
-const root = new URL("../../../static/data/", import.meta.url);
+const root = new URL("../../../../../.data/dataset/", import.meta.url);
 let references: ReferenceData;
 let records: SpeciesRecord[];
 let members: TypeMember[];

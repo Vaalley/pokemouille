@@ -1,4 +1,6 @@
 /* Shared layout, typography, link styling, and functional Bits UI data-* rules. */
+@import "@fontsource-variable/inter";
+@import "@fontsource/pixelify-sans/400.css";
 @import "./pixel-icons.css";
 
 /* Neutral palettes; dark is the default. */
@@ -9,8 +11,8 @@
   /* Interactive boundaries stay distinct from the quieter decorative rules. */
   --border-strong: light-dark(#707070, #888);
   --measure: 75ch;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-heading: "Inter", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-heading: var(--font-body);
   --font-display: "Pixelify Sans", system-ui, sans-serif;
   --radius-panel: 0;
   --radius-control: 0;

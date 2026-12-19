@@ -96,6 +96,8 @@ const en = {
 
   "abilities.heading": "Abilities",
   "abilities.hidden": "Hidden ability",
+  "abilities.loadingDescription": "Loading description…",
+  "abilities.descriptionError": "Couldn’t load the ability description.",
 
   "facts.height": "Height",
   "facts.weight": "Weight",
@@ -318,6 +320,8 @@ const messages = {
 
     "abilities.heading": "Talents",
     "abilities.hidden": "Talent caché",
+    "abilities.loadingDescription": "Chargement de la description…",
+    "abilities.descriptionError": "Impossible de charger la description du talent.",
 
     "facts.height": "Taille",
     "facts.weight": "Poids",
@@ -536,6 +540,8 @@ const messages = {
 
     "abilities.heading": "特性",
     "abilities.hidden": "隠れ特性",
+    "abilities.loadingDescription": "説明を読み込み中…",
+    "abilities.descriptionError": "とくせいの説明を読み込めませんでした。",
 
     "facts.height": "高さ",
     "facts.weight": "重さ",

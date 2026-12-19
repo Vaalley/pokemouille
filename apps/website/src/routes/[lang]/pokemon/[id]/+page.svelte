@@ -278,7 +278,7 @@
     {#snippet abilities()}
       {#if pokemon}
         <div id="pokemon-abilities" tabindex="-1">
-          <Abilities {lang} abilities={pokemon.abilities} />
+          <Abilities {lang} abilities={pokemon.abilities} versionGroupId={pokemon.context.versionGroupId} />
         </div>
       {/if}
     {/snippet}

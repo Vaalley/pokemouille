@@ -2,13 +2,13 @@ import { resolvePokemon } from "../../../../../packages/pokemon-data/src/index.t
 import type {
   PokemonReferences,
   ResolvedPokemon,
-  SpeciesRecord,
+  SpeciesDetails,
 } from "../../../../../packages/pokemon-data/src/index.ts";
 import type { PokemonContext } from "./context.ts";
 import { DataError, getPokemonReferences, getSpecies } from "./loader.ts";
 
 export interface PokemonData {
-  record: SpeciesRecord;
+  record: SpeciesDetails;
   references: PokemonReferences;
 }
 

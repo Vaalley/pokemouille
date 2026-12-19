@@ -148,8 +148,11 @@ export interface ReferenceData {
   };
 }
 
-/** Detail-page references retain ability prose, but not move/item detail data. */
-export interface PokemonReferences extends Omit<ReferenceData, "moves" | "items"> {
+export type AbilityDescriptions = Pick<Ability, "id" | "flavorTexts" | "effects">;
+
+/** Identity and battle data shared by detail and comparison pages, without resource prose. */
+export interface PokemonReferences extends Omit<ReferenceData, "moves" | "items" | "abilities"> {
+  abilities: NamedResource[];
   moves: Pick<
     Move,
     | "id"
@@ -222,7 +225,7 @@ export interface Encounter {
   conditions: (NamedResource & { condition: NamedResource; isDefault: boolean })[];
   sourceCounts: { conditions: number };
 }
-export interface PokemonVariety {
+export interface PokemonVarietyCore {
   id: number;
   identifier: string;
   isDefault: boolean;
@@ -238,8 +241,6 @@ export interface PokemonVariety {
   abilityHistory: (AbilitySlot & { generationId: number })[];
   forms: PokemonForm[];
   learnsets: LearnsetRow[];
-  /** Exact-version source rows; absence does not prove unavailability. */
-  encounters: Encounter[];
   media: { sprites: unknown; artwork: string | null };
   /** Current source cry audio URLs; null when the source has none. */
   cries: { latest: string | null; legacy: string | null };
@@ -256,6 +257,14 @@ export interface PokemonVariety {
     number
   >;
 }
+export interface PokemonVariety extends PokemonVarietyCore {
+  /** Exact-version source rows; absence does not prove unavailability. */
+  encounters: Encounter[];
+}
+export interface PokemonDetailVariety extends PokemonVarietyCore {
+  /** Only versions with source rows have an encounter file. */
+  encounterCounts: Record<number, number>;
+}
 export type SourceFactValue = string | number | boolean | null;
 export interface EvolutionMethod {
   id: number;
@@ -267,7 +276,7 @@ export interface EvolutionMethod {
   // Keys retain source column names; ID-valued conditions are not inferred applicability.
   conditions: Record<string, SourceFactValue>;
 }
-export interface SpeciesRecord {
+export interface SpeciesCore {
   id: number;
   identifier: string;
   generationId: number;
@@ -288,7 +297,7 @@ export interface SpeciesRecord {
   eggGroupIds: number[];
   /** Every source dex entry; resolve regional entries via `Pokedex.versionGroupIds`. */
   pokedexNumbers: { pokedexId: number; number: number }[];
-  varieties: PokemonVariety[];
+  varieties: PokemonVarietyCore[];
   evolutions: EvolutionMethod[];
   sourceCounts: Record<
     | "names"
@@ -300,6 +309,12 @@ export interface SpeciesRecord {
     | "pokedexNumbers",
     number
   >;
+}
+export interface SpeciesRecord extends SpeciesCore {
+  varieties: PokemonVariety[];
+}
+export interface SpeciesDetails extends SpeciesCore {
+  varieties: PokemonDetailVariety[];
 }
 export interface SnapshotInput {
   references: ReferenceData;
@@ -367,9 +382,6 @@ export interface ResolvedPokemon {
           slot: number;
           isHidden: boolean;
           name: LocalizedText;
-          flavorText: Field<LocalizedText>;
-          currentEffect: Field<LocalizedText>;
-          effectScope: "current-not-game-specific";
         }[]
       >
     | { status: "not-applicable"; reason: string };
@@ -465,7 +477,10 @@ export interface DatasetManifest {
   files: {
     references: Asset;
     pokemonReferences: Asset;
-    searchReferences: Asset;
+    abilityDescriptions: Record<string, Asset>;
+    searchReferences: Record<Language, Asset>;
+    details: Record<string, Asset>;
+    encounters: Record<string, Record<string, Asset>>;
     /** Precomputed main-series `GameOption[]` (see getMainSeriesGames). */
     games: Asset;
     search: Record<Language, Asset>;

@@ -105,7 +105,7 @@
   <details class="page-disclosure descriptions">
     <summary id="descriptions-heading">{t(lang, "descriptions")} <small>({data.descriptions.length})</small></summary>
     {#if data.descriptions.length > 0}
-      <div class="detail-table move-descriptions" role="region" aria-labelledby="descriptions-heading" use:scrollable>
+      <div class="detail-table move-descriptions" role="region" aria-labelledby="descriptions-heading" {@attach scrollable}>
         <table>
           <thead><tr><th scope="col">{t(lang, "games")}</th><th scope="col">{t(lang, "description")}</th></tr></thead>
           <tbody>

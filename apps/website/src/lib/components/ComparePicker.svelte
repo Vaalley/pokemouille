@@ -130,7 +130,7 @@
 
 <Command.Root shouldFilter={false} vimBindings={false} label={pickerLabel}>
   {#snippet child({ props })}
-    {@const { role: _role, ...commandProps } = props}
+    {const { role: _role, ...commandProps } = $derived(props)}
     <div {...commandProps} class="compare-picker">
       <div class="filters">
         <div class="filter-field wide">
@@ -158,7 +158,7 @@
       <Command.List class="compare-results" aria-label={t(lang, "pickerResults")} hidden={results.length === 0}>
         <Command.Viewport>
           {#each results as { entry, introduction } (entry.key)}
-            {@const added = selected.includes(compareKey(toCompared(entry)))}
+            {const added = $derived(selected.includes(compareKey(toCompared(entry))))}
             <Command.Item value={entry.key} disabled={added} onSelect={() => add(entry)}>
               <span class="picker-icon"><PokemonIcon speciesId={entry.speciesId} /></span>
               <span class="picker-result">

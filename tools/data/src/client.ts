@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import {
   CACHE_VERSION,
-  OUTPUT_VERSION,
+  SOURCE_VERSION,
   QUERY_VERSION,
   canonicalJson,
   digest,
@@ -17,6 +17,53 @@ export interface RateLedger {
   cooldownUntil: number;
   lastObservedAt: number;
 }
+
+export function validateRateLedger(ledger: RateLedger): void {
+  if (
+    !ledger ||
+    ledger.version !== 1 ||
+    !Number.isSafeInteger(ledger.lastObservedAt) ||
+    ledger.lastObservedAt < 0 ||
+    ledger.lastObservedAt > 8.64e15 - HOUR ||
+    !Number.isFinite(ledger.cooldownUntil) ||
+    ledger.cooldownUntil < 0 ||
+    ledger.cooldownUntil > 8.64e15 ||
+    !Array.isArray(ledger.attempts) ||
+    ledger.attempts.length > HOURLY_LIMIT ||
+    !ledger.attempts.every(
+      (time, i, times) =>
+        Number.isSafeInteger(time) &&
+        time >= 0 &&
+        time <= ledger.lastObservedAt &&
+        (i === 0 || time >= times[i - 1]!),
+    )
+  ) {
+    throw new Error("Invalid persisted request ledger; refusing to discard the hourly budget");
+  }
+}
+
+/** Shared reservations count once, including repeated timestamps within either ledger.
+ * Only the latest 60 can affect when the next request is permitted. */
+export function mergeRateLedgers(a: RateLedger, b: RateLedger): RateLedger {
+  const lastObservedAt = Math.max(a.lastObservedAt, b.lastObservedAt);
+  const attempts: number[] = [];
+  let i = a.attempts.length - 1;
+  let j = b.attempts.length - 1;
+  while (attempts.length < HOURLY_LIMIT) {
+    const time = Math.max(a.attempts[i] ?? -Infinity, b.attempts[j] ?? -Infinity);
+    if (time <= lastObservedAt - HOUR) break;
+    attempts.push(time);
+    if (a.attempts[i] === time) i--;
+    if (b.attempts[j] === time) j--;
+  }
+  return {
+    version: 1,
+    attempts: attempts.reverse(),
+    cooldownUntil: Math.max(a.cooldownUntil, b.cooldownUntil),
+    lastObservedAt,
+  };
+}
+
 export class IncompleteRefresh extends Error {
   readonly reason: "max-requests" | "hourly-budget" | "cooldown" | "cache-miss";
   readonly retryAt: number | null;
@@ -40,6 +87,26 @@ export interface CachedResponse<T> {
   data: T;
   dataHash: string;
 }
+
+export function isIngestionTimestamp(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString() === value;
+}
+
+export function validateCachedResponse(cached: CachedResponse<unknown>, label: string): void {
+  if (
+    !cached ||
+    !isIngestionTimestamp(cached.retrievedAt) ||
+    !cached.data ||
+    typeof cached.data !== "object" ||
+    Array.isArray(cached.data) ||
+    cached.dataHash !== digest(canonicalJson(cached.data))
+  ) {
+    throw new Error(`Corrupt cached response for ${label}`);
+  }
+}
+
 interface ClientOptions {
   stateDir: string;
   refreshId: string;
@@ -75,7 +142,7 @@ export class GraphqlClient {
       canonicalJson({
         cache: CACHE_VERSION,
         query: QUERY_VERSION,
-        output: OUTPUT_VERSION,
+        output: SOURCE_VERSION,
         schema: this.options.schemaRevision,
         endpoint: this.options.endpoint,
         operation: operation.document,
@@ -99,30 +166,20 @@ export class GraphqlClient {
   ): Promise<CachedResponse<T>> {
     const path = join(this.options.stateDir, "responses", this.options.refreshId, `${key}.json`);
     const cached = await readJson<CachedResponse<T>>(path);
-    if (cached) {
-      if (!cached.retrievedAt || cached.dataHash !== digest(canonicalJson(cached.data)))
-        throw new Error(`Corrupt cached response for ${operation.name}`);
+    if (cached !== undefined) {
+      validateCachedResponse(cached, operation.name);
       operation.validate(cached.data, variables);
       return cached;
     }
     if (this.options.cacheOnly) throw new IncompleteRefresh("cache-miss");
     if (this.requests >= this.options.maxRequests) throw new IncompleteRefresh("max-requests");
     const ledgerPath = join(this.options.stateDir, "rate.json");
-    const ledger = (await readJson<RateLedger>(ledgerPath)) ?? {
-      version: 1,
-      attempts: [],
-      cooldownUntil: 0,
-      lastObservedAt: 0,
-    };
-    if (
-      ledger.version !== 1 ||
-      !Array.isArray(ledger.attempts) ||
-      !ledger.attempts.every(Number.isFinite) ||
-      !Number.isFinite(ledger.cooldownUntil) ||
-      !Number.isFinite(ledger.lastObservedAt)
-    ) {
-      throw new Error("Invalid persisted request ledger; refusing to discard the hourly budget");
-    }
+    const saved = await readJson<RateLedger>(ledgerPath);
+    const ledger: RateLedger =
+      saved === undefined
+        ? { version: 1, attempts: [], cooldownUntil: 0, lastObservedAt: 0 }
+        : saved;
+    validateRateLedger(ledger);
     const now = Math.max((this.options.now ?? Date.now)(), ledger.lastObservedAt);
     ledger.attempts = ledger.attempts.filter((time) => time > now - HOUR);
     if (ledger.cooldownUntil > now) throw new IncompleteRefresh("cooldown", ledger.cooldownUntil);

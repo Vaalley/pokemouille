@@ -1,5 +1,4 @@
 import type {
-  DatasetManifest,
   Language,
   LocalizedText,
   PokemonVariety,
@@ -20,9 +19,7 @@ import {
 } from "../data/catalogue.ts";
 import type { ResourceCatalogue, ResourceEntry, ResourceKind } from "../data/resource-catalogue.ts";
 import { compareTypeMembers, type TypeMember } from "../data/type-membership.ts";
-import { createSnapshotCache, forEachSpecies, readDataJson } from "./snapshot.ts";
-
-const LANGUAGES: readonly Language[] = ["en", "fr", "ja"];
+import { LANGUAGES } from "../i18n/core.ts";
 
 type RelatedIdentity = Omit<
   RelatedPokemon,
@@ -40,14 +37,13 @@ interface AbilityRelation {
   hiddenAbilityGenerations: number[];
 }
 
-interface SnapshotIndex {
+export interface CatalogueIndex {
   catalogue: Record<Language, Catalogue>;
   resources: Record<Language, Record<ResourceKind, ResourceCatalogue>>;
   learnMethods: Record<Language, RelatedPokemonData["learnMethods"]>;
   moves: Map<number, MoveRelation[]>;
   abilities: Map<number, AbilityRelation[]>;
   typeMembers: Record<Language, TypeMember[]>;
-  types: ReferenceData["types"];
 }
 
 // Source stat IDs for HP, Attack, Defense, Sp. Atk, Sp. Def and Speed.
@@ -182,16 +178,8 @@ function byIdentity(a: { identity: RelatedIdentity }, b: { identity: RelatedIden
   return a.identity.speciesId - b.identity.speciesId || a.identity.pokemonId - b.identity.pokemonId;
 }
 
-/**
- * One bounded pass over already-published species assets per snapshot. At most
- * four full records are read/parsed concurrently, and none are retained. Compact
- * identities are shared by all resource indexes; each source learnset keeps only
- * its exact version group, method and level after membership deduplication.
- * This deliberately spends cold-start I/O once rather than shipping 1,025 full
- * records to a browser or reparsing them for every resource, route and locale.
- */
-async function buildSnapshot(manifest: DatasetManifest): Promise<SnapshotIndex> {
-  // Do not retain the full reference payload (move text/effects are irrelevant here).
+/** Share compact variety identities across move and ability memberships. */
+export function createCatalogueIndex(refs: ReferenceData) {
   const {
     types,
     stats,
@@ -203,7 +191,7 @@ async function buildSnapshot(manifest: DatasetManifest): Promise<SnapshotIndex> 
     versionGroups,
     pokedexes,
     versions,
-  } = await readDataJson<ReferenceData>(manifest.files.references.path);
+  } = refs;
   const generations = sourceGenerations.map((row) => row.id).sort((a, b) => a - b);
   const groupOrders = new Map(versionGroups.map((group) => [group.id, group.order]));
   const statRows = BASE_STAT_IDS.map((id) => {
@@ -232,6 +220,11 @@ async function buildSnapshot(manifest: DatasetManifest): Promise<SnapshotIndex> 
       id: row.id,
       name: localize(row.names, language, row.identifier),
     }));
+  const catalogues = { en: catalogue("en"), fr: catalogue("fr"), ja: catalogue("ja") };
+  const moves = sourceMoves.toSorted((a, b) => a.id - b.id);
+  const abilities = sourceAbilities.toSorted((a, b) => a.id - b.id);
+  const items = sourceItems.toSorted((a, b) => a.id - b.id);
+  const categories = [...new Set(moves.map((row) => row.damageClassId))].sort((a, b) => a - b);
   const resources = (language: Language): Record<ResourceKind, ResourceCatalogue> => {
     const identity = (row: ReferenceData["items"][number]): ResourceEntry => ({
       id: row.id,
@@ -242,47 +235,49 @@ async function buildSnapshot(manifest: DatasetManifest): Promise<SnapshotIndex> 
     return {
       move: {
         kind: "move",
-        entries: sourceMoves
-          .toSorted((a, b) => a.id - b.id)
-          .map((row) => ({
-            ...identity(row),
-            typeId: row.typeId,
-            damageClassId: row.damageClassId,
-            power: row.power,
-            accuracy: row.accuracy,
-            pp: row.pp,
-          })),
-        types: catalogue(language).types,
-        categories: [...new Set(sourceMoves.map((row) => row.damageClassId))].sort((a, b) => a - b),
+        entries: moves.map((row) => ({
+          ...identity(row),
+          typeId: row.typeId,
+          damageClassId: row.damageClassId,
+          power: row.power,
+          accuracy: row.accuracy,
+          pp: row.pp,
+        })),
+        types: catalogues[language].types,
+        categories,
       },
       ability: {
         kind: "ability",
-        entries: sourceAbilities.toSorted((a, b) => a.id - b.id).map(identity),
+        entries: abilities.map(identity),
         types: [],
         categories: [],
       },
       item: {
         kind: "item",
-        entries: sourceItems.toSorted((a, b) => a.id - b.id).map(identity),
+        entries: items.map(identity),
         types: [],
         categories: [],
       },
     };
   };
-  const index: SnapshotIndex = {
-    types,
-    catalogue: { en: catalogue("en"), fr: catalogue("fr"), ja: catalogue("ja") },
+  const index: CatalogueIndex = {
+    catalogue: catalogues,
     resources: { en: resources("en"), fr: resources("fr"), ja: resources("ja") },
     learnMethods: { en: methods("en"), fr: methods("fr"), ja: methods("ja") },
     moves: new Map(),
     abilities: new Map(),
     typeMembers: { en: [], fr: [], ja: [] },
   };
-  await forEachSpecies(manifest, (record) => {
+  const currentAbilityIds = new Set<number>();
+  function visit(record: SpeciesRecord) {
     const species = projectCatalogueSpecies(record);
     const typeMembers = projectTypeMembers(record, groupOrders);
-    for (const language of LANGUAGES) index.typeMembers[language].push(...typeMembers[language]);
-    for (const language of LANGUAGES) index.catalogue[language].species.push(species[language]);
+    for (const id of species.en.abilityIds) currentAbilityIds.add(id);
+    for (const id of species.en.hiddenAbilityIds) currentAbilityIds.add(id);
+    for (const language of LANGUAGES) {
+      index.typeMembers[language].push(...typeMembers[language]);
+      index.catalogue[language].species.push(species[language]);
+    }
     const speciesGenerations = generations.filter((id) => id >= record.generationId);
     for (const variety of record.varieties) {
       const identity = projectRelatedIdentity(record, variety);
@@ -303,56 +298,33 @@ async function buildSnapshot(manifest: DatasetManifest): Promise<SnapshotIndex> 
         else index.abilities.set(abilityId, [relation]);
       }
     }
-  });
-  // Only abilities a species currently has: any other choice would always be empty.
-  const currentAbilityIds = new Set(
-    index.catalogue.en.species.flatMap((row) => [...row.abilityIds, ...row.hiddenAbilityIds]),
-  );
-  for (const language of LANGUAGES) {
-    const collator = new Intl.Collator(language);
-    index.catalogue[language].species.sort((a, b) => a.id - b.id);
-    index.catalogue[language].abilities = sourceAbilities
-      .filter((row) => currentAbilityIds.has(row.id))
-      .map((row) => ({ id: row.id, name: localize(row.names, language, row.identifier) }))
-      .sort((a, b) => collator.compare(a.name.text, b.name.text) || a.id - b.id);
   }
-  for (const language of LANGUAGES) index.typeMembers[language].sort(compareTypeMembers);
-  for (const rows of index.moves.values()) rows.sort(byIdentity);
-  for (const rows of index.abilities.values()) rows.sort(byIdentity);
-  return index;
-}
 
-const getSnapshot = createSnapshotCache(buildSnapshot);
-
-export async function getCatalogue(lang: Language): Promise<Catalogue> {
-  return (await getSnapshot()).catalogue[lang];
-}
-
-/** Reference-only list metadata; no detail payload or client-side record fanout. */
-export async function getResourceCatalogue(
-  kind: ResourceKind,
-  lang: Language,
-): Promise<ResourceCatalogue> {
-  return (await getSnapshot()).resources[lang][kind];
-}
-
-/** Compact historical typing and form chronology, shared by all static locale pages. */
-export async function getTypeMembers(lang: Language): Promise<TypeMember[]> {
-  return (await getSnapshot()).typeMembers[lang];
-}
-
-/** Type names only; keeps the full server references out of browser page loads. */
-export async function getTypes(): Promise<ReferenceData["types"]> {
-  return (await getSnapshot()).types;
+  function finish() {
+    // Only abilities a species currently has: any other choice would always be empty.
+    const currentAbilities = abilities.filter((row) => currentAbilityIds.has(row.id));
+    for (const language of LANGUAGES) {
+      const collator = new Intl.Collator(language);
+      index.catalogue[language].species.sort((a, b) => a.id - b.id);
+      index.catalogue[language].abilities = currentAbilities
+        .map((row) => ({ id: row.id, name: localize(row.names, language, row.identifier) }))
+        .sort((a, b) => collator.compare(a.name.text, b.name.text) || a.id - b.id);
+      index.typeMembers[language].sort(compareTypeMembers);
+    }
+    for (const rows of index.moves.values()) rows.sort(byIdentity);
+    for (const rows of index.abilities.values()) rows.sort(byIdentity);
+    return index;
+  }
+  return { visit, finish };
 }
 
 /** Only the requested resource's projected relationships cross the page boundary. */
-export async function getRelatedPokemon(
+export function projectRelatedPokemon(
+  snapshot: CatalogueIndex,
   kind: "move" | "ability",
   id: number,
   lang: Language,
-): Promise<RelatedPokemonData> {
-  const snapshot = await getSnapshot();
+): RelatedPokemonData {
   if (kind === "ability") {
     return {
       pokemon: (snapshot.abilities.get(id) ?? []).map((row) => ({

@@ -12,7 +12,15 @@
   import ItemIcon from "./ItemIcon.svelte";
   import Localized from "./pokemon/Localized.svelte";
   import TypeBadge from "./TypeBadge.svelte";
-  import { catalogueFiltersUrl, filterResources, prepareResources, readCatalogueFilters, type CatalogueFilters } from "#lib/data/catalogue-filters.ts";
+  import {
+    catalogueFiltersUrl,
+    filterResources,
+    paginateResources,
+    prepareResources,
+    readCatalogueFilters,
+    type CatalogueFilters,
+  } from "#lib/data/catalogue-filters.ts";
+  import { typesHref } from "#lib/data/type-selection.ts";
   import { MOVE_SORTS, readMoveSort, sortMoves, type MoveSort, type ResourceCatalogue } from "#lib/data/resource-catalogue.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { t } from "#lib/i18n/catalogues.ts";
@@ -25,17 +33,22 @@
   const currentUrl = $derived(page.shallow?.url ?? page.url);
   // Prerendered HTML cannot know query parameters: hydrate before showing results.
   const params = $derived(mounted ? currentUrl.searchParams : new URLSearchParams());
-  const filters = $derived(readCatalogueFilters(params, catalogue));
+  // Track the filter values separately so a page turn doesn't refilter or sort the list.
+  const { q, type, category } = $derived(readCatalogueFilters(params, catalogue));
+  const filters = $derived({ q, type, category });
   const prepared = $derived(prepareResources(catalogue.entries));
-  const versionQuery = $derived.by(() => {
-    const version = selectedVersion() ?? (mounted ? params.get("version") : null);
-    return version ? `?version=${encodeURIComponent(version)}` : "";
-  });
+  const version = $derived(selectedVersion() ?? params.get("version"));
+  const versionQuery = $derived(version ? `?version=${encodeURIComponent(version)}` : "");
   const types = $derived(new Map(catalogue.types.map((type) => [type.id, type])));
   const sort = $derived(catalogue.kind === "move" ? readMoveSort(params) : "name");
-  const filtered = $derived(filterResources(prepared, filters));
+  const filtered = $derived(q || type !== null || category !== null
+    ? filterResources(prepared, filters)
+    : catalogue.entries);
   const entries = $derived(catalogue.kind === "move" ? sortMoves(filtered, sort, lang) : filtered);
-  const defaultEntries = $derived(catalogue.kind === "move" ? sortMoves(catalogue.entries, "name", lang) : catalogue.entries);
+  const { pageCount, resultPage, offset, visibleEntries } = $derived(
+    paginateResources(entries, catalogue.kind, params.get("page")),
+  );
+  let resultsStart: HTMLElement;
   const active = $derived(params.has("q") || params.has("type") || params.has("category") || (catalogue.kind === "move" && params.has("sort")));
 
   async function resetFilters() {
@@ -44,13 +57,30 @@
     document.getElementById(`${id}-query`)?.focus();
   }
 
+  function pushUrl(next: URL) {
+    if (catalogue.kind !== "ability" && version) next.searchParams.set("version", version);
+    if (next.href !== currentUrl.href) pushState(next, page.state);
+  }
+
   function update(changes: Partial<CatalogueFilters>, nextSort: MoveSort = sort) {
-    const next = catalogueFiltersUrl(currentUrl, { ...filters, ...changes });
+    const next = catalogueFiltersUrl(currentUrl, { ...filters, ...changes }, catalogue.kind);
     if (catalogue.kind === "move") {
       next.searchParams.delete("sort");
       if (nextSort !== "name") next.searchParams.set("sort", nextSort);
     }
-    if (next.href !== currentUrl.href) pushState(next, page.state);
+    pushUrl(next);
+  }
+
+  async function turnPage(next: number, returnToResults = false) {
+    if (next < 1 || next > pageCount || next === resultPage) return;
+    const url = new URL(currentUrl.href);
+    if (next === 1) url.searchParams.delete("page");
+    else url.searchParams.set("page", String(next));
+    pushUrl(url);
+    if (returnToResults) {
+      await tick();
+      resultsStart.focus();
+    }
   }
 
   function categoryName(category: number) {
@@ -104,10 +134,25 @@
   </form>
 {/if}
 
-<div class="results-toolbar">
-  <p class="page-meta result-count" role="status" aria-atomic="true">
-    {#if mounted}{t(lang, "count", { filtered: entries.length, total: catalogue.entries.length })}{/if}
+<div class="results-toolbar" role="group" aria-label={t(lang, catalogue.kind === "move" ? "resultsOptions" : "resultsFilters")}
+  tabindex="-1" bind:this={resultsStart}>
+  <p class="page-meta result-count" role="status" aria-live="polite" aria-atomic="true">
+    {#if mounted}
+      {pageCount > 1
+        ? t(lang, "resultRange", { first: offset + 1, last: offset + visibleEntries.length, count: entries.length })
+        : t(lang, "count", { filtered: entries.length, total: catalogue.entries.length })}
+    {/if}
   </p>
+  {#if mounted && pageCount > 1}
+    <label class="page-picker">
+      <span class="visually-hidden">{t(lang, "pagination")}</span>
+      <select value={resultPage} onchange={(event) => void turnPage(Number(event.currentTarget.value))}>
+        {#each { length: pageCount } as _, index (index)}
+          <option value={index + 1}>{t(lang, "pageLabel", { page: index + 1, total: pageCount })}</option>
+        {/each}
+      </select>
+    </label>
+  {/if}
   {#if active}
     <button type="button" class="page-action reset" onclick={resetFilters}>{t(lang, catalogue.kind === "move" ? "resetMoves" : "reset")}</button>
   {/if}
@@ -126,8 +171,8 @@
 {/if}
 
 {#snippet sortHeader(key: MoveSort)}
-  {@const current = key === sort}
-  <th scope="col" class:numeric={key !== "name"} aria-sort={current ? (key === "name" ? "ascending" : "descending") : undefined}>
+  {const current = $derived(key === sort)}
+  <th scope="col" class={{ numeric: key !== "name" }} aria-sort={current ? (key === "name" ? "ascending" : "descending") : undefined}>
     {#if mounted}
       <button class="sort-button" type="button" onclick={() => update({}, key)}>
         {t(lang, key)}
@@ -142,7 +187,7 @@
 
 {#snippet resourceList(rows: typeof entries)}
   {#if catalogue.kind === "move"}
-    <div class="page-panel table-scroll" role="region" aria-label={t(lang, "move")} use:scrollable>
+    <div class="page-panel table-scroll" role="region" aria-label={t(lang, "move")} {@attach scrollable}>
       <table class="move-list">
         <caption class="visually-hidden">{t(lang, "move")}</caption>
         <colgroup>
@@ -165,37 +210,52 @@
         </thead>
         <tbody>
           {#each rows as entry (entry.id)}
-            {@const href = `${lang}/move/${entry.id}/${versionQuery}`}
-            {@const type = entry.typeId === undefined ? undefined : types.get(entry.typeId)}
+            {const href = $derived(`${lang}/move/${entry.id}/${versionQuery}`)}
+            {const type = $derived(entry.typeId === undefined ? undefined : types.get(entry.typeId))}
             <tr>
-              <th scope="row">
-                <a class="move-link" href={resolve(href as PathnameWithSearchOrHash)}>
-                  <span class="move-icon"><MoveIcon typeId={entry.typeId} /></span>
-                  <span class="move-name"><Localized text={entry.name} /></span>
-                </a>
-              </th>
-              <td>{#if type}<TypeBadge typeId={type.id} name={type.name} />{:else}—{/if}</td>
-              <td><span class="damage-class"><DamageClassIcon damageClassId={entry.damageClassId} /> {categoryName(entry.damageClassId ?? 0)}</span></td>
-              <td class="numeric" class:sorted={sort === "power"} class:missing={entry.power == null || entry.power === 0}>{entry.power || "—"}</td>
-              <td class="numeric" class:sorted={sort === "accuracy"} class:missing={entry.accuracy == null}>{entry.accuracy == null ? "—" : `${entry.accuracy}%`}</td>
-              <td class="numeric" class:sorted={sort === "pp"} class:missing={entry.pp == null}>{entry.pp ?? "—"}</td>
+              {#if mounted}
+                <th scope="row">
+                  <a class="move-link" href={resolve(href as PathnameWithSearchOrHash)}>
+                    <span class="move-icon"><MoveIcon typeId={entry.typeId} /></span>
+                    <span class="move-name"><Localized text={entry.name} /></span>
+                  </a>
+                </th>
+                <td>{#if type}<TypeBadge typeId={type.id} name={type.name} />{:else}—{/if}</td>
+                <td><span class="damage-class"><DamageClassIcon damageClassId={entry.damageClassId} /> {categoryName(entry.damageClassId ?? 0)}</span></td>
+              {:else}
+                <th scope="row"><a class="move-name" href={resolve(href as PathnameWithSearchOrHash)}><Localized text={entry.name} /></a></th>
+                <td>
+                  {#if type}
+                    <a href={resolve(typesHref(lang, [type.id], version) as PathnameWithSearchOrHash)}><Localized text={type.name} /></a>
+                  {:else}—{/if}
+                </td>
+                <td>{categoryName(entry.damageClassId ?? 0)}</td>
+              {/if}
+              <td class={["numeric", { sorted: sort === "power", missing: entry.power == null || entry.power === 0 }]}>{entry.power || "—"}</td>
+              <td class={["numeric", { sorted: sort === "accuracy", missing: entry.accuracy == null }]}>{entry.accuracy == null ? "—" : `${entry.accuracy}%`}</td>
+              <td class={["numeric", { sorted: sort === "pp", missing: entry.pp == null }]}>{entry.pp ?? "—"}</td>
             </tr>
           {/each}
         </tbody>
       </table>
     </div>
   {:else}
-    <ul class="resource-list" role="list" aria-label={t(lang, catalogue.kind)}>
+    {const plain = $derived(!mounted && catalogue.kind === "item")}
+    <ul class={["resource-list", { plain }]} role="list" aria-label={t(lang, catalogue.kind)}>
       {#each rows as entry (entry.id)}
-        {@const href = `${lang}/${catalogue.kind}/${entry.id}/${versionQuery}`}
+        {const href = $derived(`${lang}/${catalogue.kind}/${entry.id}/${versionQuery}`)}
         <li>
           <a href={resolve(href as PathnameWithSearchOrHash)}>
-            <span class="resource-icon" aria-hidden="true">
-              {#if catalogue.kind === "ability"}<AbilityIcon />
-              {:else}<ItemIcon identifier={entry.identifier} />{/if}
-            </span>
-            <span class="resource-name"><Localized text={entry.name} /></span>
-            <span class="pixel-icon resource-chevron" data-icon="chevron-right" aria-hidden="true"></span>
+            {#if plain}
+              <Localized text={entry.name} />
+            {:else}
+              <span class="resource-icon" aria-hidden="true">
+                {#if catalogue.kind === "ability"}<AbilityIcon />
+                {:else}<ItemIcon identifier={entry.identifier} />{/if}
+              </span>
+              <span class="resource-name"><Localized text={entry.name} /></span>
+              <span class="pixel-icon resource-chevron" data-icon="chevron-right" aria-hidden="true"></span>
+            {/if}
           </a>
         </li>
       {/each}
@@ -207,11 +267,21 @@
   <noscript>
     <p>{t(lang, "javascript")}</p>
     <p>{t(lang, "count", { filtered: catalogue.entries.length, total: catalogue.entries.length })}</p>
-    {@render resourceList(defaultEntries)}
+    {@render resourceList(entries)}
   </noscript>
+{:else if entries.length === 0}
+  <p class="page-panel catalogue-state" role="status">{t(lang, "empty")}</p>
 {:else}
-  {#if entries.length === 0}<p class="page-panel catalogue-state" role="status">{t(lang, "empty")}</p>
-  {:else}{@render resourceList(entries)}{/if}
+  {@render resourceList(visibleEntries)}
+  {#if pageCount > 1}
+    <nav class="pagination" aria-label={t(lang, "pagination")}>
+      <button class="page-action" type="button" disabled={resultPage === 1}
+        onclick={() => void turnPage(resultPage - 1, true)}>{t(lang, "previousPage")}</button>
+      <span class="page-meta">{t(lang, "pageLabel", { page: resultPage, total: pageCount })}</span>
+      <button class="page-action" type="button" disabled={resultPage === pageCount}
+        onclick={() => void turnPage(resultPage + 1, true)}>{t(lang, "nextPage")}</button>
+    </nav>
+  {/if}
 {/if}
 
 <style>
@@ -253,6 +323,10 @@
     gap: 0 0.75rem;
     margin-block: 0.125rem 0.25rem;
   }
+  .results-toolbar:has(.page-picker) { align-items: center; row-gap: 0.375rem; margin-block: 0.5rem; }
+  .page-picker { min-width: 0; }
+  .page-picker select { font-size: 0.875rem; }
+  .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.375rem; margin-block: 1rem; }
   .result-count { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   .results-toolbar .reset {
     min-height: 2.25rem;
@@ -287,6 +361,7 @@
     font-weight: 600;
     text-decoration: none;
   }
+  .resource-list.plain a { display: block; overflow-wrap: anywhere; text-decoration: underline; }
   .resource-chevron { color: var(--muted); }
   .resource-list a:is(:hover, :focus-visible) { background: var(--accent-soft); }
   .resource-list a:is(:hover, :focus-visible) .resource-name,

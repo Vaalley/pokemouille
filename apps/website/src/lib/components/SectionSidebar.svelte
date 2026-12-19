@@ -96,7 +96,7 @@
     <nav id="section-navigation" aria-label={t(lang, "label")}>
       <ul>
         {#each sections as section, index (section.key)}
-          <li class:section-break={index === 4}>
+          <li class={{ "section-break": index === 4 }}>
             <a
               href={resolve(`${lang}/${section.path}${query}` as PathnameWithSearchOrHash)}
               aria-current={current(section)}

@@ -1,15 +1,14 @@
 import type {
-  DatasetManifest,
   EvolutionChainProjection,
   Language,
   PokemonReferences,
   ReferenceData,
+  SpeciesRecord,
 } from "../../../../../packages/pokemon-data/src/index.ts";
 import { pokemonName } from "../../../../../packages/pokemon-data/src/resolve.ts";
 import type { EvolutionForm } from "../data/evolution-tree.ts";
-import { createSnapshotCache, forEachSpecies, readDataJson } from "./snapshot.ts";
-
-const LANGUAGES: readonly Language[] = ["en", "fr", "ja"];
+import { LANGUAGES } from "../i18n/core.ts";
+import { projectEvolutionForms } from "./evolution-forms.ts";
 
 type EvolutionReferences = Pick<
   PokemonReferences,
@@ -34,8 +33,9 @@ interface IndexedChain {
   chain: ItemEvolutionChain;
   forms: Record<Language, Record<number, EvolutionForm>>;
 }
-interface Snapshot {
+export interface EvolutionIndex {
   items: Map<number, IndexedChain[]>;
+  chainForms: Map<number, IndexedChain["forms"]>;
   references: EvolutionReferences;
 }
 
@@ -73,9 +73,8 @@ export function selectItemEvolutions(
   };
 }
 
-/** One bounded species pass per immutable dataset revision, shared across all item routes/locales. */
-async function buildSnapshot(manifest: DatasetManifest): Promise<Snapshot> {
-  const refs = await readDataJson<ReferenceData>(manifest.files.references.path);
+/** A parent may arrive after the method that names its form. Resolve forms after the pass. */
+export function createEvolutionIndex(refs: ReferenceData) {
   const references: EvolutionReferences = {
     evolutionTriggers: refs.evolutionTriggers,
     versionGroups: refs.versionGroups,
@@ -90,7 +89,7 @@ async function buildSnapshot(manifest: DatasetManifest): Promise<Snapshot> {
     types: refs.types,
   };
   const chains = new Map<string, IndexedChain>();
-  await forEachSpecies(manifest, (record) => {
+  function visit(record: SpeciesRecord) {
     // A missing chain ID must not merge unrelated species into an invented chain.
     const key =
       record.evolutionChainId === null
@@ -124,10 +123,21 @@ async function buildSnapshot(manifest: DatasetManifest): Promise<Snapshot> {
             versionGroupId: form.versionGroupId,
             name: pokemonName(record, variety, form, lang),
           };
-  });
+  }
+  return { visit, finish: () => finishEvolutionIndex(chains, references) };
+}
+
+function finishEvolutionIndex(
+  chains: Map<string, IndexedChain>,
+  references: EvolutionReferences,
+): EvolutionIndex {
   const items = new Map<number, IndexedChain[]>();
+  const chainForms = new Map<number, IndexedChain["forms"]>();
   for (const entry of chains.values()) {
     entry.chain.nodes.sort((a, b) => a.speciesId - b.speciesId);
+    if (entry.chain.chainId !== null) {
+      chainForms.set(entry.chain.chainId, projectEvolutionForms(entry.chain.nodes, entry.forms));
+    }
     const itemIds = new Set<number>();
     for (const node of entry.chain.nodes)
       for (const method of node.methods)
@@ -137,41 +147,26 @@ async function buildSnapshot(manifest: DatasetManifest): Promise<Snapshot> {
         }
     for (const itemId of itemIds) {
       const chain = selectItemEvolutions(entry.chain, itemId)!;
-      const formIds = new Set<number>();
-      for (const node of chain.nodes)
-        for (const method of node.methods)
-          for (const key of ["evolved_pokemon_form_id", "required_pokemon_form_id"] as const) {
-            const id = method.conditions[key];
-            if (typeof id === "number") formIds.add(id);
-          }
-      const forms = (lang: Language) =>
-        Object.fromEntries(
-          [...formIds]
-            .filter((id) => entry.forms[lang][id])
-            .map((id) => [id, entry.forms[lang][id]!]),
-        );
       const rows = items.get(itemId) ?? [];
       rows.push({
         key: entry.key,
         chain,
-        forms: { en: forms("en"), fr: forms("fr"), ja: forms("ja") },
+        forms: projectEvolutionForms(chain.nodes, entry.forms),
       });
       items.set(itemId, rows);
     }
   }
   for (const rows of items.values())
     rows.sort((a, b) => a.chain.nodes[0]!.speciesId - b.chain.nodes[0]!.speciesId);
-  return { items, references };
+  return { items, chainForms, references };
 }
 
-const getSnapshot = createSnapshotCache(buildSnapshot);
-
 /** Only this item's matching methods and the reference names they use reach the browser. */
-export async function getItemEvolutions(
+export function projectItemEvolutions(
+  snapshot: EvolutionIndex,
   itemId: number,
   lang: Language,
-): Promise<ItemEvolutionData> {
-  const snapshot = await getSnapshot();
+): ItemEvolutionData {
   const chains = (snapshot.items.get(itemId) ?? []).map((entry) => ({
     key: entry.key,
     chain: entry.chain,

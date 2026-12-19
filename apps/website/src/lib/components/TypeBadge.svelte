@@ -60,11 +60,11 @@
 {/snippet}
 
 {#if linked}
-  <a {...rest} class="type-badge" class:embedded data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"} {href}>
+  <a {...rest} class={["type-badge", { embedded }]} data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"} {href}>
     {@render label()}
   </a>
 {:else}
-  <span class="type-badge" class:embedded data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"}>
+  <span class={["type-badge", { embedded }]} data-type={typeId} style:--type-color={type?.color ?? "var(--muted)"}>
     {@render label()}
   </span>
 {/if}

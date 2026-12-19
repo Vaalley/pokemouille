@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vite-plus/test";
@@ -90,6 +90,25 @@ describe("durable GraphQL ingestion", () => {
     }
     expect(new Set(urls.slice(0, 3).map(String)).size).toBe(3);
     expect(String(urls[3])).toBe(String(urls[0]));
+  });
+
+  it("does not reset a malformed persisted budget before making a request", async () => {
+    const stateDir = await directory();
+    await writeFile(join(stateDir, "rate.json"), "null");
+    let requests = 0;
+    const client = new GraphqlClient({
+      stateDir,
+      refreshId: "run",
+      endpoint: "http://localhost/graphql",
+      schemaRevision: "schema",
+      maxRequests: 1,
+      fetch: async () => {
+        requests++;
+        return Response.json({ data: { rows: [1, 2] } });
+      },
+    });
+    await expect(client.request(operation, { page: 0 })).rejects.toThrow("hourly budget");
+    expect(requests).toBe(0);
   });
 
   it("persists the rolling-hour cap across client invocations", async () => {

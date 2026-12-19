@@ -1,13 +1,23 @@
 import type {
   Encounter,
+  PokemonDetailVariety,
   PokemonReferences,
-  PokemonVariety,
   ResolvedPokemon,
 } from "../../../../../packages/pokemon-data/src/index.ts";
 
-type EncounterVariety = Pick<PokemonVariety, "id" | "identifier" | "encounters">;
+type EncounterSelection =
+  | { status: "rows"; pokemonId: number; versionId: number; expectedCount: number }
+  | {
+      status:
+        | "not-introduced"
+        | "unknown"
+        | "variety-unknown"
+        | "coverage-unknown"
+        | "game-empty"
+        | "variety-empty";
+    };
 
-export interface EncounterGroup {
+interface EncounterGroup {
   location: Encounter["location"];
   area: Encounter["area"];
   method: Encounter["method"];
@@ -15,62 +25,62 @@ export interface EncounterGroup {
   rows: Encounter[];
 }
 
-export interface EncounterLocations {
-  status:
-    | "rows"
-    | "not-introduced"
-    | "unknown"
-    | "variety-unknown"
-    | "coverage-unknown"
-    | "game-empty"
-    | "variety-empty";
-  variety: EncounterVariety | null;
+interface EncounterPlace {
+  location: Encounter["location"];
   groups: EncounterGroup[];
+  count: number;
 }
 
-/** Resolve only the already-downloaded species variety and the exact selected game. */
+/** Decide whether the selected variety and exact game have a shard to load. */
 export function resolveEncounters({
   varieties,
   pokemon,
   version,
   references,
 }: {
-  varieties: readonly EncounterVariety[];
+  varieties: readonly Pick<PokemonDetailVariety, "id" | "encounterCounts">[];
   pokemon: Pick<ResolvedPokemon, "pokemonId" | "status">;
   version: string;
   references: Pick<PokemonReferences, "versions" | "encounterCoverage">;
-}): EncounterLocations {
-  const variety = varieties.find((entry) => entry.id === pokemon.pokemonId) ?? null;
-  const empty = (status: EncounterLocations["status"]): EncounterLocations => ({
-    status,
-    variety,
-    groups: [],
-  });
-  if (pokemon.status !== "available") return empty(pokemon.status);
-  if (!variety) return empty("variety-unknown");
+}): EncounterSelection {
+  if (pokemon.status !== "available") return { status: pokemon.status };
+  const variety = varieties.find((entry) => entry.id === pokemon.pokemonId);
+  if (!variety) return { status: "variety-unknown" };
   const game = references.versions.find((entry) => entry.identifier === version);
-  if (!game) return empty("coverage-unknown");
+  if (!game) return { status: "coverage-unknown" };
 
+  const expectedCount = variety.encounterCounts[game.id] ?? 0;
+  if (expectedCount > 0) {
+    return { status: "rows", pokemonId: variety.id, versionId: game.id, expectedCount };
+  }
+  const coverage = references.encounterCoverage.find((entry) => entry.versionId === game.id);
+  if (!coverage) return { status: "coverage-unknown" };
+  return { status: coverage.rows === 0 ? "game-empty" : "variety-empty" };
+}
+
+export function groupEncounters(rows: readonly Encounter[], versionId: number): EncounterPlace[] {
   const groups = new Map<string, EncounterGroup>();
-  for (const row of variety.encounters) {
-    if (row.versionId !== game.id) continue;
+  for (const row of rows) {
+    if (row.versionId !== versionId) continue;
     const key = `${row.location.id}:${row.area.id}:${row.method.id}`;
     const group = groups.get(key);
     if (group) group.rows.push(row);
     else
       groups.set(key, { location: row.location, area: row.area, method: row.method, rows: [row] });
   }
-  if (groups.size > 0) {
-    return {
-      status: "rows",
-      variety,
-      groups: [...groups.values()].sort(
-        (a, b) =>
-          a.location.id - b.location.id || a.area.id - b.area.id || a.method.id - b.method.id,
-      ),
-    };
+
+  const sorted = [...groups.values()].sort(
+    (a, b) => a.location.id - b.location.id || a.area.id - b.area.id || a.method.id - b.method.id,
+  );
+  const places: EncounterPlace[] = [];
+  for (const group of sorted) {
+    const place = places.at(-1);
+    if (place?.location.id === group.location.id) {
+      place.groups.push(group);
+      place.count += group.rows.length;
+    } else {
+      places.push({ location: group.location, groups: [group], count: group.rows.length });
+    }
   }
-  const coverage = references.encounterCoverage.find((entry) => entry.versionId === game.id);
-  if (!coverage) return empty("coverage-unknown");
-  return empty(coverage.rows === 0 ? "game-empty" : "variety-empty");
+  return places;
 }

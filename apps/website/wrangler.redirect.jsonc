@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "pokemouille",
+  "main": "./worker/redirect.ts",
+  "compatibility_date": "2026-10-16",
+  "workers_dev": true,
+  "routes": [],
+  "observability": { "enabled": false },
+}

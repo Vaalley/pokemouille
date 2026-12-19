@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { buildSearchIndex, getMainSeriesGames, resolvePokemon } from "../src/index.ts";
 import type { Language } from "../src/index.ts";
+import { resolveAbilityDescription } from "../src/resolve.ts";
 import { fixture } from "./fixtures.ts";
 
 function setup() {
@@ -231,18 +232,17 @@ describe("historical Pokémon resolution", () => {
     ];
     const result = resolvePokemon(record, references, { language: "ja", version: "x" });
     expect(result.name).toMatchObject({ text: "ピカチュウ", sourceLanguageId: 1, fallback: true });
-    expect(result.abilities).toMatchObject({
-      value: [
-        {
-          flavorText: { value: { text: "日本語", fallback: false } },
-          currentEffect: { value: { text: "Current effect", fallback: true } },
-        },
-        {},
-      ],
+    const ability = references.abilities[0]!;
+    expect(result.abilities).toMatchObject({ value: [{ id: ability.id }, {}] });
+    expect(resolveAbilityDescription(ability, "ja", result.context.versionGroupId)).toMatchObject({
+      flavorText: { value: { text: "日本語", fallback: false } },
+      currentEffect: { value: { text: "Current effect", fallback: true } },
+      effectScope: "current-not-game-specific",
     });
+    const sun = resolvePokemon(record, references, { language: "ja", version: "sun" });
     expect(
-      resolvePokemon(record, references, { language: "ja", version: "sun" }).abilities,
-    ).toMatchObject({ value: [{ flavorText: { status: "missing" } }, {}] });
+      resolveAbilityDescription(ability, "ja", sun.context.versionGroupId).flavorText.status,
+    ).toBe("missing");
   });
 
   it("falls back ja → ja-kana → en within the exact game’s flavor text only", () => {

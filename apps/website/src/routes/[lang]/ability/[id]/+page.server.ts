@@ -1,46 +1,26 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { error } from "@sveltejs/kit";
 import { localize } from "../../../../../../../packages/pokemon-data/src/localization.ts";
-import type {
-  DatasetManifest,
-  LocalizedText,
-  Name,
-  ReferenceData,
-} from "../../../../../../../packages/pokemon-data/src/index.ts";
+import type { LocalizedText, Name } from "../../../../../../../packages/pokemon-data/src/index.ts";
 import { LANGUAGES, isLanguage } from "#lib/i18n/core.ts";
 import type { Language } from "#lib/i18n/core.ts";
 import { localizeVersion } from "#lib/i18n/pokemon.ts";
-import { getRelatedPokemon } from "#lib/server/catalogue.ts";
+import { getDataset } from "#lib/server/indexes.ts";
+import { projectRelatedPokemon } from "#lib/server/catalogue.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 export const prerender = true;
-
-// Prerendering runs in apps/website; all detail content comes from the static dataset.
-const DATA_DIR = join(process.cwd(), "static", "data");
-
-let references: ReferenceData | undefined;
-function getReferences(): ReferenceData {
-  if (!references) {
-    const manifest = JSON.parse(
-      readFileSync(join(DATA_DIR, "manifest.json"), "utf8"),
-    ) as DatasetManifest;
-    references = JSON.parse(
-      readFileSync(join(DATA_DIR, manifest.files.references.path), "utf8"),
-    ) as ReferenceData;
-  }
-  return references;
-}
 
 function localizeText(rows: Name[], lang: Language): LocalizedText | null {
   const text = localize(rows, lang, "");
   return text.sourceLanguageId === null ? null : text;
 }
 
-export const entries: EntryGenerator = () =>
-  LANGUAGES.flatMap((lang) =>
-    getReferences().abilities.map((ability) => ({ lang, id: String(ability.id) })),
+export const entries: EntryGenerator = async () => {
+  const { references } = await getDataset();
+  return LANGUAGES.flatMap((lang) =>
+    references.abilities.map((ability) => ({ lang, id: String(ability.id) })),
   );
+};
 
 export const load: PageServerLoad = async ({ params }) => {
   if (!isLanguage(params.lang)) error(404, "Unknown language");
@@ -49,7 +29,7 @@ export const load: PageServerLoad = async ({ params }) => {
   if (!Number.isSafeInteger(id) || id <= 0 || String(id) !== params.id) {
     error(404, "Unknown ability");
   }
-  const refs = getReferences();
+  const { references: refs, indexes } = await getDataset();
   const ability = refs.abilities.find((entry) => entry.id === id);
   if (!ability) error(404, "Unknown ability");
 
@@ -113,7 +93,7 @@ export const load: PageServerLoad = async ({ params }) => {
   return {
     abilityId: ability.id,
     generationId: ability.generationId,
-    related: await getRelatedPokemon("ability", ability.id, lang),
+    related: projectRelatedPokemon(await indexes(), "ability", ability.id, lang),
     name: localize(ability.names, lang, ability.identifier),
     effect: localizeText(
       ability.effects.map((row) => ({ languageId: row.languageId, name: row.effect })),

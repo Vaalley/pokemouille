@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   catalogueFiltersUrl,
   filterResources,
+  paginateResources,
   prepareResources,
   readCatalogueFilters,
 } from "./catalogue-filters.ts";
@@ -85,10 +86,11 @@ describe("resource catalogue filters", () => {
 
   it("round-trips URL filters and reset while retaining game but dropping Pokémon form", () => {
     const original = new URL(
-      "https://example.test/base/fr/move/?version=red&form=alola&other=keep#list",
+      "https://example.test/base/fr/move/?version=red&form=alola&page=3&other=keep#list",
     );
     const filters = { q: "Éclair", type: 13, category: 3 };
-    const next = catalogueFiltersUrl(original, filters);
+    const next = catalogueFiltersUrl(original, filters, catalogue.kind);
+    expect(next.searchParams.has("page")).toBe(false);
     expect(readCatalogueFilters(next.searchParams, catalogue)).toEqual(filters);
     expect(next.pathname).toBe("/base/fr/move/");
     expect(next.searchParams.get("version")).toBe("red");
@@ -96,8 +98,30 @@ describe("resource catalogue filters", () => {
     expect(next.searchParams.has("form")).toBe(false);
     expect(next.hash).toBe("#list");
     expect(original.searchParams.has("q")).toBe(false);
-    expect(catalogueFiltersUrl(next, { q: "", type: null, category: null }).search).toBe(
+    expect(catalogueFiltersUrl(next, { q: "", type: null, category: null }, "move").search).toBe(
       "?version=red&other=keep",
     );
+  });
+});
+
+describe("resource catalogue pages", () => {
+  const entries = Array.from({ length: 97 }, (_, i) => ({ ...catalogue.entries[0]!, id: i + 1 }));
+
+  it("shows consecutive pages and clamps stale links to the last matching entry", () => {
+    expect(paginateResources(entries, "item", "2").visibleEntries).toEqual(entries.slice(48, 96));
+    expect(paginateResources(entries, "move", "999")).toEqual({
+      pageCount: 3,
+      resultPage: 3,
+      offset: 96,
+      visibleEntries: [entries[96]],
+    });
+    expect(paginateResources([], "move", "3").visibleEntries).toEqual([]);
+  });
+
+  it("treats malformed or unsafe page numbers as page one and leaves abilities unpaged", () => {
+    for (const page of [null, "", "0", "-2", "2.5", "2e0", "9007199254740993"]) {
+      expect(paginateResources(entries, "item", page).visibleEntries).toEqual(entries.slice(0, 48));
+    }
+    expect(paginateResources(entries, "ability", "2").visibleEntries).toEqual(entries);
   });
 });

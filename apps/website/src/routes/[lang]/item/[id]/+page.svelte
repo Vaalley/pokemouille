@@ -78,7 +78,7 @@
         class="detail-table description-table"
         role="region"
         aria-labelledby="descriptions-heading"
-        use:scrollable
+        {@attach scrollable}
       >
         <table>
           <thead>

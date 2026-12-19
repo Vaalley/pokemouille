@@ -98,8 +98,8 @@
     <legend>{t(data.lang, "attackLegend")}</legend>
     <div class="attack-options">
       {#each types as type (type.id)}
-        {@const checked = attackIds.has(type.id)}
-        <label class:chosen={checked}>
+        {const checked = $derived(attackIds.has(type.id))}
+        <label class={{ chosen: checked }}>
           <input type="checkbox" name="attack" value={type.id} {checked}
             disabled={!mounted || !generation || (!checked && !isIntroduced(type.id, generation))}
             onchange={(event) => toggle(type.id, event.currentTarget.checked)} />
@@ -225,14 +225,14 @@
     </p>
     <p class="page-meta chart-navigation" id={`${id}-chart-navigation`}>{matchupText(data.lang, "chartNavigation")}</p>
     </div>
-    <div class="table-scroll chart-scroll" role="region" aria-labelledby={`${id}-chart-caption`} aria-describedby={`${id}-chart-navigation`} use:scrollable>
+    <div class="table-scroll chart-scroll" role="region" aria-labelledby={`${id}-chart-caption`} aria-describedby={`${id}-chart-navigation`} {@attach scrollable}>
       <table class="chart">
         <caption id={`${id}-chart-caption`}>{t(data.lang, "chartCaption", { generation })}</caption>
         <thead>
           <tr>
             <th scope="col">{t(data.lang, "defending")}</th>
             {#each visibleChartTypes as type (type.id)}
-              <th scope="col" class="attack-head" class:selected={attackIds.has(type.id)}>
+              <th scope="col" class={["attack-head", { selected: attackIds.has(type.id) }]}>
                 <TypeBadge typeId={type.id} name={name(type.id)} linked={false} embedded />
               </th>
             {/each}
@@ -250,7 +250,7 @@
               </th>
               {#each row.multipliers as cell (cell.typeId)}
                 {#if !chartFocused || attackIds.has(cell.typeId)}
-                  <td class="numeric" class:selected={attackIds.has(cell.typeId)} data-effect={effect(cell.multiplier)}>
+                  <td class={["numeric", { selected: attackIds.has(cell.typeId) }]} data-effect={effect(cell.multiplier)}>
                     <span class="multiplier">{formatMultiplier(cell.multiplier)}</span>
                   </td>
                 {/if}

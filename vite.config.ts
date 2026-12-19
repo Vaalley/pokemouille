@@ -11,21 +11,26 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   run: {
-    cache: true,
+    // Do not fingerprint or archive SvelteKit's prerender tree as package-script output.
+    cache: { scripts: false, tasks: true },
     tasks: {
       "data:refresh": {
         command:
-          "node tools/data/src/cli.ts refresh --state-dir .data/state --out-dir apps/website/static/data",
+          "node tools/data/src/cli.ts refresh --state-dir .data/state --out-dir .data/dataset",
         cache: false,
       },
       "data:status": {
         command:
-          "node tools/data/src/cli.ts status --state-dir .data/state --out-dir apps/website/static/data",
+          "node tools/data/src/cli.ts status --state-dir .data/state --out-dir .data/dataset",
         cache: false,
       },
       "data:publish": {
         command:
-          "node tools/data/src/cli.ts publish --state-dir .data/state --out-dir apps/website/static/data",
+          "node tools/data/src/cli.ts publish --state-dir .data/state --out-dir .data/dataset",
+        cache: false,
+      },
+      "data:republish": {
+        command: "node tools/data/src/cli.ts republish --out-dir .data/dataset",
         cache: false,
       },
       "data:schema": {
@@ -48,8 +53,7 @@ export default defineConfig({
         cache: false,
       },
       "cf:deploy": {
-        command:
-          "node node_modules/wrangler/bin/wrangler.js deploy --config apps/website/wrangler.jsonc",
+        command: "node apps/website/scripts/deploy.ts",
         cache: false,
       },
     },

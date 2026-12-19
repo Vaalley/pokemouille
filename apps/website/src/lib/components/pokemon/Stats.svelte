@@ -50,11 +50,11 @@
     {site(lang, "game.generationShort", { number: mechanicsGame.generationId })}
   </h2>
   {#if stats.status === "available"}
-    {@const total = integer.format(stats.value.reduce((sum, stat) => sum + stat.value, 0))}
+    {const total = $derived(integer.format(stats.value.reduce((sum, stat) => sum + stat.value, 0)))}
     {#if stats.value.some((stat) => stat.id === SPECIAL_STAT_ID)}
       <p class="note">{t(lang, "stats.special")}</p>
     {/if}
-    <div class="table-scroll" role="region" aria-labelledby="stats-heading" use:scrollable>
+    <div class="table-scroll" role="region" aria-labelledby="stats-heading" {@attach scrollable}>
     <table aria-labelledby="stats-heading">
       <thead>
         <tr>

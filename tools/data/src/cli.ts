@@ -26,13 +26,14 @@ Commands:
 Options:
   --state-dir PATH      Durable cache/budget/lock directory. Default:
                         ${join(homedir(), ".cache", "pokemouille", "data")}
-  --out-dir PATH        Static assets directory (default: .data/published).
+  --out-dir PATH        Static assets directory (default: .data/dataset).
   --endpoint URL        GraphQL POST endpoint; public v1beta2 by default.
                         Resume/publish infer the active run's endpoint.
   --max-requests N      At most N new requests this invocation, 0..60 (default 60).
                         The persisted rolling-hour limit is always <=60.
-  --fresh               Start a NEW refresh without reusing prior-run responses.
-                        Required for another upstream refresh after completion.
+  --fresh               Always start a new refresh without reusing prior-run responses.
+  --auto                Resume compatible unfinished work, otherwise start a new refresh.
+                        Uses the public endpoint unless --endpoint is supplied.
   --schema-file PATH    schema output for schema command (default:
                         tools/data/graphql/schema.json).
   --help, -h            Show help without touching the network or state.
@@ -63,6 +64,7 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
         endpoint: { type: "string" },
         "max-requests": { type: "string" },
         fresh: { type: "boolean", default: false },
+        auto: { type: "boolean", default: false },
         "schema-file": { type: "string" },
         help: { type: "boolean", short: "h", default: false },
       },
@@ -78,7 +80,9 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
     )
       throw new Error(`Unknown command: ${positionals.join(" ")}; use --help`);
     if (values.fresh && command !== "refresh") throw new Error("--fresh is only valid for refresh");
-    const outDir = resolve(values["out-dir"] ?? ".data/published");
+    if (values.auto && command !== "refresh") throw new Error("--auto is only valid for refresh");
+    if (values.auto && values.fresh) throw new Error("Choose either --auto or --fresh");
+    const outDir = resolve(values["out-dir"] ?? ".data/dataset");
     if (command === "republish") {
       const manifest = await republishSnapshot(outDir);
       console.log(
@@ -105,7 +109,9 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
       values["max-requests"] === ""
     )
       throw new Error("--max-requests must be an integer from 0 to 60");
-    const active = await readJson<RefreshRun>(join(stateDir, "active.json"));
+    const active = values.auto
+      ? undefined
+      : await readJson<RefreshRun>(join(stateDir, "active.json"));
     const endpoint = values.endpoint ?? active?.endpoint ?? PUBLIC_ENDPOINT;
     const url = new URL(endpoint);
     if (!["http:", "https:"].includes(url.protocol))
@@ -169,8 +175,14 @@ export async function main(args = process.argv.slice(2)): Promise<number> {
         stateDir,
         endpoint,
         maxRequests: command === "publish" ? 0 : maxRequests,
-        fresh: values.fresh ?? false,
-        cacheOnly: command === "publish",
+        mode:
+          command === "publish"
+            ? "publish"
+            : values.auto
+              ? "auto"
+              : values.fresh
+                ? "fresh"
+                : "resume",
       });
       const manifest = await publishSnapshot(outDir, result.input, result.provenance);
       console.log(

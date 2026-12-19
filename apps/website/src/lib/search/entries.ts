@@ -5,7 +5,7 @@ import type {
   SearchEntry,
   SearchReferences,
 } from "../../../../../packages/pokemon-data/src/index.ts";
-import { localize } from "../../../../../packages/pokemon-data/src/localization.ts";
+import { localize, nameLanguages } from "../../../../../packages/pokemon-data/src/localization.ts";
 
 export type PokemonSearchEntry = SearchEntry & { kind: "pokemon"; id: number; key: string };
 interface ResourceSearchEntryBase {
@@ -19,13 +19,6 @@ type ResourceSearchEntry = ResourceSearchEntryBase &
   ({ kind: "move"; typeId: number } | { kind: "ability" | "item" });
 export type GlobalSearchEntry = PokemonSearchEntry | ResourceSearchEntry;
 
-// Match Pokémon search's language policy: local names plus English/canonical aliases.
-const ALIAS_LANGUAGES: Record<Language, ReadonlySet<number>> = {
-  en: new Set([9]),
-  fr: new Set([5, 9]),
-  ja: new Set([11, 1, 9]),
-};
-
 export function buildSearchEntries(
   pokemon: readonly SearchEntry[],
   references: SearchReferences,
@@ -37,7 +30,7 @@ export function buildSearchEntries(
     id: entry.speciesId,
     key: `pokemon:${entry.pokemonId}:${entry.formId}`,
   }));
-  const languages = ALIAS_LANGUAGES[lang];
+  const languages = nameLanguages[lang];
   const resourceEntry = (kind: ResourceSearchEntry["kind"], resource: NamedResource) => ({
     id: resource.id,
     key: `${kind}:${resource.id}`,
@@ -46,7 +39,7 @@ export function buildSearchEntries(
     aliases: [
       resource.identifier,
       ...resource.names
-        .filter((row) => languages.has(row.languageId) && row.name.trim())
+        .filter((row) => languages.includes(row.languageId) && row.name.trim())
         .map((row) => row.name),
     ],
   });

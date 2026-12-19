@@ -8,21 +8,27 @@
   },
   "scripts": {
     "dev": "vp dev",
-    "build": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && vp build",
+    "build": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.svelte.json && vp build",
     "preview": "vp preview"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1193.0",
     "@cloudflare/workers-types": "catalog:",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/pixelify-sans": "^5.3.1",
     "@internationalized/date": "catalog:",
     "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.4.1",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/ts-content-mapper": "^0.2.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "bits-ui": "catalog:",
-    "svelte": "^5.60.0",
-    "svelte-check": "^4.7.9",
+    "svelte": "^5.62.0",
+    "svelte-check": "^4.8.1",
+    "tar": "^8.1.10",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
+    "web-vitals": "^6.2.3",
     "wrangler": "catalog:"
   }
 }

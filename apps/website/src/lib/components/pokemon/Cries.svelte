@@ -185,7 +185,7 @@
 <section class="cries" aria-label={t(lang, "heading")}>
   <h2 class="visually-hidden">{t(lang, "heading")}</h2>
   {#if source}
-    {@const action = playing ? "pause" : failed ? "retry" : "play"}
+    {const action = $derived(playing ? "pause" : failed ? "retry" : "play")}
     <div class="cry-controls">
       <div class="cry-buttons">
         {#if sources.length > 1}

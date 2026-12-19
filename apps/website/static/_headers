@@ -1,3 +1,11 @@
+# Inline scripts cover hydration, theme selection and artwork preloads. Cries use fetch().
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://raw.githubusercontent.com/PokeAPI/sprites/; media-src 'self' https://raw.githubusercontent.com/PokeAPI/cries/; connect-src 'self' https://raw.githubusercontent.com/PokeAPI/cries/ https://cloudflareinsights.com; report-uri /_csp-report
+
 # Other assets (HTML, _app/version.json, icons) keep the Workers default:
 # public, max-age=0, must-revalidate, with an ETag. Dataset headers are set in worker/index.ts.
 /_app/immutable/*
@@ -7,4 +15,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /breeding/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/move-previews/*
   Cache-Control: public, max-age=31536000, immutable

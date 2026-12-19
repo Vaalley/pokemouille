@@ -1,39 +1,25 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { error } from "@sveltejs/kit";
 import { localize } from "../../../../../../../packages/pokemon-data/src/localization.ts";
-import type {
-  DatasetManifest,
-  ReferenceData,
-} from "../../../../../../../packages/pokemon-data/src/index.ts";
 import { LANGUAGES, isLanguage } from "#lib/i18n/core.ts";
 import { versionGroupName } from "#lib/i18n/pokemon.ts";
-import { getRelatedPokemon } from "#lib/server/catalogue.ts";
+import { getDataset } from "#lib/server/indexes.ts";
+import { projectRelatedPokemon } from "#lib/server/catalogue.ts";
 import { projectMachines } from "#lib/data/machines.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 export const prerender = true;
-const DATA_DIR = join(process.cwd(), "static", "data");
-let references: ReferenceData | undefined;
-function getReferences(): ReferenceData {
-  if (!references) {
-    const manifest = JSON.parse(
-      readFileSync(join(DATA_DIR, "manifest.json"), "utf8"),
-    ) as DatasetManifest;
-    references = JSON.parse(
-      readFileSync(join(DATA_DIR, manifest.files.references.path), "utf8"),
-    ) as ReferenceData;
-  }
-  return references;
-}
 
-export const entries: EntryGenerator = () =>
-  LANGUAGES.flatMap((lang) => getReferences().moves.map((move) => ({ lang, id: String(move.id) })));
+export const entries: EntryGenerator = async () => {
+  const { references } = await getDataset();
+  return LANGUAGES.flatMap((lang) =>
+    references.moves.map((move) => ({ lang, id: String(move.id) })),
+  );
+};
 
 export const load: PageServerLoad = async ({ params }) => {
   if (!isLanguage(params.lang)) error(404, "Unknown language");
   const lang = params.lang;
-  const refs = getReferences();
+  const { references: refs, indexes } = await getDataset();
   const move = refs.moves.find((row) => String(row.id) === params.id);
   if (!move) error(404, "Unknown move");
   const name = localize(move.names, lang, move.identifier);
@@ -54,7 +40,7 @@ export const load: PageServerLoad = async ({ params }) => {
   };
   return {
     id: move.id,
-    related: await getRelatedPokemon("move", move.id, lang),
+    related: projectRelatedPokemon(await indexes(), "move", move.id, lang),
     machines: projectMachines(refs, lang, { kind: "move", id: move.id }),
     move: {
       target: move.target,

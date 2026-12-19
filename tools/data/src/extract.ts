@@ -7,9 +7,8 @@ import type {
 import { validateSnapshot } from "../../../packages/pokemon-data/src/index.ts";
 import type { SourceCensusFragment, SpeciesPageQuery } from "./generated/operations.ts";
 import { GraphqlClient } from "./client.ts";
-import { canonicalJson, openRun, readJson, saveRun } from "./state.ts";
-import type { RefreshRun } from "./state.ts";
-import { join } from "node:path";
+import { canonicalJson, openRun, saveRun } from "./state.ts";
+import type { RefreshRun, RunMode } from "./state.ts";
 import { loadOperations } from "./operations.ts";
 import {
   mapEncounterReferences,
@@ -23,8 +22,7 @@ interface ExtractOptions {
   stateDir: string;
   endpoint: string;
   maxRequests: number;
-  fresh: boolean;
-  cacheOnly?: boolean;
+  mode: RunMode;
 }
 export interface ExtractedSnapshot {
   input: SnapshotInput;
@@ -131,13 +129,11 @@ function validateExtractedCounts(
 // Caller holds the durable state-directory writer lock throughout extraction.
 export async function extractSnapshot(options: ExtractOptions): Promise<ExtractedSnapshot> {
   const operations = await loadOperations();
-  if (options.cacheOnly && !(await readJson(join(options.stateDir, "active.json"))))
-    throw new Error("No cached refresh exists to publish");
   const run = await openRun(
     options.stateDir,
     options.endpoint,
     operations.operationRevision,
-    options.fresh,
+    options.mode,
   );
   const client = new GraphqlClient({
     stateDir: options.stateDir,
@@ -145,7 +141,7 @@ export async function extractSnapshot(options: ExtractOptions): Promise<Extracte
     endpoint: options.endpoint,
     schemaRevision: operations.schemaRevision,
     maxRequests: options.maxRequests,
-    cacheOnly: options.cacheOnly,
+    cacheOnly: options.mode === "publish",
   });
   const before = await client.request(operations.before, {});
   const referenceResponse = await client.request(operations.references, {});

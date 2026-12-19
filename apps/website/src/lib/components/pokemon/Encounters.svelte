@@ -1,11 +1,14 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { resolve } from "$app/paths";
   import type { PathnameWithSearchOrHash } from "$app/types";
-  import type { NamedResource, PokemonReferences, PokemonVariety, ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
+  import type { Encounter, NamedResource, PokemonDetailVariety, PokemonReferences, ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
   import { localize } from "../../../../../../packages/pokemon-data/src/localization.ts";
-  import { resolveEncounters } from "#lib/data/encounters.ts";
+  import { groupEncounters, resolveEncounters } from "#lib/data/encounters.ts";
+  import { getEncounters } from "#lib/data/loader.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { t } from "#lib/i18n/encounters.ts";
+  import { t as pokemonT } from "#lib/i18n/pokemon.ts";
   import Localized from "./Localized.svelte";
 
   let {
@@ -17,28 +20,32 @@
     game,
   }: {
     lang: Language;
-    varieties: PokemonVariety[];
+    varieties: PokemonDetailVariety[];
     pokemon: Pick<ResolvedPokemon, "pokemonId" | "status">;
     version: string;
     references: Pick<PokemonReferences, "versions" | "encounterCoverage">;
     game: string;
   } = $props();
 
-  const locations = $derived(resolveEncounters({ varieties, pokemon, version, references }));
-  const places = $derived.by(() => {
-    const byId = new Map<number, { location: NamedResource; groups: typeof locations.groups; count: number }>();
-    for (const group of locations.groups) {
-      const place = byId.get(group.location.id);
-      if (place) {
-        place.groups.push(group);
-        place.count += group.rows.length;
-      } else {
-        byId.set(group.location.id, { location: group.location, groups: [group], count: group.rows.length });
-      }
+  const selection = $derived(resolveEncounters({ varieties, pokemon, version, references }));
+
+  // The fragment target doesn't exist until the species data has loaded. Bring it
+  // into view on direct navigation so the observer starts the selected game's request.
+  onMount(() => {
+    const hash = window.location.hash;
+    if (hash === "#pokemon-encounters" || hash === "#encounters-heading") {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
     }
-    return [...byId.values()];
   });
-  const stateMessage = $derived(locations.status === "rows" ? null : t(lang, `state.${locations.status}`, { game }));
+
+  function whenNear(node: HTMLElement, load: () => void) {
+    if (typeof IntersectionObserver === "undefined") return load();
+    const observer = new IntersectionObserver((entries) => {
+      if (node.isConnected && entries.some((entry) => entry.isIntersecting)) load();
+    }, { rootMargin: "400px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }
   function name(resource: NamedResource) {
     return localize(resource.names, lang, resource.identifier);
   }
@@ -49,12 +56,32 @@
     <h2 id="encounters-heading">{t(lang, "heading")}</h2>
     <span class="game">{game}</span>
   </header>
-  {#if stateMessage}
-    <p class="empty">{stateMessage}</p>
+  {#if selection.status !== "rows"}
+    <p class="empty">{t(lang, `state.${selection.status}`, { game })}</p>
   {:else}
-    {#key `${version}:${pokemon.pokemonId}`}
-      {#each places as { location, groups, count }, index (location.id)}
-        {@const locationName = name(location)}
+    {const { pokemonId, versionId, expectedCount } = $derived(selection)}
+    {#key `${pokemonId}:${versionId}:${expectedCount}`}
+      {let request = $state.raw<Promise<Encounter[]> | null>(null)}
+      {const load = () => { request = getEncounters(pokemonId, versionId, expectedCount); }}
+      {#if !request}
+        <p class="empty" {@attach (node) => whenNear(node, load)}>{t(lang, "rowCount", { count: expectedCount })}</p>
+      {:else}
+        {#await request}
+          <p role="status" class="empty">{t(lang, "loading")}</p>
+        {:then rows}
+          {@render places(rows)}
+        {:catch}
+          <div class="empty">
+            <p role="alert">{t(lang, "error", { game })}</p>
+            <button type="button" onclick={load}>{pokemonT(lang, "state.retry")}</button>
+          </div>
+        {/await}
+      {/if}
+    {/key}
+
+    {#snippet places(rows: Encounter[])}
+      {#each groupEncounters(rows, versionId) as { location, groups, count }, index (location.id)}
+        {const locationName = $derived(name(location))}
         <details class="place" open={index === 0}>
           <summary class="custom-marker">
             <span class="pixel-icon chevron" data-icon="chevron-right" aria-hidden="true"></span>
@@ -63,7 +90,7 @@
           </summary>
           <div class="place-body">
             {#each groups as group (`${group.area.id}:${group.method.id}`)}
-              {@const area = name(group.area)}
+              {const area = $derived(name(group.area))}
               <table>
                 <caption>
                   {#if area.text !== locationName.text}
@@ -114,7 +141,7 @@
           </div>
         </details>
       {/each}
-    {/key}
+    {/snippet}
   {/if}
 </section>
 

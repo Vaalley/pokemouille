@@ -109,7 +109,7 @@
   <p class="noscript-notice">{t(data.lang, "noscript.notice")}</p>
 </noscript>
 
-<main id="main" class:reference-page={!isPokemonDetail} tabindex="-1">
+<main id="main" class={{ "reference-page": !isPokemonDetail }} tabindex="-1">
   {@render children()}
 </main>
 

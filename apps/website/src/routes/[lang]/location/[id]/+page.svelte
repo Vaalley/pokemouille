@@ -111,7 +111,7 @@
         <p class="page-meta scroll-hint" id="{id}-scroll">{encounters(lang, "scrollHint")}</p>
         {#key `${location.location.id}:${game.version.id}`}
           {#each view.areas as area, index (area.area.id)}
-            {@const rowCount = area.methods.reduce((count, method) => count + method.rows.length, 0)}
+            {const rowCount = $derived(area.methods.reduce((count, method) => count + method.rows.length, 0))}
             <details class="area" open={index === 0}>
               <summary class="custom-marker">
                 <span class="pixel-icon area-chevron" data-icon="chevron-right" aria-hidden="true"></span>
@@ -120,13 +120,13 @@
               </summary>
               <div class="area-content">
                 {#each area.methods as group (group.method.id)}
-                  {@const label = t(lang, "table", { area: area.area.name.text, method: group.method.name.text })}
+                  {const label = $derived(t(lang, "table", { area: area.area.name.text, method: group.method.name.text }))}
                   <section class="method" aria-labelledby="{id}-method-{area.area.id}-{group.method.id}">
                     <header class="method-heading">
                       <h3 id="{id}-method-{area.area.id}-{group.method.id}"><Localized text={group.method.name} /></h3>
                       <p class="page-meta">{encounters(lang, "rowCount", { count: group.rows.length })}</p>
                     </header>
-                    <div class="table-scroll" role="region" aria-label={label} aria-describedby="{id}-scroll" use:scrollable>
+                    <div class="table-scroll" role="region" aria-label={label} aria-describedby="{id}-scroll" {@attach scrollable}>
                       <table>
                         <caption class="visually-hidden">{label}</caption>
                         <thead>

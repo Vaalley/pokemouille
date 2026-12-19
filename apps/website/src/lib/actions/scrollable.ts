@@ -1,7 +1,7 @@
-import type { Action } from "svelte/action";
+import type { Attachment } from "svelte/attachments";
 
 /** Give overflowing regions a tab stop without intercepting native scrolling keys. */
-export const scrollable: Action<HTMLElement> = (node) => {
+export const scrollable: Attachment<HTMLElement> = (node) => {
   let frame: number | undefined;
   const children = new Set<Element>();
   const resize = new ResizeObserver(schedule);
@@ -38,7 +38,7 @@ export const scrollable: Action<HTMLElement> = (node) => {
   }
 
   const mutations = new MutationObserver((records) => {
-    // Ignore the action's own attribute writes; observe content and visibility changes.
+    // Ignore our own attribute writes; observe content and visibility changes.
     if (records.some((record) => record.target !== node || record.attributeName !== "tabindex")) {
       schedule();
     }
@@ -52,12 +52,10 @@ export const scrollable: Action<HTMLElement> = (node) => {
   resize.observe(node);
   update();
 
-  return {
-    destroy() {
-      resize.disconnect();
-      mutations.disconnect();
-      if (frame !== undefined) cancelAnimationFrame(frame);
-      node.removeAttribute("tabindex");
-    },
+  return () => {
+    resize.disconnect();
+    mutations.disconnect();
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    node.removeAttribute("tabindex");
   };
 };

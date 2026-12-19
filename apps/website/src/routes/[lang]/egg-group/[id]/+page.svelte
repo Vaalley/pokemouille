@@ -101,9 +101,9 @@
   {#if members.length}
     <ul class="member-list" role="list">
       {#each members as member (member.pokemonId)}
-        {@const ratio = genderPercent(member.genderRate)}
-        {@const status = game ? introductionStatus(member.generationId, member.introductionOrder, game.group) : null}
-        {@const otherGroups = member.eggGroupIds.filter((groupId) => groupId !== data.group.id)}
+        {const ratio = $derived(genderPercent(member.genderRate))}
+        {const status = $derived(game ? introductionStatus(member.generationId, member.introductionOrder, game.group) : null)}
+        {const otherGroups = $derived(member.eggGroupIds.filter((groupId) => groupId !== data.group.id))}
         <li class="member-row">
           <a class="member-link" href={resolve(pokemonHref(data.lang, member.speciesId, { version: linkVersion, form: member.form }).slice(1) as PathnameWithSearchOrHash)}>
             <PokemonIcon speciesId={member.speciesId} />
@@ -123,7 +123,7 @@
                 {#if otherGroups.length}
                   <ul class="other-groups" role="list">
                     {#each otherGroups as groupId (groupId)}
-                      {@const otherGroup = groupNames.get(groupId)}
+                      {const otherGroup = $derived(groupNames.get(groupId))}
                       <li>{#if otherGroup}<a href={eggGroupHref(groupId)}><Localized text={otherGroup} /></a>{:else}{t(data.lang, "unknown")}{/if}</li>
                     {/each}
                   </ul>
@@ -134,7 +134,7 @@
             </div>
             <div>
               <dt class="page-meta">{t(data.lang, "chronologyLabel")}</dt>
-              <dd class:later={status === "not-introduced"}>{status ? t(data.lang, status === "available" ? "introduced" : status === "not-introduced" ? "later" : "undated") : "—"}</dd>
+              <dd class={{ later: status === "not-introduced" }}>{status ? t(data.lang, status === "available" ? "introduced" : status === "not-introduced" ? "later" : "undated") : "—"}</dd>
             </div>
           </dl>
         </li>

@@ -1,5 +1,4 @@
 import type {
-  DatasetManifest,
   Encounter,
   EncounterLocation,
   Language,
@@ -16,7 +15,6 @@ import type {
   LocationEncounterRow,
 } from "../data/location-encounters.ts";
 import { projectRelatedIdentity } from "./catalogue.ts";
-import { createSnapshotCache, forEachSpecies, readDataJson } from "./snapshot.ts";
 
 type Condition = Encounter["conditions"][number];
 
@@ -37,12 +35,6 @@ export interface IndexedLocation {
     }
   >;
   rows: LocationEncounterRow[];
-}
-
-interface Snapshot {
-  locations: Map<number, IndexedLocation>;
-  regions: NamedResource[];
-  encounterCoverage: ReferenceData["encounterCoverage"];
 }
 
 /**
@@ -186,39 +178,4 @@ export function projectLocationCatalogue(
     locations: entries,
     regions: regionIds.map((id) => regionResource(regions, id, lang)),
   };
-}
-
-/** One bounded species pass per immutable dataset revision, shared by all location routes. */
-async function buildSnapshot(manifest: DatasetManifest): Promise<Snapshot> {
-  const { regions, encounterCoverage } = await readDataJson<ReferenceData>(
-    manifest.files.references.path,
-  );
-  const locations = new Map<number, IndexedLocation>();
-  await forEachSpecies(manifest, (record) => indexSpeciesEncounters(locations, record));
-  for (const entry of locations.values()) sortLocationRows(entry);
-  return { locations, regions, encounterCoverage };
-}
-
-const getSnapshot = createSnapshotCache(buildSnapshot);
-
-/** Locations with at least one source encounter row, in source ID order. */
-export async function getLocationIds(): Promise<number[]> {
-  return [...(await getSnapshot()).locations.keys()].sort((a, b) => a - b);
-}
-
-export async function getLocationCatalogue(lang: Language): Promise<LocationCatalogue> {
-  const snapshot = await getSnapshot();
-  return projectLocationCatalogue(snapshot.locations.values(), snapshot.regions, lang);
-}
-
-/** All exact versions' rows for one location; the browser selects the game. */
-export async function getLocationEncounters(
-  id: number,
-  lang: Language,
-): Promise<LocationEncounterData | null> {
-  const snapshot = await getSnapshot();
-  const entry = snapshot.locations.get(id);
-  return entry
-    ? projectLocationPage(entry, snapshot.regions, snapshot.encounterCoverage, lang)
-    : null;
 }

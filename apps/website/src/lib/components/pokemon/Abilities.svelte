@@ -3,6 +3,8 @@
   import { page } from "$app/state";
   import type { PathnameWithSearchOrHash } from "$app/types";
   import type { ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
+  import { resolveAbilityDescription } from "../../../../../../packages/pokemon-data/src/resolve.ts";
+  import { getAbilityDescriptions } from "#lib/data/loader.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { reasonText, t } from "#lib/i18n/pokemon.ts";
   import AbilityIcon from "../AbilityIcon.svelte";
@@ -12,9 +14,11 @@
   let {
     lang,
     abilities,
+    versionGroupId,
   }: {
     lang: Language;
     abilities: ResolvedPokemon["abilities"];
+    versionGroupId: number;
   } = $props();
 
   const versionQuery = $derived.by(() => {
@@ -41,11 +45,18 @@
               <span><Localized text={ability.name} /></span>
             {/snippet}
             {#snippet description()}
-              {#if ability.flavorText.status === "available"}
-                <Localized text={ability.flavorText.value} />
-              {:else}
-                {reasonText(lang, ability.flavorText.reason)}
-              {/if}
+              {#await getAbilityDescriptions(ability.id)}
+                {t(lang, "abilities.loadingDescription")}
+              {:then descriptions}
+                {const { flavorText } = $derived(resolveAbilityDescription(descriptions, lang, versionGroupId))}
+                {#if flavorText.status === "available"}
+                  <Localized text={flavorText.value} />
+                {:else}
+                  {reasonText(lang, flavorText.reason)}
+                {/if}
+              {:catch}
+                {t(lang, "abilities.descriptionError")}
+              {/await}
             {/snippet}
           </ResourceLinkPreview>
         </li>

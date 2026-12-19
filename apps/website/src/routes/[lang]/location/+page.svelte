@@ -98,7 +98,7 @@
     </nav>
   {/if}
   {#each groups as group (group.regionId)}
-    {@const headingId = `region-${group.regionId ?? "none"}`}
+    {const headingId = $derived(`region-${group.regionId ?? "none"}`)}
     <section class="page-panel region" aria-labelledby={headingId}>
       <header class="region-heading">
         <h2 id={headingId} tabindex="-1">{@render regionName(group)}</h2>
@@ -106,7 +106,7 @@
       </header>
       <ul class="location-list" role="list">
         {#each group.locations as location (location.id)}
-          {@const href = `${lang}/location/${location.id}/${version ? `?version=${encodeURIComponent(version)}` : ""}`}
+          {const href = $derived(`${lang}/location/${location.id}/${version ? `?version=${encodeURIComponent(version)}` : ""}`)}
           <li>
             <a href={resolve(href as PathnameWithSearchOrHash)}>
               <span><Localized text={location.name} /></span><span class="pixel-icon location-arrow" data-icon="arrow-right" aria-hidden="true"></span>

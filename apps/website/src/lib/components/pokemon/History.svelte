@@ -1,7 +1,7 @@
 <script lang="ts">
   import type {
     PokemonReferences,
-    SpeciesRecord,
+    SpeciesCore,
   } from "../../../../../../packages/pokemon-data/src/index.ts";
   import {
     hasRecordedChange,
@@ -22,7 +22,7 @@
     form,
   }: {
     lang: Language;
-    record: SpeciesRecord;
+    record: SpeciesCore;
     references: PokemonReferences;
     form?: string;
   } = $props();

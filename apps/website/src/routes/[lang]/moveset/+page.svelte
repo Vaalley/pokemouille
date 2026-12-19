@@ -1,10 +1,3 @@
-<script lang="ts" module>
-  import type { MoveLearners } from "#lib/data/moveset.ts";
-
-  // Shared across visits within the tab; a failed download is evicted so retry refetches.
-  const learnerCache = new Map<number, Promise<MoveLearners>>();
-</script>
-
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { pushState } from "$app/navigation";
@@ -19,14 +12,14 @@
   import Localized from "#lib/components/pokemon/Localized.svelte";
   import { filterResources, prepareResources } from "#lib/data/catalogue-filters.ts";
   import { pokemonHref } from "#lib/data/context.ts";
-  import { getGames } from "#lib/data/loader.ts";
+  import { getGames, getMoveLearners } from "#lib/data/loader.ts";
   import {
     MAX_MOVES,
     expandNames,
     intersectLearners,
     movesetUrl,
-    parseMoveLearners,
     readMovesetSelection,
+    type MoveLearners,
   } from "#lib/data/moveset.ts";
   import { localizeVersion } from "#lib/i18n/pokemon.ts";
   import { t } from "#lib/i18n/moveset.ts";
@@ -120,26 +113,6 @@
     void loadGames();
   });
 
-  function loadLearners(moveId: number): Promise<MoveLearners> {
-    let pending = learnerCache.get(moveId);
-    if (!pending) {
-      pending = (async () => {
-        const revision = import.meta.env.DATASET_REVISION;
-        if (!revision) throw new Error("This site was built without a published dataset");
-        const response = await fetch(
-          resolve("/learners/[revision]/[move].json", { revision, move: String(moveId) }),
-        );
-        if (!response.ok) throw new Error(`Learner data for move ${moveId}: ${response.status}`);
-        return parseMoveLearners(await response.json(), moveId);
-      })();
-      learnerCache.set(moveId, pending);
-      pending.catch(() => {
-        if (learnerCache.get(moveId) === pending) learnerCache.delete(moveId);
-      });
-    }
-    return pending;
-  }
-
   // Only the selected moves' files are downloaded; late results for an older selection are dropped.
   $effect(() => {
     const ids = selection.ids;
@@ -148,7 +121,7 @@
     if (!mounted) return;
     let current = true;
     loadFailed = false;
-    Promise.all(ids.map(loadLearners)).then(
+    Promise.all(ids.map(getMoveLearners)).then(
       (loadedFiles) => {
         if (current) loaded = { key, files: loadedFiles };
       },
@@ -230,7 +203,7 @@
       <small class="page-meta" id="{id}-search-help">{t(data.lang, "searchHelp")}</small>
     </div>
   </form>
-  <p id="{id}-limit" class:at-limit={full} class="page-meta selection-limit" role="status">
+  <p id="{id}-limit" class={["page-meta selection-limit", { "at-limit": full }]} role="status">
     {full ? t(data.lang, "full", { max: MAX_MOVES }) : ""}
   </p>
 
@@ -247,7 +220,7 @@
       {#if suggestions.length}
         <ul class="suggestions" aria-label={t(data.lang, "suggestions")}>
           {#each suggestions.slice(0, SUGGESTION_LIMIT) as move (move.id)}
-            {@const chosen = selection.ids.includes(move.id)}
+            {const chosen = $derived(selection.ids.includes(move.id))}
             <li>
               <button
                 type="button"
@@ -278,7 +251,7 @@
   {#if selection.ids.length}
     <ul class="selected" aria-labelledby="{id}-selected" bind:this={selectedList}>
       {#each selection.ids as moveId (moveId)}
-        {@const move = moveById.get(moveId)!}
+        {const move = $derived(moveById.get(moveId)!)}
         <li>
           <a href={withVersion(`${data.lang}/move/${moveId}/`)}>
             <MoveIcon typeId={move.typeId} />
@@ -342,7 +315,7 @@
       {/if}
       {#if visibleRows.length}
         <p class="page-meta results-note" id="{id}-table-help">{t(data.lang, "tableHelp")}</p>
-        <div class="table-scroll" role="region" aria-labelledby="{id}-caption" aria-describedby="{id}-table-help" use:scrollable>
+        <div class="table-scroll" role="region" aria-labelledby="{id}-caption" aria-describedby="{id}-table-help" {@attach scrollable}>
           <table>
             <caption id="{id}-caption">{t(data.lang, "caption")}</caption>
             <thead>
@@ -355,7 +328,7 @@
             </thead>
             <tbody>
               {#each visibleRows as row (row.pokemon.pokemonId)}
-                {@const name = names.get(row.pokemon.pokemonId)}
+                {const name = $derived(names.get(row.pokemon.pokemonId))}
                 <tr>
                   <th scope="row">
                     <a href={pokemonLink(row.pokemon.speciesId, row.pokemon.form, game.version.identifier)}>
@@ -375,8 +348,8 @@
                     <td>
                       <ul class="methods">
                         {#each move.methods as method (method.learnMethodId)}
-                          {@const methodName = methods.get(method.learnMethodId)}
-                          {@const levels = method.learnMethodId === 1 ? method.levels : method.levels.filter((level) => level > 0)}
+                          {const methodName = $derived(methods.get(method.learnMethodId))}
+                          {const levels = $derived(method.learnMethodId === 1 ? method.levels : method.levels.filter((level) => level > 0))}
                           <li>
                             <span class="method-name">
                               {#if methodName}
@@ -411,7 +384,7 @@
         <summary>{t(data.lang, "perMove")}</summary>
         <ul class="per-move">
           {#each result.counts as count (count.moveId)}
-            {@const move = moveById.get(count.moveId)!}
+            {const move = $derived(moveById.get(count.moveId)!)}
             <li><span><Localized text={move.name} /></span><strong>{t(data.lang, "moveCount", { count: count.count })}</strong></li>
           {/each}
         </ul>

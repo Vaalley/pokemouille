@@ -14,7 +14,7 @@
 <LinkPreview.Root openDelay={150} closeDelay={250}>
   <LinkPreview.Trigger>
     {#snippet child({ props })}
-      {@const { role: _role, ...linkProps } = props}
+      {const { role: _role, ...linkProps } = $derived(props)}
       <a {...linkProps} {href} class={linkClass}>{@render children()}</a>
     {/snippet}
   </LinkPreview.Trigger>

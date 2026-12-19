@@ -3,7 +3,7 @@ import type { LocalizedText } from "../../../../../../packages/pokemon-data/src/
 import { compactNames } from "#lib/data/moveset.ts";
 import type { ResourceEntry } from "#lib/data/resource-catalogue.ts";
 import { LANGUAGES, isLanguage } from "#lib/i18n/core.ts";
-import { getRelatedPokemon, getResourceCatalogue } from "#lib/server/catalogue.ts";
+import { getIndexes } from "#lib/server/indexes.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 export const prerender = true;
@@ -16,15 +16,15 @@ export const entries: EntryGenerator = () => LANGUAGES.map((lang) => ({ lang }))
 export const load: PageServerLoad = async ({ params }) => {
   if (!isLanguage(params.lang)) error(404, "Unknown language");
   const lang = params.lang;
-  const catalogue = await getResourceCatalogue("move", lang);
+  const { resources, moves, learnMethods } = await getIndexes();
+  const catalogue = resources[lang].move;
   const pokemon = new Map<number, LocalizedText>();
-  const methods = new Map<number, LocalizedText>();
+  const methodIds = new Set<number>();
   for (const move of catalogue.entries) {
-    const related = await getRelatedPokemon("move", move.id, lang);
-    for (const row of related.pokemon) {
-      if (!pokemon.has(row.pokemonId)) pokemon.set(row.pokemonId, row.name);
+    for (const { identity, learnsets } of moves.get(move.id) ?? []) {
+      pokemon.set(identity.pokemonId, identity.names[lang]);
+      for (const row of learnsets) methodIds.add(row.learnMethodId);
     }
-    for (const method of related.learnMethods) methods.set(method.id, method.name);
   }
   return {
     moves: catalogue.entries.map((move): ResourceEntry => ({
@@ -35,6 +35,6 @@ export const load: PageServerLoad = async ({ params }) => {
       typeId: move.typeId,
     })),
     pokemon: compactNames(pokemon),
-    methods: [...methods].map(([id, name]) => ({ id, name })).sort((a, b) => a.id - b.id),
+    methods: learnMethods[lang].filter((row) => methodIds.has(row.id)).sort((a, b) => a.id - b.id),
   };
 };

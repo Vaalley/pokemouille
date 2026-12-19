@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { canonicalJson } from "../../../tools/data/src/state.ts";
+import { sha256 } from "./release.ts";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,8 +9,41 @@ import { dataPull, pruneRevisions, sync, verifyRetention, withRetry } from "./r2
 vi.mock("wrangler", () => ({ getPlatformProxy: vi.fn() }));
 
 const temporary: string[] = [];
-const A = "a".repeat(64);
-const B = "b".repeat(64);
+const bodies = {
+  "references.json":
+    '{"moves":[{"id":85,"flavorTexts":[]}],"versionGroups":[{"id":25}],"eggGroups":[{"id":1}]}\n',
+  "pokemon/1.json": '{"id":1,"name":"フシギダネ"}\n',
+  "encounters/1/1.json": '{"pokemonId":1,"versionId":1,"rows":[]}\n',
+  "details/1.json": '{"id":1}\n',
+};
+function snapshot(name: string) {
+  const sources = { ...bodies, "games.json": JSON.stringify([name]) };
+  const assets = Object.fromEntries(
+    Object.entries(sources).map(([path, body]) => [
+      path,
+      { sha256: sha256(body), bytes: Buffer.byteLength(body) },
+    ]),
+  );
+  const revision = sha256(canonicalJson({ schemaVersion: 4, files: assets }));
+  const asset = (key: string) => ({ path: `revisions/${revision}/${key}`, ...assets[key] });
+  const manifest = {
+    datasetRevision: revision,
+    schemaVersion: 4,
+    counts: { species: 1 },
+    files: {
+      references: asset("references.json"),
+      pokemon: { 1: asset("pokemon/1.json") },
+      games: asset("games.json"),
+      details: { 1: asset("details/1.json") },
+      encounters: { 1: { 1: asset("encounters/1/1.json") } },
+    },
+  };
+  return { revision, sources, manifest };
+}
+const first = snapshot("red");
+const second = snapshot("gold");
+const A = first.revision;
+const B = second.revision;
 
 afterEach(async () => {
   await Promise.all(temporary.splice(0).map((path) => rm(path, { recursive: true, force: true })));
@@ -23,16 +57,24 @@ async function build(revision: string) {
     immutable: join(root, "_app", "immutable"),
     learners: join(root, "learners"),
     breeding: join(root, "breeding"),
+    "move-previews": join(root, "move-previews"),
   };
   await mkdir(join(directories.data, "revisions", revision), { recursive: true });
   await mkdir(directories.immutable, { recursive: true });
   await mkdir(join(directories.learners, revision), { recursive: true });
   await mkdir(join(directories.breeding, revision), { recursive: true });
-  await writeFile(
-    join(directories.data, "manifest.json"),
-    JSON.stringify({ datasetRevision: revision }),
-  );
-  await writeFile(join(directories.data, "revisions", revision, "reference.json"), "{}");
+  const { manifest, sources } = revision === A ? first : second;
+  await writeFile(join(directories.data, "manifest.json"), JSON.stringify(manifest));
+  for (const [file, text] of Object.entries(sources)) {
+    const path = join(directories.data, "revisions", revision, file);
+    await mkdir(join(path, ".."), { recursive: true });
+    await writeFile(path, text);
+  }
+  for (const lang of ["en", "ja", "fr"]) {
+    const dir = join(directories["move-previews"], revision, lang);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "25.json"), "{}");
+  }
   await writeFile(join(directories.immutable, `${revision}.js`), "export {};");
   await writeFile(join(directories.learners, revision, "85.json"), '{"moveId":85}');
   await writeFile(join(directories.breeding, revision, "1.json"), '{"speciesId":1}');
@@ -44,10 +86,21 @@ function bucket() {
   const checksums = new Map<string, ArrayBuffer>();
   const writes: { key: string; contentType: string }[] = [];
   const store = {
-    head: async (key: string) => {
+    head: vi.fn(async (key: string) => {
       const body = objects.get(key);
       return body ? { size: body.byteLength, sha256: checksums.get(key) } : null;
-    },
+    }),
+    list: vi.fn(async ({ prefix }: { prefix: string }) => ({
+      objects: [...objects.entries()]
+        .filter(([key]) => key.startsWith(prefix))
+        .map(([key, body]) => ({
+          key,
+          size: body.length,
+          checksums: { sha256: checksums.get(key) },
+        })),
+      truncated: false as const,
+      delimitedPrefixes: [],
+    })),
     get: vi.fn(async (key: string) => objects.get(key) ?? null),
     put: vi.fn(
       async (key: string, body: Uint8Array<ArrayBuffer>, contentType: string, sha256?: string) => {
@@ -75,16 +128,21 @@ describe("retained asset sync", () => {
       key: `breeding/${A}/1.json`,
       contentType: "application/json",
     });
-    expect(writes.map(({ key }) => key).sort()).toEqual(
-      [
-        `_app/immutable/${A}.js`,
-        "data/manifest.json",
-        `data/revisions/${A}/reference.json`,
-        `learners/${A}/85.json`,
-        `breeding/${A}/1.json`,
-      ].sort(),
-    );
-    expect(writes.at(-1)?.key).toBe("data/manifest.json");
+    const keys = writes.map(({ key }) => key);
+    expect(keys).toContain(`move-previews/${A}/ja/25.json`);
+    expect(keys).toContain(`data/revisions/${A}/encounters/1/1.json`);
+    expect(keys).toContain(`_app/immutable/${A}.js`);
+    expect(keys).not.toContain(`data/revisions/${A}/references.json`);
+    expect(keys).not.toContain(`data/revisions/${A}/pokemon/1.json`);
+    expect(keys.slice(-2)).toEqual([`state/releases/${A}/ready.json`, "data/manifest.json"]);
+  });
+
+  it("retains proof of the old browser layout before switching away from schema 3", async () => {
+    const { store, objects } = bucket();
+    const previous = Buffer.from(JSON.stringify({ ...first.manifest, schemaVersion: 3 }));
+    objects.set("data/manifest.json", previous);
+    await sync(store, await build(B));
+    expect(objects.get(`data/revisions/${A}/rollback-files.json`)).toEqual(previous);
   });
 
   it("retains earlier derived and app assets across a deployment with a different revision", async () => {
@@ -101,19 +159,32 @@ describe("retained asset sync", () => {
     expect(objects.has(`learners/${B}/85.json`)).toBe(true);
     expect(writes.some(({ key }) => key.includes(A))).toBe(false);
     expect(writes.at(-1)?.key).toBe("data/manifest.json");
-    expect(JSON.parse(new TextDecoder().decode(objects.get("data/manifest.json")))).toEqual({
-      datasetRevision: B,
-    });
+    const live = JSON.parse(new TextDecoder().decode(objects.get("data/manifest.json")));
+    expect(live.datasetRevision).toBe(B);
+    expect(live.files).not.toHaveProperty("references");
+    expect(live.files).not.toHaveProperty("pokemon");
+    expect(objects.has(`move-previews/${A}/en/25.json`)).toBe(true);
   });
 
-  it("reuses matching R2 checksums without reading existing immutable bodies", async () => {
+  it("publishes only the changed app chunk without touching the verified dataset on UI releases", async () => {
     const directories = await build(A);
     const { store, writes } = bucket();
+    await expect(sync(store, directories, true)).rejects.toThrow("verified dataset");
     await sync(store, directories);
     writes.length = 0;
-    await sync(store, directories);
-    expect(writes).toEqual([{ key: "data/manifest.json", contentType: "application/json" }]);
-    expect(store.get).not.toHaveBeenCalled();
+    store.get.mockClear();
+    store.list.mockClear();
+    store.head.mockClear();
+    await rm(join(directories.data, "revisions"), { recursive: true });
+    await writeFile(join(directories.immutable, "next.js"), "export const next = 1;");
+    await sync(store, directories, true);
+    expect(writes).toEqual([{ key: "_app/immutable/next.js", contentType: "text/javascript" }]);
+    expect(store.list.mock.calls.some(([{ prefix }]) => prefix.startsWith("data/"))).toBe(false);
+    expect(store.get.mock.calls.flat()).toEqual([
+      `state/releases/${A}/ready.json`,
+      "data/manifest.json",
+    ]);
+    expect(store.head).not.toHaveBeenCalled();
   });
 
   it("rejects a same-size checksum mismatch without reading or overwriting the object", async () => {
@@ -125,7 +196,7 @@ describe("retained asset sync", () => {
     await writeFile(join(directories.learners, A, "85.json"), '{"moveId":86}');
 
     await expect(sync(store, directories)).rejects.toThrow(`Immutable object ${key} differs`);
-    expect(store.get).not.toHaveBeenCalled();
+    expect(store.get).not.toHaveBeenCalledWith(key);
     expect(writes).toEqual([]);
   });
 
@@ -184,37 +255,74 @@ describe("retained asset sync", () => {
   });
 });
 
-describe("published dataset cache", () => {
-  it("reuses only verified files and repairs missing or corrupted entries from R2", async () => {
-    const { data } = await build(A);
+describe("private build archive and browser downloads", () => {
+  it("restores verified sources only in CI and repairs local browser files from the same revision", async () => {
+    const directories = await build(A);
+    const { store } = bucket();
+    await sync(store, directories);
+    const dataDir = join(directories.data, "..", "restore");
+    store.get.mockClear();
+    expect(await dataPull(store, { dataDir, sourcesOnly: true })).toBe("site");
+    const dir = join(dataDir, "revisions", A);
+    expect(await readFile(join(dir, "pokemon/1.json"), "utf8")).toEqual(bodies["pokemon/1.json"]);
+    expect(await readFile(join(dir, "references.json"), "utf8")).toEqual(bodies["references.json"]);
+    expect(store.get.mock.calls.flat().filter((key) => key.includes("data/revisions/"))).toEqual(
+      [],
+    );
+    await writeFile(join(dir, "games.json"), "corrupt");
+    await mkdir(join(dir, "details"));
+    await writeFile(join(dir, "details/1.json"), bodies["details/1.json"]);
+    await dataPull(store, { dataDir, reuseLocal: true });
+    expect(store.get).not.toHaveBeenCalledWith(`data/revisions/${A}/details/1.json`);
+    expect(await readFile(join(dir, "games.json"), "utf8")).toBe('["red"]');
+    expect(await readFile(join(dir, "encounters/1/1.json"), "utf8")).toBe(
+      bodies["encounters/1/1.json"],
+    );
+    expect(JSON.parse(await readFile(join(dataDir, "manifest.json"), "utf8"))).toEqual(
+      first.manifest,
+    );
+  });
+
+  it("rejects archive corruption before replacing a local working manifest", async () => {
+    const directories = await build(A);
     const { store, objects } = bucket();
-    const revisionPath = `revisions/${A}/`;
-    const files = Object.fromEntries(
-      ["valid", "corrupt", "missing"].map((name) => {
-        const path = `${revisionPath}${name}.json`;
-        const body = new TextEncoder().encode(JSON.stringify(name));
-        objects.set(`data/${path}`, body);
-        return [name, { path, sha256: createHash("sha256").update(body).digest("hex") }];
-      }),
+    await sync(store, directories);
+    const key = [...objects.keys()].find((path) => path.endsWith(".jsonl.gz"))!;
+    objects.set(key, Buffer.from("incomplete"));
+    const dataDir = (await build(B)).data;
+    await expect(dataPull(store, { dataDir })).rejects.toThrow("archive checksum");
+    expect(JSON.parse(await readFile(join(dataDir, "manifest.json"), "utf8"))).toEqual(
+      second.manifest,
     );
-    const manifest = JSON.stringify({ datasetRevision: A, files });
-    await writeFile(join(data, "manifest.json"), manifest);
-    await writeFile(join(data, files.valid!.path), '"valid"');
-    await writeFile(join(data, files.corrupt!.path), '"wrong!!"');
+  });
 
-    await dataPull(store, { reuseLocal: true, dataDir: data });
-
-    expect(store.get.mock.calls.flat().sort()).toEqual(
-      [`data/${files.corrupt!.path}`, `data/${files.missing!.path}`].sort(),
+  it("bootstraps an older publication from source objects without downloading browser data", async () => {
+    const { store, objects } = bucket();
+    const manifest = { ...first.manifest, schemaVersion: 3 };
+    objects.set("data/manifest.json", Buffer.from(JSON.stringify(manifest)));
+    for (const file of ["references.json", "pokemon/1.json"] as const) {
+      objects.set(`data/revisions/${A}/${file}`, Buffer.from(bodies[file]));
+    }
+    const dataDir = (await build(B)).data;
+    expect(await dataPull(store, { dataDir, sourcesOnly: true })).toBe("projections");
+    expect(await readFile(join(dataDir, manifest.files.references.path), "utf8")).toBe(
+      bodies["references.json"],
     );
-    expect(await readFile(join(data, files.corrupt!.path), "utf8")).toBe('"corrupt"');
-    expect(await readFile(join(data, files.missing!.path), "utf8")).toBe('"missing"');
-    expect(await readFile(join(data, "manifest.json"), "utf8")).toBe(manifest);
+    expect(store.get).not.toHaveBeenCalledWith(`data/revisions/${A}/games.json`);
+  });
+
+  it("does not commit a marker or pointer for a truncated encounter shard", async () => {
+    const directories = await build(A);
+    const { store, objects } = bucket();
+    await writeFile(join(directories.data, first.manifest.files.encounters[1][1].path), "{}");
+    await expect(sync(store, directories)).rejects.toThrow("manifest");
+    expect(objects.has("data/manifest.json")).toBe(false);
+    expect(objects.has(`state/releases/${A}/ready.json`)).toBe(false);
   });
 });
 
 describe("static asset response headers", () => {
-  it.each(["learners", "breeding"])(
+  it.each(["learners", "breeding", "move-previews"])(
     "gives current static %s assets immutable cache policy",
     async (prefix) => {
       const headers = await readFile(new URL("../static/_headers", import.meta.url), "utf8");
@@ -246,6 +354,8 @@ describe("dataset revision retention", () => {
     `data/revisions/${id}/pokemon/2.json`,
     `learners/${id}/85.json`,
     `breeding/${id}/1.json`,
+    `move-previews/${id}/en/25.json`,
+    `state/releases/${id}/archive.jsonl.gz`,
   ];
 
   function retentionStore() {
@@ -268,7 +378,8 @@ describe("dataset revision retention", () => {
       putJson,
       store: {
         ...store,
-        uploaded: async (key: string) => timestamps.get(key) ?? null,
+        uploaded: async (key: string) =>
+          timestamps.get(key) ?? (objects.has(key) ? new Date(0) : null),
         list: async ({
           prefix,
           delimiter,
@@ -289,7 +400,9 @@ describe("dataset revision retention", () => {
           const next = offset + 2;
           const page = sorted.slice(offset, next);
           const result = {
-            objects: page.filter((key) => !key.endsWith("/")).map((key) => ({ key })),
+            objects: page
+              .filter((key) => !key.endsWith("/"))
+              .map((key) => ({ key, size: objects.get(key)!.length })),
             delimitedPrefixes: page.filter((key) => key.endsWith("/")),
           };
           return next < sorted.length
@@ -303,15 +416,28 @@ describe("dataset revision retention", () => {
     };
   }
 
+  it("rebuilds missing move previews from the verified private archive", async () => {
+    const { store, objects } = retentionStore();
+    await sync(store, await build(A));
+    const key = `move-previews/${A}/ja/25.json`;
+    objects.delete(key);
+    await verifyRetention(store);
+    expect(new TextDecoder().decode(objects.get(key))).toBe("{}");
+    objects.delete(`data/revisions/${A}/encounters/1/1.json`);
+    await expect(verifyRetention(store)).rejects.toThrow("encounters/1/1.json is missing");
+  });
+
   it("repairs missing learner and breeding files where the retained sources support them", async () => {
     const { store, objects, putJson } = retentionStore();
     const referencePath = (id: string) => `revisions/${id}/references.json`;
     const speciesPath = (id: string) => `revisions/${id}/pokemon/1.json`;
     for (const revision of [A, B]) {
       await putJson(`data/${referencePath(revision)}`, {
-        moves: [{ id: 85 }],
+        moves: [
+          { id: 85, flavorTexts: [{ languageId: 9, versionGroupId: 1, text: "May paralyze." }] },
+        ],
         learnMethods: [{ identifier: "egg", id: 2 }],
-        versionGroups: [],
+        versionGroups: [{ id: 1 }],
         ...(revision === A ? { eggGroups: [{ id: 1 }] } : {}),
       });
       await putJson(`data/${speciesPath(revision)}`, {
@@ -344,6 +470,9 @@ describe("dataset revision retention", () => {
 
     const read = (key: string): unknown => JSON.parse(new TextDecoder().decode(objects.get(key)));
     for (const revision of [A, B]) {
+      expect(read(`move-previews/${revision}/fr/1.json`)).toMatchObject({
+        85: { text: "May paralyze.", fallback: true },
+      });
       expect(read(`learners/${revision}/85.json`)).toEqual({
         moveId: 85,
         pokemon: [[1, 1, null, 1, null]],
@@ -398,6 +527,8 @@ describe("dataset revision retention", () => {
         .sort(),
     );
     expect(objects.has(`learners/${D}/85.json`)).toBe(false);
+    expect(objects.has(`move-previews/${D}/en/25.json`)).toBe(false);
+    expect(objects.has(`state/releases/${D}/archive.jsonl.gz`)).toBe(false);
   });
 
   it("refuses to delete anything if the bucket manifest moved to a different revision", async () => {

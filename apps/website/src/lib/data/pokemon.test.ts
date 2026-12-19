@@ -23,6 +23,7 @@ const json = (value: unknown) => new Response(JSON.stringify(value));
 function pokemonReferences(references = fixture().references) {
   return {
     ...references,
+    abilities: references.abilities.map(({ id, identifier, names }) => ({ id, identifier, names })),
     moves: references.moves.map(
       ({ id, identifier, names, typeId, damageClassId, power, accuracy, pp, priority }) => ({
         id,
@@ -47,7 +48,15 @@ function pokemonReferences(references = fixture().references) {
 function snapshotHost(overrides: Record<string, () => Response | Promise<Response>> = {}) {
   const input = fixture();
   const routes: Record<string, () => Response | Promise<Response>> = {
-    "/data/revisions/revision/pokemon/25.json": () => json(input.species[0]),
+    "/data/revisions/revision/details/25.json": () =>
+      json({
+        ...input.species[0],
+        varieties: input.species[0]!.varieties.map((variety) => ({
+          ...variety,
+          encounters: undefined,
+          encounterCounts: {},
+        })),
+      }),
     "/data/revisions/revision/pokemon-references.json": () =>
       json(pokemonReferences(input.references)),
     ...overrides,

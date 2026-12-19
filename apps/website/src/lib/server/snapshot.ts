@@ -7,7 +7,7 @@ import type {
 } from "../../../../../packages/pokemon-data/src/index.ts";
 
 // Like the prerender route loaders, the server runs with apps/website as cwd.
-export const DATA_DIR = join(process.cwd(), "static", "data");
+export const DATA_DIR = join(process.cwd(), "..", "..", ".data", "dataset");
 export const MANIFEST_PATH = join(DATA_DIR, "manifest.json");
 const READ_CONCURRENCY = 4;
 

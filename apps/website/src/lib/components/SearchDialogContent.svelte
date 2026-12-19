@@ -51,7 +51,7 @@
     if (index?.lang === target || pendingLang === target) return;
     pendingLang = target;
     failedLang = null;
-    Promise.all([getSearchIndex(target), getSearchReferences()]).then(
+    Promise.all([getSearchIndex(target), getSearchReferences(target)]).then(
       ([entries, references]) => {
         // A newer language request supersedes this one.
         if (pendingLang !== target) return;
@@ -177,7 +177,7 @@
       </div>
       <Command.Root shouldFilter={false} vimBindings={false} label={t(lang, "search.label")}>
         {#snippet child({ props })}
-          {@const { role: _role, ...commandProps } = props}
+          {const { role: _role, ...commandProps } = $derived(props)}
           <div {...commandProps} class="search-command">
             <div class="search-field">
               <Label.Root for="{id}-input">{t(lang, "search.input")}</Label.Root>
@@ -192,7 +192,7 @@
                 }}
               />
             </div>
-            <div class="search-status-region" class:search-feedback={results.length === 0}>
+            <div class={["search-status-region", { "search-feedback": results.length === 0 }]}>
               <p id="{id}-status" class="search-status" role="status" aria-live="polite">
                 {statusMessage}
               </p>
@@ -209,8 +209,8 @@
             >
               <Command.Viewport>
                 {#each results as result (result.entry.key)}
-                  {@const entry = result.entry}
-                  {@const href = hrefFor(entry)}
+                  {const entry = $derived(result.entry)}
+                  {const href = $derived(hrefFor(entry))}
                   <Command.LinkItem
                     value={entry.key}
                     {href}

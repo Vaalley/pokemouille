@@ -38,7 +38,7 @@
   <details>
     <summary>{historyT(lang, "entries.summary", { count: entries.length })}</summary>
     {#if entries.length}
-      <div class="entries-scroll" role="region" aria-label={historyT(lang, "entries.summary", { count: entries.length })} use:scrollable>
+      <div class="entries-scroll" role="region" aria-label={historyT(lang, "entries.summary", { count: entries.length })} {@attach scrollable}>
       <table>
         <caption>{historyT(lang, "entries.caption")}</caption>
         <thead>
@@ -49,8 +49,8 @@
         </thead>
         <tbody>
           {#each entries as entry (entry.versions[0]!.id)}
-            {@const selected = entry.versions.some((version) => version.id === versionId)}
-            <tr class:selected>
+            {const selected = $derived(entry.versions.some((version) => version.id === versionId))}
+            <tr class={{ selected }}>
               <th scope="row">
                 <span class="entry-games">
                   {#each entry.versions as version (version.id)}

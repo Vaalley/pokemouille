@@ -1,7 +1,7 @@
 import { getMainSeriesGames } from "./games.ts";
 import { assertLanguage, localize } from "./localization.ts";
 import type {
-  Ability,
+  AbilityDescriptions,
   AbilitySlot,
   Field,
   GameOption,
@@ -9,11 +9,11 @@ import type {
   LocalizedText,
   NamedResource,
   PokemonForm,
-  PokemonVariety,
+  PokemonVarietyCore,
   PokemonReferences,
   Pokedex,
   ResolvedPokemon,
-  SpeciesRecord,
+  SpeciesCore,
   VersionGroup,
 } from "./types.ts";
 
@@ -30,7 +30,7 @@ function resourceIndex<T extends { id: number }>(rows: readonly T[]): Map<number
 interface ReferenceIndex {
   types: Map<number, NamedResource>;
   stats: Map<number, NamedResource>;
-  abilities: Map<number, Ability>;
+  abilities: Map<number, NamedResource>;
   moves: Map<number, NamedResource>;
   learnMethods: Map<number, NamedResource>;
   triggers: Map<number, NamedResource>;
@@ -78,19 +78,19 @@ function referenceIndex(refs: PokemonReferences) {
   return index;
 }
 interface Selection {
-  variety: PokemonVariety;
+  variety: PokemonVarietyCore;
   form: PokemonForm | null;
 }
 interface RecordIndex {
   forms: Selection[];
   selections: Map<string, Selection>;
   primary: Selection | undefined;
-  learnsets: Map<PokemonVariety, Map<number, PokemonVariety["learnsets"]>>;
+  learnsets: Map<PokemonVarietyCore, Map<number, PokemonVarietyCore["learnsets"]>>;
 }
-function makeRecordIndex(record: SpeciesRecord): RecordIndex {
+function makeRecordIndex(record: SpeciesCore): RecordIndex {
   const forms: Selection[] = [];
   const selections = new Map<string, Selection>();
-  const learnsets = new Map<PokemonVariety, Map<number, PokemonVariety["learnsets"]>>();
+  const learnsets: RecordIndex["learnsets"] = new Map();
   let primary: Selection | undefined;
   for (const variety of record.varieties) {
     const selection = {
@@ -106,7 +106,7 @@ function makeRecordIndex(record: SpeciesRecord): RecordIndex {
       selections.set(form.identifier, entry);
       forms.push(entry);
     }
-    const byGroup = new Map<number, PokemonVariety["learnsets"]>();
+    const byGroup = new Map<number, PokemonVarietyCore["learnsets"]>();
     for (const row of variety.learnsets) {
       const rows = byGroup.get(row.versionGroupId);
       if (rows) rows.push(row);
@@ -116,8 +116,8 @@ function makeRecordIndex(record: SpeciesRecord): RecordIndex {
   }
   return { forms, selections, primary, learnsets };
 }
-const recordCache = new WeakMap<SpeciesRecord, RecordIndex>();
-function recordIndex(record: SpeciesRecord) {
+const recordCache = new WeakMap<SpeciesCore, RecordIndex>();
+function recordIndex(record: SpeciesCore) {
   let index = recordCache.get(record);
   if (!index) {
     index = makeRecordIndex(record);
@@ -127,8 +127,8 @@ function recordIndex(record: SpeciesRecord) {
 }
 
 export function pokemonName(
-  record: SpeciesRecord,
-  variety: PokemonVariety,
+  record: SpeciesCore,
+  variety: PokemonVarietyCore,
   form: PokemonForm | null,
   language: Language,
 ): LocalizedText {
@@ -186,6 +186,25 @@ function exactText(
       )
     : available(text);
 }
+
+export function resolveAbilityDescription(
+  ability: AbilityDescriptions,
+  language: Language,
+  versionGroupId: number,
+) {
+  return {
+    flavorText: exactText(
+      ability.flavorTexts.filter((text) => text.versionGroupId === versionGroupId),
+      language,
+    ),
+    currentEffect: exactText(
+      ability.effects.map(({ languageId, effect }) => ({ languageId, text: effect })),
+      language,
+    ),
+    effectScope: "current-not-game-specific" as const,
+  };
+}
+
 function named(resource: NamedResource | undefined, language: Language, id: number): LocalizedText {
   return localize(resource?.names ?? [], language, resource?.identifier ?? String(id));
 }
@@ -207,9 +226,9 @@ export function introductionStatus(
 
 /** Sparse type histories use the earliest inclusive generation upper bound. */
 export function pokemonTypesAtGeneration(
-  variety: Pick<PokemonVariety, "types" | "typeHistory">,
+  variety: Pick<PokemonVarietyCore, "types" | "typeHistory">,
   generationId: number,
-): PokemonVariety["types"] {
+): PokemonVarietyCore["types"] {
   let rows = variety.types;
   let bound = Infinity;
   for (const history of variety.typeHistory) {
@@ -226,7 +245,7 @@ export function pokemonTypesAtGeneration(
  * Modern generation histories do not establish game-specific battle mechanics.
  */
 export function resolvePokemon(
-  record: SpeciesRecord,
+  record: SpeciesCore,
   references: PokemonReferences,
   context: { language: Language; version: string; form?: string },
 ): ResolvedPokemon {
@@ -326,18 +345,6 @@ export function resolvePokemon(
               slot: row.slot,
               isHidden: row.isHidden,
               name: named(ability, language, id),
-              flavorText: exactText(
-                ability?.flavorTexts.filter((text) => text.versionGroupId === game.group.id) ?? [],
-                language,
-              ),
-              currentEffect: exactText(
-                ability?.effects.map((text) => ({
-                  languageId: text.languageId,
-                  text: text.effect,
-                })) ?? [],
-                language,
-              ),
-              effectScope: "current-not-game-specific" as const,
             };
           }),
       );

@@ -59,7 +59,11 @@ describe("move catalogue sorting", () => {
   it("keeps sort through filter edits and restores filtered sorting from a history URL", () => {
     const catalogue: ResourceCatalogue = { kind: "move", entries: rows, types: [], categories: [] };
     const historyUrl = new URL("https://example.test/en/move/?sort=power&version=red&form=alola");
-    const next = catalogueFiltersUrl(historyUrl, { q: "Alpha", type: null, category: null });
+    const next = catalogueFiltersUrl(
+      historyUrl,
+      { q: "Alpha", type: null, category: null },
+      "move",
+    );
     expect(next.searchParams.get("sort")).toBe("power");
     expect(next.searchParams.get("version")).toBe("red");
     expect(next.searchParams.has("form")).toBe(false);

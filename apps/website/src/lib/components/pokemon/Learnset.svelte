@@ -142,7 +142,7 @@
     {#if move.category}
       <span class="damage-class" title={move.category}>
         <DamageClassIcon damageClassId={move.metadata?.damageClassId} />
-        <span class:visually-hidden={!showLabel}>{move.category}</span>
+        <span class={{ "visually-hidden": !showLabel }}>{move.category}</span>
       </span>
     {:else}
       —
@@ -153,13 +153,15 @@
 {/snippet}
 
 {#snippet sortHeader(key: SortKey)}
-  {@const current = activeSort === key}
+  {const current = $derived(activeSort === key)}
   <th
     scope="col"
-    class:metric={key !== "move"}
-    class:numeric={key !== "move" && key !== "category"}
-    class:category={key === "category"}
-    class:sorted={current && key !== "move"}
+    class={{
+      metric: key !== "move",
+      numeric: key !== "move" && key !== "category",
+      category: key === "category",
+      sorted: current && key !== "move",
+    }}
     aria-sort={current ? (ascending ? "ascending" : "descending") : undefined}
   >
     <button class="sort-button" type="button" onclick={() => sortBy(key)}>
@@ -201,7 +203,7 @@
         <span class="pixel-icon" data-icon={ascending ? "caret-up" : "caret-down"} aria-hidden="true"></span>
       </button>
     </div>
-    <div class="learnset-scroll" role="region" aria-labelledby="moves-heading" use:scrollable>
+    <div class="learnset-scroll" role="region" aria-labelledby="moves-heading" {@attach scrollable}>
     <table aria-labelledby="moves-heading">
       <thead>
         <tr>
@@ -215,8 +217,8 @@
       </thead>
       <tbody>
         {#each visibleMoves as move, index (move.id)}
-          {@const expanded = expandedId === move.id}
-          <tr class="move-row" class:striped={index % 2 === 1}>
+          {const expanded = $derived(expandedId === move.id)}
+          <tr class={["move-row", { striped: index % 2 === 1 }]}>
             <th scope="row">
               <ResourceLinkPreview href={`${resolve(`${lang}/move/${move.id}/`)}${versionQuery}`} class="move-link">
                 <MoveIcon typeId={move.metadata?.typeId} /><Localized text={move.name} />
@@ -228,7 +230,7 @@
                   {#await getMovePreviews(lang, versionGroupId)}
                     {t(lang, "moves.loadingDescription")}
                   {:then previews}
-                    {@const description = previews[move.id]}
+                    {const description = $derived(previews[move.id])}
                     {#if description}
                       <Localized text={description} />
                     {:else}
@@ -243,8 +245,8 @@
             <td class="sources">
               <ul>
                 {#each move.sources as source}
-                  {@const level = sourceLevel(source)}
-                  <li class:level-source={source.methodId === LEVEL_UP}>
+                  {const level = $derived(sourceLevel(source))}
+                  <li class={{ "level-source": source.methodId === LEVEL_UP }}>
                     {#if level !== null && source.methodId === LEVEL_UP}
                       {t(lang, "moves.learnLevel", { level: number.format(level) })}
                     {:else}
@@ -260,10 +262,11 @@
             </td>
             {#each metrics as metric (metric)}
               <td
-                class="metric"
-                class:category={metric === "category"}
-                class:numeric={metric !== "category"}
-                class:sorted={activeSort === metric}
+                class={["metric", {
+                  category: metric === "category",
+                  numeric: metric !== "category",
+                  sorted: activeSort === metric,
+                }]}
               >
                 {@render metricContent(metric, move)}
               </td>

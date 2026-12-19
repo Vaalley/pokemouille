@@ -7,7 +7,7 @@ import type {
   Language,
   LocalizedText,
   PokemonReferences,
-  SpeciesRecord,
+  SpeciesCore,
   Version,
 } from "../../../../../packages/pokemon-data/src/index.ts";
 import { localize } from "../../../../../packages/pokemon-data/src/localization.ts";
@@ -146,7 +146,7 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
  * Generations without a selectable game are unknown, never interpolated.
  */
 export function pokemonHistory(
-  record: SpeciesRecord,
+  record: SpeciesCore,
   references: PokemonReferences,
   context: { language: Language; form?: string },
 ): PokemonHistory {

@@ -5,12 +5,19 @@ export function assertLanguage(language: string): asserts language is Language {
     throw new Error(`Unknown language: ${language}`);
 }
 
+/** Display fallback and accepted resource search aliases use the same language chain. */
+export const nameLanguages: Record<Language, readonly number[]> = {
+  en: [9],
+  fr: [5, 9],
+  ja: [11, 1, 9],
+};
+
 export function localize(
   rows: readonly Name[],
   language: Language,
   identifier: string,
 ): LocalizedText {
-  const preferred = language === "ja" ? [11, 1, 9] : language === "fr" ? [5, 9] : [9];
+  const preferred = nameLanguages[language];
   for (const languageId of preferred) {
     const row = rows.find((entry) => entry.languageId === languageId && entry.name.trim());
     if (row)

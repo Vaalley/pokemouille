@@ -1,0 +1,120 @@
+name: Validated release
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+      R2_ACCESS_KEY_ID:
+        required: true
+      R2_SECRET_ACCESS_KEY:
+        required: true
+
+# The Worker, active snapshot, retention history and ingestion ledger share one writer.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        with:
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile
+
+      - name: Restore ingestion state
+        if: inputs.mode == 'refresh'
+        env: &storage
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: node apps/website/scripts/r2.ts state-pull
+
+      - name: Refresh or resume the snapshot
+        id: refresh
+        if: inputs.mode == 'refresh'
+        run: node tools/data/src/cli.ts refresh --auto --state-dir .data/state --out-dir .data/dataset
+
+      - name: Save progress, cooldown and rate ledger even after an incomplete refresh
+        if: always() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure')
+        env: *storage
+        run: node apps/website/scripts/r2.ts state-push
+
+      - name: Restore private build inputs and identify projection changes
+        id: dataset
+        if: inputs.mode != 'refresh'
+        env: *storage
+        run: node apps/website/scripts/r2.ts prepare
+
+      - name: Rebuild changed browser projections offline
+        if: inputs.mode == 'projections' || steps.dataset.outputs.plan == 'projections'
+        run: vp run data:republish
+
+      - name: Check retrieval freshness
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const {source} = JSON.parse(readFileSync('.data/dataset/manifest.json'));
+          const age = Date.now() - Date.parse(source.retrievalCompletedAt);
+          if (!Number.isFinite(age) || age < 0) throw new Error('Invalid source retrieval timestamp');
+          if (age > 14 * 86400000) {
+            const message = 'Data is over 14 days old. Run Refresh dataset to resume ingestion.';
+            if (process.env.MODE === 'refresh') throw new Error(message);
+            console.warn(`::warning::${message}`);
+          }
+          NODE
+
+      - name: Check types, lint and run tests before publishing
+        run: |
+          vp check --deny-warnings
+          vp test run
+          vp exec tsc --project apps/website/scripts/tsconfig.json
+          vp exec tsc --project apps/website/worker/tsconfig.json
+
+      - name: Build and measure static export
+        shell: bash
+        run: |
+          start=$SECONDS
+          vp run -r build
+          test ! -e apps/website/build/data
+          echo "- Static build: $((SECONDS-start)) seconds, $(du -sh apps/website/build | cut -f1), $(find apps/website/build -type f | wc -l) files" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish new immutable assets before switching pointers
+        env: *storage
+        run: |
+          if [ '${{ inputs.mode }}' = auto ] && [ '${{ steps.dataset.outputs.plan }}' = site ]; then
+            node apps/website/scripts/r2.ts sync --site-only
+          else
+            node apps/website/scripts/r2.ts sync
+          fi
+
+      - name: Deploy canonical site and legacy redirect
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: vp run cf:deploy
+
+      - name: Prune and verify rollback assets after a data release
+        if: inputs.mode != 'auto' || steps.dataset.outputs.plan != 'site'
+        env: *storage
+        run: |
+          node apps/website/scripts/r2.ts prune
+          node apps/website/scripts/r2.ts verify-retention

@@ -1,14 +1,18 @@
-import { access, cp, mkdir, readFile, rename, rm } from "node:fs/promises";
+import { access, constants, copyFile, cp, mkdir, readFile, rename, rm } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { randomUUID } from "node:crypto";
 import type {
+  AbilityDescriptions,
   Asset,
   DatasetManifest,
+  Encounter,
   EvolutionChainProjection,
+  NamedResource,
   PokemonReferences,
   Provenance,
   ReferenceData,
   SearchReferences,
+  SpeciesDetails,
   SpeciesRecord,
   SnapshotInput,
 } from "../../../packages/pokemon-data/src/index.ts";
@@ -19,8 +23,10 @@ import {
   revisionPath,
   validateSnapshot,
 } from "../../../packages/pokemon-data/src/index.ts";
+import { nameLanguages } from "../../../packages/pokemon-data/src/localization.ts";
 import {
   OUTPUT_VERSION,
+  SOURCE_VERSION,
   atomicWrite,
   canonicalJson,
   readJson,
@@ -35,7 +41,7 @@ export async function republishSnapshot(outDir: string): Promise<DatasetManifest
   return withWriterLock(outDir, async () => {
     const manifest = await readJson<DatasetManifest>(join(outDir, "manifest.json"));
     if (!manifest) throw new Error("No published manifest to republish");
-    if (manifest.schemaVersion !== OUTPUT_VERSION)
+    if (manifest.schemaVersion !== SOURCE_VERSION && manifest.schemaVersion !== OUTPUT_VERSION)
       throw new Error(`Unsupported published schema version: ${manifest.schemaVersion}`);
     const revisionPrefix = revisionPath(manifest.datasetRevision, "");
     async function readAsset<T>(asset: Asset): Promise<T> {
@@ -99,6 +105,11 @@ async function publishRevision(
     await emit(datasetFiles.references, input.references);
     const pokemonReferences: PokemonReferences = {
       ...input.references,
+      abilities: input.references.abilities.map(({ id, identifier, names }) => ({
+        id,
+        identifier,
+        names,
+      })),
       moves: input.references.moves.map(
         ({ id, identifier, names, typeId, damageClassId, power, accuracy, pp, priority }) => ({
           id,
@@ -114,31 +125,62 @@ async function publishRevision(
       ),
       items: input.references.items.map(({ id, identifier, names }) => ({ id, identifier, names })),
     };
-    const searchReferences: SearchReferences = {
-      moves: input.references.moves.map(({ id, identifier, names, typeId }) => ({
-        id,
-        identifier,
-        names,
-        typeId,
-      })),
-      abilities: input.references.abilities.map(({ id, identifier, names }) => ({
-        id,
-        identifier,
-        names,
-      })),
-      items: pokemonReferences.items,
-    };
     await emit(datasetFiles.pokemonReferences, pokemonReferences);
-    await emit(datasetFiles.searchReferences, searchReferences);
-    // Precomputed so the game selector does not need the full references file.
+    for (const { id, flavorTexts, effects } of input.references.abilities) {
+      await emit(datasetFiles.abilityDescriptions(id), {
+        id,
+        flavorTexts,
+        effects,
+      } satisfies AbilityDescriptions);
+    }
     await emit(datasetFiles.games, getMainSeriesGames(input.references));
-    for (const language of ["en", "fr", "ja"] as const)
+    for (const language of ["en", "fr", "ja"] as const) {
+      const languages = nameLanguages[language];
+      const identity = ({ id, identifier, names }: NamedResource) => ({
+        id,
+        identifier,
+        names: names.filter(({ languageId }) => languages.includes(languageId)),
+      });
+      const searchReferences: SearchReferences = {
+        moves: pokemonReferences.moves.map((move) => ({ ...identity(move), typeId: move.typeId })),
+        abilities: pokemonReferences.abilities.map(identity),
+        items: pokemonReferences.items.map(identity),
+      };
+      await emit(datasetFiles.searchReferences(language), searchReferences);
       await emit(datasetFiles.search(language), buildSearchIndex(input, language));
+    }
     // Stable source ordering is not part of semantic identity.
     const evolutionChains = new Map<number, EvolutionChainProjection>();
+    const encounterVersions = new Map<number, number[]>();
     const orderedSpecies = [...input.species].sort((a, b) => a.id - b.id);
     for (const record of orderedSpecies) {
       await emit(datasetFiles.species(record.id), record);
+      // Retain full records for offline republishing and location indexes. Browsers
+      // need only the selected variety's exact version, and often no rows at all.
+      const varieties: SpeciesDetails["varieties"] = [];
+      for (const { encounters, ...variety } of record.varieties) {
+        const byVersion = new Map<number, Encounter[]>();
+        for (const row of encounters) {
+          const rows = byVersion.get(row.versionId);
+          if (rows) rows.push(row);
+          else byVersion.set(row.versionId, [row]);
+        }
+        const encounterCounts: Record<number, number> = {};
+        for (const [versionId, rows] of byVersion) {
+          encounterCounts[versionId] = rows.length;
+          await emit(datasetFiles.encounters(variety.id, versionId), {
+            pokemonId: variety.id,
+            versionId,
+            rows,
+          });
+        }
+        if (byVersion.size) encounterVersions.set(variety.id, [...byVersion.keys()]);
+        varieties.push({ ...variety, encounterCounts });
+      }
+      await emit(datasetFiles.details(record.id), {
+        ...record,
+        varieties,
+      } satisfies SpeciesDetails);
       if (record.evolutionChainId === null) continue;
       let chain = evolutionChains.get(record.evolutionChainId);
       if (!chain) {
@@ -178,7 +220,14 @@ async function publishRevision(
         await cp(staging, revisionDir, { recursive: true, errorOnExist: true, force: false });
       // Existing or copied revision: verify; never overwrite immutable data.
       for (const [path, expected] of Object.entries(assets)) {
-        const contents = await readFile(join(revisionDir, path));
+        const target = join(revisionDir, path);
+        // CI may have restored only the source archive for this exact revision.
+        const contents = await readFile(target).catch(async (failure: unknown) => {
+          if (!isFileError(failure, "ENOENT")) throw failure;
+          await mkdir(join(target, ".."), { recursive: true });
+          await copyFile(join(staging, path), target, constants.COPYFILE_EXCL);
+          return readFile(target);
+        });
         if (
           contents.length !== expected.bytes ||
           digest(contents.toString("utf8")) !== expected.sha256
@@ -214,7 +263,31 @@ async function publishRevision(
       files: {
         references: asset(datasetFiles.references),
         pokemonReferences: asset(datasetFiles.pokemonReferences),
-        searchReferences: asset(datasetFiles.searchReferences),
+        abilityDescriptions: Object.fromEntries(
+          input.references.abilities.map(({ id }) => [
+            id,
+            asset(datasetFiles.abilityDescriptions(id)),
+          ]),
+        ),
+        searchReferences: {
+          en: asset(datasetFiles.searchReferences("en")),
+          fr: asset(datasetFiles.searchReferences("fr")),
+          ja: asset(datasetFiles.searchReferences("ja")),
+        },
+        details: Object.fromEntries(
+          orderedSpecies.map(({ id }) => [id, asset(datasetFiles.details(id))]),
+        ),
+        encounters: Object.fromEntries(
+          [...encounterVersions].map(([pokemonId, versions]) => [
+            pokemonId,
+            Object.fromEntries(
+              versions.map((versionId) => [
+                versionId,
+                asset(datasetFiles.encounters(pokemonId, versionId)),
+              ]),
+            ),
+          ]),
+        ),
         games: asset(datasetFiles.games),
         search: {
           en: asset(datasetFiles.search("en")),

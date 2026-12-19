@@ -55,15 +55,15 @@
     {/if}
   </div>
   {#if !failed && game && version && mappings.length}
-    <ul class="mapping-list" class:move-mappings={kind === "move"} role="list">
+    <ul class={["mapping-list", { "move-mappings": kind === "move" }]} role="list">
       {#each mappings as mapping (mapping.id)}
-        <li class:item-mapping={kind === "item"}>
+        <li class={{ "item-mapping": kind === "item" }}>
           {#if kind === "move"}
             <a class="resource-link machine-link" href={resolve(`${lang}/item/${mapping.item.id}/?${new URLSearchParams({ version })}` as PathnameWithSearchOrHash)}>
               <ItemIcon identifier={mapping.item.identifier} /><span><Localized text={mapping.item.name} /></span>
             </a>
           {:else}
-            {@const learners = data.pokemon.filter((entry) => mapping.pokemonIds.includes(entry.pokemonId))}
+            {const learners = $derived(data.pokemon.filter((entry) => mapping.pokemonIds.includes(entry.pokemonId)))}
             <a class="resource-link taught-move" href={resolve(`${lang}/move/${mapping.move.id}/?${new URLSearchParams({ version })}` as PathnameWithSearchOrHash)}>
               <MoveIcon typeId={mapping.move.typeId} /><span><Localized text={mapping.move.name} /></span>
             </a>
@@ -74,7 +74,7 @@
               {#if learners.length === 0}
                 <p class="page-meta">{t(lang, "noLearners")}</p>
               {:else}
-                <div class="learner-region" role="region" aria-labelledby={`${id}-learners-${mapping.id}`} use:scrollable>
+                <div class="learner-region" role="region" aria-labelledby={`${id}-learners-${mapping.id}`} {@attach scrollable}>
                 <ul class="pokemon-list" role="list">
                   {#each learners as pokemon (pokemon.pokemonId)}
                     <li>

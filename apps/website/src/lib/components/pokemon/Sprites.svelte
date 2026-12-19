@@ -133,7 +133,7 @@
                 {#if group.id === "games"}<p class="source-note">{t(lang, "sprites.note")}</p>{/if}
               </div>
             {/if}
-            <div class="sprite-grid" class:menu-icons={group.id === "icons"} class:large-art={group.id === "artwork" || group.id === "home"}>
+            <div class={["sprite-grid", { "menu-icons": group.id === "icons", "large-art": group.id === "artwork" || group.id === "home" }]}>
               {#each activeSource.images as image (`${activeSource.id}-${image.view}-${image.url}`)}
                 <figure>
                   <div class="sprite-frame">
@@ -146,7 +146,7 @@
                         width={group.id === "icons" ? 64 : 192}
                         height={group.id === "icons" ? 64 : 192}
                         loading="lazy"
-                        class:pixelated={group.id === "pixel" || group.id === "animated" || group.id === "icons" || group.id === "games"}
+                        class={{ pixelated: group.id === "pixel" || group.id === "animated" || group.id === "icons" || group.id === "games" }}
                         onerror={() => (failedUrls = [...failedUrls, image.url])}
                       />
                     {/if}

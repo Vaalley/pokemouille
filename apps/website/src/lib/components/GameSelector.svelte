@@ -118,7 +118,7 @@
   }
 </script>
 
-<div class="game-selector" class:pokemon-detail={isPokemonDetail}>
+<div class={["game-selector", { "pokemon-detail": isPokemonDetail }]}>
   {#if value && activeGame && activeLabel}
     <button
       type="button"
@@ -133,9 +133,9 @@
       <span class="active-game" lang={activeLabel.fallback && activeLabel.sourceLanguageId === 9 ? "en" : undefined}>{activeLabel.text}</span>
       <span class="pixel-icon" data-icon={expanded ? "caret-up" : "caret-down"} aria-hidden="true"></span>
     </button>
-    <div id={gamesId} class="games" class:expanded role="group" aria-label={t(lang, "game.label")}>
+    <div id={gamesId} class={["games", { expanded }]} role="group" aria-label={t(lang, "game.label")}>
       {#each shortcuts as { generationId, identifier } (generationId)}
-        {@const status = availability?.get(identifier)}
+        {const status = $derived(availability?.get(identifier))}
         <button
           type="button"
           aria-pressed={activeGeneration === generationId}
@@ -157,8 +157,8 @@
                 <Select.Group>
                   <Select.GroupHeading>{t(lang, "game.generation", { number: generationId })}</Select.GroupHeading>
                   {#each members as { version } (version.identifier)}
-                    {@const label = localizeVersion(lang, version)}
-                    {@const status = availability?.get(version.identifier)}
+                    {const label = $derived(localizeVersion(lang, version))}
+                    {const status = $derived(availability?.get(version.identifier))}
                     <Select.Item value={version.identifier} label={label.text} aria-describedby={description(status)}>
                       <span lang={label.fallback && label.sourceLanguageId === 9 ? "en" : undefined}>{label.text}</span>
                     </Select.Item>
@@ -181,7 +181,7 @@
   {/if}
   <LanguageSwitcher {lang} />
   {#if themeReady}
-    <button type="button" class="theme-toggle" class:has-icon={themeSpecies !== undefined}
+    <button type="button" class={["theme-toggle", { "has-icon": themeSpecies !== undefined }]}
       aria-label={t(lang, "theme.lightMode")} title={t(lang, "theme.lightMode")} aria-pressed={light}
       onclick={toggleTheme}>
       {#if themeSpecies !== undefined}

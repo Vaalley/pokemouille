@@ -2,6 +2,8 @@ import { asset, resolve } from "$app/paths";
 import type { AssetPath } from "$app/types";
 import { datasetFiles } from "../../../../../packages/pokemon-data/src/index.ts";
 import type {
+  AbilityDescriptions,
+  Encounter,
   EvolutionChainProjection,
   GameOption,
   Language,
@@ -9,9 +11,12 @@ import type {
   PokemonReferences,
   SearchEntry,
   SearchReferences,
-  SpeciesRecord,
+  SpeciesDetails,
 } from "../../../../../packages/pokemon-data/src/index.ts";
+import type { Outcome, Resource } from "../../../metrics.ts";
+import { beginDownload } from "../metrics.ts";
 import { datasetPath } from "./dataset.ts";
+import { parseMoveLearners, type MoveLearners } from "./moveset.ts";
 
 export class DataError extends Error {
   readonly kind: "not-found" | "network" | "invalid";
@@ -70,19 +75,22 @@ function hasMoveListStats(value: unknown): boolean {
   );
 }
 
-function hasEncounters(value: unknown): boolean {
-  if (
-    !isObject(value) ||
-    !Array.isArray(value.encounters) ||
-    !isObject(value.sourceCounts) ||
-    value.sourceCounts.encounters !== value.encounters.length
-  )
-    return false;
-  return value.encounters.every(
+function hasEncounterCounts(value: Record<string, unknown>): boolean {
+  if (!isObject(value.encounterCounts) || !isObject(value.sourceCounts)) return false;
+  let total = 0;
+  for (const [version, count] of Object.entries(value.encounterCounts)) {
+    if (!/^[1-9]\d*$/.test(version) || !isInteger(count) || count < 1) return false;
+    total += count;
+  }
+  return total === value.sourceCounts.encounters;
+}
+
+function validEncounters(rows: unknown[], versionId: number): boolean {
+  return rows.every(
     (row) =>
       isObject(row) &&
       isInteger(row.id) &&
-      isInteger(row.versionId) &&
+      row.versionId === versionId &&
       isObject(row.location) &&
       isNullableInteger(row.location.regionId) &&
       isObject(row.area) &&
@@ -98,38 +106,72 @@ function hasEncounters(value: unknown): boolean {
   );
 }
 
-async function loadJson<T>(
+// Time only actual downloads, inside the promise cache, through parsing and validation.
+async function downloadJson<T>(
+  resource: Resource,
+  url: string,
+  fetchImpl: typeof fetch,
+  parse: (value: unknown) => T,
+): Promise<T> {
+  const finish = beginDownload(resource, url);
+  let outcome: Outcome = "network";
+  try {
+    const response = await fetchImpl(url);
+    if (response.status === 404) {
+      outcome = "not-found";
+      throw new DataError("not-found", `${url} was not found`);
+    }
+    if (!response.ok) {
+      outcome = "http";
+      throw new DataError("network", `${url} responded with HTTP ${response.status}`);
+    }
+    outcome = "invalid";
+    const value: unknown = await response.json();
+    const result = parse(value);
+    outcome = "ok";
+    return result;
+  } catch (cause) {
+    if (cause instanceof DataError) throw cause;
+    if (outcome === "network") throw new DataError("network", `Could not fetch ${url}`, { cause });
+    throw new DataError("invalid", `${url} is not valid JSON`, { cause });
+  } finally {
+    finish?.(outcome);
+  }
+}
+
+function loadJson<T>(
+  resource: Resource,
   file: string,
   fetchImpl: typeof fetch,
   isValid: (value: unknown) => boolean,
 ): Promise<T> {
   const url = asset(datasetPath(file) as AssetPath);
-  let response: Response;
-  try {
-    response = await fetchImpl(url);
-  } catch (cause) {
-    throw new DataError("network", `Could not fetch ${url}`, { cause });
-  }
-  if (response.status === 404) throw new DataError("not-found", `${url} was not found`);
-  if (!response.ok) throw new DataError("network", `${url} responded with HTTP ${response.status}`);
-  let value: unknown;
-  try {
-    value = await response.json();
-  } catch (cause) {
-    throw new DataError("invalid", `${url} is not valid JSON`, { cause });
-  }
-  if (!isValid(value)) throw new DataError("invalid", `${url} has an unexpected shape`);
-  return value as T;
+  return downloadJson(resource, url, fetchImpl, (value) => {
+    if (!isValid(value)) throw new DataError("invalid", `${url} has an unexpected shape`);
+    return value as T;
+  });
 }
 
 const pokemonReferencesCache = new PromiseCache<PokemonReferences>(1);
-const searchReferencesCache = new PromiseCache<SearchReferences>(1);
+const searchReferencesCache = new PromiseCache<SearchReferences>(3);
+const abilityCache = new PromiseCache<AbilityDescriptions>(24);
+const encountersCache = new PromiseCache<{ rows: Encounter[] }>(8);
 const gamesCache = new PromiseCache<GameOption[]>(1);
 const searchCache = new PromiseCache<SearchEntry[]>(3);
-const speciesCache = new PromiseCache<SpeciesRecord>(24);
+const speciesCache = new PromiseCache<SpeciesDetails>(24);
 const evolutionCache = new PromiseCache<EvolutionChainProjection>(24);
 type MovePreviews = Partial<Record<number, LocalizedText>>;
 const movePreviewsCache = new PromiseCache<MovePreviews>(4);
+const learnerCache = new PromiseCache<MoveLearners>(24);
+
+export async function getMoveLearners(moveId: number): Promise<MoveLearners> {
+  const revision = import.meta.env.DATASET_REVISION;
+  if (!revision) throw new DataError("invalid", "This site was built without a published dataset");
+  const url = resolve("/learners/[revision]/[move].json", { revision, move: String(moveId) });
+  return learnerCache.get(url, () =>
+    downloadJson("learners", url, fetch, (value) => parseMoveLearners(value, moveId)),
+  );
+}
 
 export async function getMovePreviews(
   lang: Language,
@@ -142,14 +184,12 @@ export async function getMovePreviews(
     lang,
     group: String(versionGroupId),
   });
-  return movePreviewsCache.get(url, async () => {
-    const response = await fetch(url);
-    if (!response.ok)
-      throw new DataError("network", `Could not load move descriptions from ${url}`);
-    const value: unknown = await response.json();
-    if (!isObject(value)) throw new DataError("invalid", `${url} has an unexpected shape`);
-    return value as MovePreviews;
-  });
+  return movePreviewsCache.get(url, () =>
+    downloadJson("move-previews", url, fetch, (value) => {
+      if (!isObject(value)) throw new DataError("invalid", `${url} has an unexpected shape`);
+      return value as MovePreviews;
+    }),
+  );
 }
 
 export async function getPokemonReferences(
@@ -158,12 +198,14 @@ export async function getPokemonReferences(
   const file = datasetFiles.pokemonReferences;
   return pokemonReferencesCache.get(file, () =>
     loadJson(
+      "references",
       file,
       fetchImpl,
       (value) =>
         isObject(value) &&
         Array.isArray(value.versions) &&
         Array.isArray(value.versionGroups) &&
+        Array.isArray(value.abilities) &&
         Array.isArray(value.moves) &&
         value.moves.every(hasMoveListStats) &&
         Array.isArray(value.items) &&
@@ -197,12 +239,67 @@ export async function getPokemonReferences(
   );
 }
 
+export async function getAbilityDescriptions(
+  abilityId: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<AbilityDescriptions> {
+  const file = datasetFiles.abilityDescriptions(abilityId);
+  return abilityCache.get(file, () =>
+    loadJson(
+      "ability",
+      file,
+      fetchImpl,
+      (value) =>
+        isObject(value) &&
+        value.id === abilityId &&
+        Array.isArray(value.flavorTexts) &&
+        value.flavorTexts.every(
+          (row) =>
+            isObject(row) &&
+            isInteger(row.languageId) &&
+            isInteger(row.versionGroupId) &&
+            typeof row.text === "string",
+        ) &&
+        Array.isArray(value.effects) &&
+        value.effects.every(
+          (row) => isObject(row) && isInteger(row.languageId) && typeof row.effect === "string",
+        ),
+    ),
+  );
+}
+
+export async function getEncounters(
+  pokemonId: number,
+  versionId: number,
+  expectedCount: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Encounter[]> {
+  const file = datasetFiles.encounters(pokemonId, versionId);
+  const { rows } = await encountersCache.get(file, () =>
+    loadJson(
+      "encounters",
+      file,
+      fetchImpl,
+      (value) =>
+        isObject(value) &&
+        value.pokemonId === pokemonId &&
+        value.versionId === versionId &&
+        Array.isArray(value.rows) &&
+        value.rows.length === expectedCount &&
+        validEncounters(value.rows, versionId),
+    ),
+  );
+  return rows;
+}
+
 export async function getSearchReferences(
+  language: Language,
   fetchImpl: typeof fetch = fetch,
 ): Promise<SearchReferences> {
-  const file = datasetFiles.searchReferences;
+  const file = datasetFiles.searchReferences(language);
   return searchReferencesCache.get(file, () =>
     loadJson(
+      "index-references",
       file,
       fetchImpl,
       (value) =>
@@ -217,16 +314,17 @@ export async function getSearchReferences(
 /** Main-series games, without loading the full references. */
 export async function getGames(fetchImpl: typeof fetch = fetch): Promise<GameOption[]> {
   const file = datasetFiles.games;
-  return gamesCache.get(file, () => loadJson(file, fetchImpl, Array.isArray));
+  return gamesCache.get(file, () => loadJson("games", file, fetchImpl, Array.isArray));
 }
 
 export async function getSpecies(
   speciesId: number,
   fetchImpl: typeof fetch = fetch,
-): Promise<SpeciesRecord> {
-  const file = datasetFiles.species(speciesId);
+): Promise<SpeciesDetails> {
+  const file = datasetFiles.details(speciesId);
   return speciesCache.get(file, () =>
     loadJson(
+      "species",
       file,
       fetchImpl,
       (value) =>
@@ -244,8 +342,9 @@ export async function getSpecies(
         Array.isArray(value.varieties) &&
         value.varieties.every(
           (row) =>
-            hasEncounters(row) &&
             isObject(row) &&
+            isInteger(row.id) &&
+            hasEncounterCounts(row) &&
             isObject(row.cries) &&
             (row.cries.latest === null || typeof row.cries.latest === "string") &&
             (row.cries.legacy === null || typeof row.cries.legacy === "string"),
@@ -261,6 +360,7 @@ export async function getEvolutionChain(
   const file = datasetFiles.evolution(chainId);
   return evolutionCache.get(file, () =>
     loadJson(
+      "evolution",
       file,
       fetchImpl,
       (value) => isObject(value) && value.chainId === chainId && Array.isArray(value.nodes),
@@ -273,5 +373,5 @@ export async function getSearchIndex(
   fetchImpl: typeof fetch = fetch,
 ): Promise<SearchEntry[]> {
   const file = datasetFiles.search(lang);
-  return searchCache.get(file, () => loadJson(file, fetchImpl, Array.isArray));
+  return searchCache.get(file, () => loadJson("index", file, fetchImpl, Array.isArray));
 }

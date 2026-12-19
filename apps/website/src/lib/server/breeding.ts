@@ -1,5 +1,4 @@
 import type {
-  DatasetManifest,
   NamedResource,
   ReferenceData,
   SpeciesRecord,
@@ -13,9 +12,8 @@ import {
   type BreedingProjection,
   type MoveSource,
 } from "../data/breeding.ts";
-import { createSnapshotCache, forEachSpecies, readDataJson } from "./snapshot.ts";
 
-interface BreedingIndex {
+export interface BreedingIndex {
   revision: string;
   groups: NamedResource[];
   versionGroups: VersionGroup[];
@@ -102,21 +100,7 @@ export async function buildBreedingIndex(
   return index;
 }
 
-const getIndex = createSnapshotCache(async (manifest: DatasetManifest) =>
-  buildBreedingIndex(
-    manifest.datasetRevision,
-    await readDataJson<ReferenceData>(manifest.files.references.path),
-    (visit) => forEachSpecies(manifest, visit),
-  ),
-);
-
-export async function getEggGroups() {
-  const index = await getIndex();
-  return { revision: index.revision, groups: index.groups };
-}
-
-export async function getEggGroupMembers(groupId: number) {
-  const index = await getIndex();
+export function projectEggGroupMembers(index: BreedingIndex, groupId: number) {
   return [...index.members.values()]
     .filter((member) => member.eggGroupIds.includes(groupId))
     .sort((a, b) => a.speciesId - b.speciesId || a.pokemonId - b.pokemonId);
@@ -159,12 +143,4 @@ export function projectBreeding(
     members: [...members.values()].sort((a, b) => a.pokemonId - b.pokemonId),
     moves: moves.sort((a, b) => a.versionGroupId - b.versionGroupId || a.moveId - b.moveId),
   };
-}
-
-export async function getBreedingProjection(
-  speciesId: number,
-  revision: string,
-): Promise<BreedingProjection | null> {
-  const index = await getIndex();
-  return index.revision === revision ? projectBreeding(index, speciesId) : null;
 }

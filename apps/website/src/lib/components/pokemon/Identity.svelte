@@ -106,7 +106,7 @@
     <div class="profile-media">
       <figure class="visual">
         {#if displayedArtwork && displayedArtwork !== failedArtwork}
-          {@const image = displayedArtwork}
+          {const image = $derived(displayedArtwork)}
           {#snippet artworkImage()}
             <img
               src={image}
@@ -155,7 +155,7 @@
   <div class="summary">
     {@render types?.()}
     {#if pokemon?.physical.status === "available"}
-      {@const value = pokemon.physical.value}
+      {const value = $derived(pokemon.physical.value)}
       <dl class="quick-facts">
         <div><dt>{t(lang, "facts.height")}</dt><dd>{metres.format(value.height / 10)}</dd></div>
         <div><dt>{t(lang, "facts.weight")}</dt><dd>{kilograms.format(value.weight / 10)}</dd></div>
@@ -174,11 +174,11 @@
               </div>
               <dl class="raw-facts-list">
                 {#if pokemon.physical.status === "available"}
-                  {@const experience = pokemon.physical.value.baseExperience}
+                  {const experience = $derived(pokemon.physical.value.baseExperience)}
                   <div><dt>{t(lang, "facts.baseExperience")}</dt><dd>{experience == null ? t(lang, "value.notRecorded") : integer.format(experience)}</dd></div>
                 {/if}
                 {#if pokemon.speciesFacts.status === "available"}
-                  {@const value = pokemon.speciesFacts.value}
+                  {const value = $derived(pokemon.speciesFacts.value)}
                   <div>
                     <dt>{t(lang, "facts.gender")}</dt>
                     <dd>{value.genderRate < 0 ? t(lang, "facts.genderless") : t(lang, "facts.genderSplit", {
@@ -189,7 +189,7 @@
                   <div><dt>{t(lang, "facts.captureRate")}</dt><dd>{integer.format(value.captureRate)}</dd></div>
                   <div><dt>{t(lang, "facts.baseHappiness")}</dt><dd>{value.baseHappiness == null ? t(lang, "value.notRecorded") : integer.format(value.baseHappiness)}</dd></div>
                   {#each Object.entries(value.sourceFacts) as [key, fact] (key)}
-                    {@const label = messageKey(`facts.source.${key}`)}
+                    {const label = $derived(messageKey(`facts.source.${key}`))}
                     <div>
                       <dt>{#if label}{t(lang, label)}{:else}<code>{key}</code>{/if}</dt>
                       <dd>{fact === null ? t(lang, "value.notRecorded")
@@ -203,7 +203,7 @@
                   <dt>{breeding(lang, "index")}</dt>
                   <dd>
                     {#if pokemon.eggGroups.status === "available"}
-                      {@const query = new URLSearchParams({ version: pokemon.context.version })}
+                      {const query = $derived(new URLSearchParams({ version: pokemon.context.version }))}
                       {#each pokemon.eggGroups.value.groups as group, index (group.id)}
                         {#if index > 0}<span aria-hidden="true"> · </span>{/if}
                         <a href={`${resolve("/[lang]/egg-group/[id]", { lang, id: String(group.id) })}?${query}`}><Localized text={group.name} /></a>

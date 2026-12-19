@@ -1,5 +1,22 @@
 import { normalizeSearchText } from "../search/rank.ts";
-import type { ResourceCatalogue, ResourceEntry } from "./resource-catalogue.ts";
+import { parseWholeNumber } from "./home-filters.ts";
+import type { ResourceCatalogue, ResourceEntry, ResourceKind } from "./resource-catalogue.ts";
+
+const PAGE_SIZE = 48;
+
+/** Page the final, filtered order. Abilities always use the full list. */
+export function paginateResources(
+  entries: ResourceEntry[],
+  kind: ResourceKind,
+  page: string | null,
+) {
+  const pageCount = kind === "ability" ? 1 : Math.ceil(entries.length / PAGE_SIZE);
+  const resultPage =
+    pageCount > 1 ? Math.min(Math.max(1, parseWholeNumber(page) ?? 1), pageCount) : 1;
+  const offset = (resultPage - 1) * PAGE_SIZE;
+  const visibleEntries = pageCount > 1 ? entries.slice(offset, offset + PAGE_SIZE) : entries;
+  return { pageCount, resultPage, offset, visibleEntries };
+}
 
 export interface CatalogueFilters {
   q: string;
@@ -12,28 +29,24 @@ export function readCatalogueFilters(
   params: Pick<URLSearchParams, "get">,
   catalogue: ResourceCatalogue,
 ): CatalogueFilters {
-  const knownId = (value: string | null, allowed: readonly number[]): number | null => {
-    if (!value || !/^\d+$/.test(value)) return null;
-    const id = Number(value);
-    return Number.isSafeInteger(id) && allowed.includes(id) ? id : null;
-  };
+  const type = parseWholeNumber(params.get("type"));
+  const category = parseWholeNumber(params.get("category"));
   return {
     q: params.get("q") ?? "",
-    type: knownId(
-      params.get("type"),
-      catalogue.types.map((row) => row.id),
-    ),
-    category: knownId(params.get("category"), catalogue.categories),
+    type: type !== null && catalogue.types.some((row) => row.id === type) ? type : null,
+    category: category !== null && catalogue.categories.includes(category) ? category : null,
   };
 }
 
-/** Keep game context, remove unrelated Pokémon form context, and replace list filters. */
+/** Filter and sort edits restart paged lists without losing the selected game. */
 export function catalogueFiltersUrl(
   url: { readonly href: string },
   filters: CatalogueFilters,
+  kind: ResourceKind,
 ): URL {
   const next = new URL(url.href);
   for (const key of ["q", "type", "category", "form"]) next.searchParams.delete(key);
+  if (kind !== "ability") next.searchParams.delete("page");
   if (filters.q) next.searchParams.set("q", filters.q);
   if (filters.type !== null) next.searchParams.set("type", String(filters.type));
   if (filters.category !== null) next.searchParams.set("category", String(filters.category));

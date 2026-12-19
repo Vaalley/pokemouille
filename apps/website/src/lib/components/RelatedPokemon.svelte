@@ -158,7 +158,7 @@
     {/if}
     {#if visibleRows.length > 0}
       <p class="visually-hidden" id={`${id}-scroll`}>{t(lang, "scrollHint")}</p>
-      <div class="related-window" bind:this={resultWindow} role="region" aria-labelledby={`${id}-heading`} aria-describedby={`${id}-scroll`} use:scrollable>
+      <div class="related-window" bind:this={resultWindow} role="region" aria-labelledby={`${id}-heading`} aria-describedby={`${id}-scroll`} {@attach scrollable}>
       <ul class="pokemon-list" role="list">
         {#each visibleRows as match (match.pokemon.pokemonId)}
           <li class="pokemon-card">
@@ -175,7 +175,7 @@
             {#if kind === "move"}
               <ul class="tags" role="list">
                 {#each match.learnsets as learnset (`${learnset.learnMethodId}:${learnset.level}`)}
-                  {@const method = methods.get(learnset.learnMethodId)}
+                  {const method = $derived(methods.get(learnset.learnMethodId))}
                   <li>
                     {#if method}
                       <Localized text={method} />

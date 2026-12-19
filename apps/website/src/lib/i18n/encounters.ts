@@ -5,6 +5,8 @@ const en = {
   heading: "Encounter locations",
   game: "Source records for {game}",
   viewLocation: "View location",
+  loading: "Loading encounter locations…",
+  error: "Couldn’t load encounter locations for {game}.",
   "state.not-introduced":
     "The selected Pokémon or form had not been introduced in {game}. Encounter records are not shown for this selection.",
   "state.unknown":
@@ -43,6 +45,8 @@ const messages = {
     heading: "Lieux de rencontre",
     game: "Données source pour {game}",
     viewLocation: "Voir le lieu",
+    loading: "Chargement des lieux de rencontre…",
+    error: "Impossible de charger les lieux de rencontre pour {game}.",
     "state.not-introduced":
       "Le Pokémon ou la forme sélectionnée n’avait pas encore été introduit dans {game}. Les rencontres ne sont pas affichées pour cette sélection.",
     "state.unknown":
@@ -77,6 +81,8 @@ const messages = {
     heading: "出会える場所",
     game: "{game}の出典データ",
     viewLocation: "場所の詳細",
+    loading: "出会える場所を読み込み中…",
+    error: "{game}で出会える場所を読み込めませんでした。",
     "state.not-introduced":
       "選択中のポケモンまたはフォルムは{game}ではまだ登場していません。この選択の出現記録は表示しません。",
     "state.unknown":

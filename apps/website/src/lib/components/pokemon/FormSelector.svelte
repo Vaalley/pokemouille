@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { PokemonVariety, ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
+  import type { PokemonVarietyCore, ResolvedPokemon } from "../../../../../../packages/pokemon-data/src/index.ts";
   import type { Language } from "#lib/i18n/core.ts";
   import { t } from "#lib/i18n/pokemon.ts";
   import Localized from "./Localized.svelte";
@@ -13,7 +13,7 @@
   }: {
     lang: Language;
     forms: ResolvedPokemon["forms"];
-    varieties: readonly PokemonVariety[];
+    varieties: readonly PokemonVarietyCore[];
     /** Identifier of the form currently shown. */
     selected: string;
     hrefFor: (identifier: string) => string;
@@ -22,7 +22,7 @@
   const id = $props.id();
   let failedImages = $state<Record<string, boolean>>({});
 
-  function thumbnail(variety: PokemonVariety): string | null {
+  function thumbnail(variety: PokemonVarietyCore): string | null {
     const { sprites, artwork } = variety.media;
     if (sprites && typeof sprites === "object" && "front_default" in sprites &&
         typeof sprites.front_default === "string" && sprites.front_default) return sprites.front_default;
@@ -75,8 +75,8 @@
   </p>
   <ul class="form-shortcuts">
     {#each options as { form, details, image, megaSuffix, gigantamax } (form.id)}
-      {@const label = `${form.name.text} (${details})`}
-      {@const megaIcon = form.isMega && (!multipleMegas || megaSuffix)}
+      {const label = $derived(`${form.name.text} (${details})`)}
+      {const megaIcon = $derived(form.isMega && (!multipleMegas || megaSuffix))}
       <li>
         <a
           href={hrefFor(form.identifier)}

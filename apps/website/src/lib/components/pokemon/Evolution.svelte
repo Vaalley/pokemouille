@@ -238,7 +238,7 @@
 {/snippet}
 
 {#snippet requirements(method: EvolutionMethod)}
-  {@const rows = conditions(method)}
+  {const rows = $derived(conditions(method))}
   {#if rows.length}
     {#if rows.length > 1}<p class="visually-hidden">{evolutionText(lang, "requirements")}</p>{/if}
     <dl class="conditions">
@@ -268,14 +268,14 @@
 {/snippet}
 
 {#snippet branch(nodes: EvolutionTreeNode[])}
-  <ul class="branches" class:fan={nodes.length > 3 && nodes.every((node) => node.children.length === 0)}>
+  <ul class={["branches", { fan: nodes.length > 3 && nodes.every((node) => node.children.length === 0) }]}>
     {#each nodes as node (node.key)}
-      {@const name = node.form?.name ?? localize(node.names, lang, node.identifier)}
-      {@const current = node.key === currentKey}
-      {@const notIntroduced = introducedGeneration(node) > generationId}
-      {@const method = selectedMethod(node)}
+      {const name = $derived(node.form?.name ?? localize(node.names, lang, node.identifier))}
+      {const current = $derived(node.key === currentKey)}
+      {const notIntroduced = $derived(introducedGeneration(node) > generationId)}
+      {const method = $derived(selectedMethod(node))}
       <li class="branch">
-        <article class:current class:not-introduced={notIntroduced} class="card">
+        <article class={["card", { current, "not-introduced": notIntroduced }]}>
           {#snippet identity()}
             <PokemonIcon speciesId={node.speciesId} />
             <span class="identity-text">
@@ -309,7 +309,7 @@
   </ul>
 {/snippet}
 
-<section class:embedded aria-labelledby={`${id}-heading`}>
+<section class={{ embedded }} aria-labelledby={`${id}-heading`}>
   {#if embedded}
     <h3 id={`${id}-heading`} class="visually-hidden">{t(lang, "evolution.heading")}</h3>
   {:else}

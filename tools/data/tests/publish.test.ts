@@ -6,7 +6,15 @@ import { fixture } from "../../../packages/pokemon-data/tests/fixtures.ts";
 import { getMainSeriesGames, resolvePokemon } from "../../../packages/pokemon-data/src/index.ts";
 import { main } from "../src/cli.ts";
 import { publishSnapshot, republishSnapshot } from "../src/publish.ts";
-import { canonicalJson, digest, withWriterLock, writeJson } from "../src/state.ts";
+import {
+  canonicalJson,
+  digest,
+  PUBLIC_ENDPOINT,
+  readJson,
+  withWriterLock,
+  writeJson,
+} from "../src/state.ts";
+import type { RefreshRun } from "../src/state.ts";
 import type {
   PokemonReferences,
   Provenance,
@@ -39,6 +47,7 @@ async function publishLegacySnapshot(outDir: string) {
   const current = await publishSnapshot(outDir, fixture(), provenance);
   const legacy = {
     ...current,
+    schemaVersion: 3,
     files: {
       references: current.files.references,
       games: current.files.games,
@@ -74,6 +83,102 @@ async function publishLegacySnapshot(outDir: string) {
   return legacy;
 }
 
+describe("automated dataset refresh", () => {
+  it.each([
+    { reason: "schema or queries", change: { operationRevision: "old-operations" } },
+    { reason: "cache format", change: { formatVersion: -1 } },
+    { reason: "endpoint", change: { endpoint: "https://old.invalid/graphql" } },
+    {
+      reason: "completed run",
+      change: { phase: "complete", completedAt: provenance.retrievalCompletedAt },
+    },
+  ])("starts a new run once after a change to $reason", async ({ change }) => {
+    const state = await outputDirectory();
+    const active = join(state, "active.json");
+    const args = [
+      "refresh",
+      "--auto",
+      "--state-dir",
+      state,
+      "--out-dir",
+      await outputDirectory(),
+      "--max-requests",
+      "0",
+    ];
+    expect(await main(args)).toBe(2);
+    const original = (await readJson<RefreshRun>(active))!;
+    await writeJson(active, { ...original, speciesCursor: 25, speciesPages: [0], ...change });
+
+    expect(await main(args)).toBe(2);
+    const restarted = (await readJson<RefreshRun>(active))!;
+    expect(restarted.id).not.toBe(original.id);
+    expect(restarted).toMatchObject({
+      endpoint: PUBLIC_ENDPOINT,
+      operationRevision: original.operationRevision,
+      formatVersion: original.formatVersion,
+      phase: "extracting",
+      speciesCursor: 0,
+      speciesPages: [],
+    });
+
+    const progress = { ...restarted, speciesCursor: 50, speciesPages: [0, 25] };
+    await writeJson(active, progress);
+    expect(await main(args)).toBe(2);
+    expect(await readJson(active)).toEqual(progress);
+  });
+
+  it("keeps the existing cooldown, request budget and published snapshot when restarting", async () => {
+    const state = await outputDirectory();
+    const outDir = await outputDirectory();
+    const manifest = await publishSnapshot(outDir, fixture(), provenance);
+    const now = Date.now();
+    const ledger = {
+      version: 1,
+      attempts: [now],
+      cooldownUntil: now + 3_600_000,
+      lastObservedAt: now,
+    };
+    await writeJson(join(state, "rate.json"), ledger);
+    const args = ["refresh", "--auto", "--state-dir", state, "--out-dir", outDir];
+    expect(await main([...args, "--max-requests", "0"])).toBe(2);
+    const active = join(state, "active.json");
+    const run = (await readJson<RefreshRun>(active))!;
+    await writeJson(active, { ...run, operationRevision: "old-operations" });
+
+    expect(await main(args)).toBe(2);
+    expect((await readJson<RefreshRun>(active))?.id).not.toBe(run.id);
+    expect(await readJson(join(state, "rate.json"))).toEqual(ledger);
+    expect(await readJson(join(outDir, "manifest.json"))).toEqual(manifest);
+  });
+
+  it("requires explicit consent to replace incompatible local work and keeps publish offline", async () => {
+    const state = await outputDirectory();
+    const args = [
+      "--state-dir",
+      state,
+      "--out-dir",
+      await outputDirectory(),
+      "--max-requests",
+      "0",
+    ];
+    const active = join(state, "active.json");
+    expect(await main(["refresh", ...args])).toBe(2);
+    const previous = {
+      ...(await readJson<RefreshRun>(active)),
+      operationRevision: "old-operations",
+    };
+    await writeJson(active, previous);
+
+    expect(await main(["refresh", ...args])).toBe(1);
+    expect(await main(["publish", ...args])).toBe(1);
+    expect(await main(["publish", "--auto", ...args])).toBe(1);
+    expect(await main(["refresh", "--auto", "--fresh", ...args])).toBe(1);
+    expect(await readJson(active)).toEqual(previous);
+    expect(await main(["refresh", "--fresh", ...args])).toBe(2);
+    expect((await readJson<RefreshRun>(active))?.id).not.toBe(previous.id);
+  });
+});
+
 describe("last-good static publication", () => {
   it("publishes separately loadable, integrity-described records and retains previous revisions", async () => {
     const outDir = await outputDirectory();
@@ -93,6 +198,15 @@ describe("last-good static publication", () => {
     expect(JSON.parse(await readFile(join(outDir, "manifest.json"), "utf8")).datasetRevision).toBe(
       second.datasetRevision,
     );
+  });
+
+  it("restores omitted browser files when a source-only build republishes the same revision", async () => {
+    const outDir = await outputDirectory();
+    const manifest = await publishSnapshot(outDir, fixture(), provenance);
+    const details = manifest.files.details["25"]!;
+    await rm(join(outDir, details.path));
+    expect((await republishSnapshot(outDir)).datasetRevision).toBe(manifest.datasetRevision);
+    expect(digest(await readFile(join(outDir, details.path), "utf8"))).toBe(details.sha256);
   });
 
   it("publishes the precomputed main-series games as their own asset", async () => {
@@ -134,9 +248,31 @@ describe("last-good static publication", () => {
     ];
     const manifest = await publishSnapshot(outDir, input, provenance);
     const pokemonText = await readFile(join(outDir, manifest.files.pokemonReferences.path), "utf8");
-    const searchText = await readFile(join(outDir, manifest.files.searchReferences.path), "utf8");
+    const searchText = await readFile(
+      join(outDir, manifest.files.searchReferences.en.path),
+      "utf8",
+    );
     const pokemon: PokemonReferences = JSON.parse(pokemonText);
     const search: SearchReferences = JSON.parse(searchText);
+    expect(pokemon.abilities[0]).toEqual({ id: 9, identifier: "static", names });
+    const ability = manifest.files.abilityDescriptions["9"]!;
+    const description = await readFile(join(outDir, ability.path), "utf8");
+    expect(JSON.parse(description)).toEqual({
+      id: 9,
+      flavorTexts: input.references.abilities[0]!.flavorTexts,
+      effects: input.references.abilities[0]!.effects,
+    });
+    for (const language of ["en", "fr", "ja"] as const) {
+      const file = manifest.files.searchReferences[language];
+      const localized: SearchReferences = JSON.parse(
+        await readFile(join(outDir, file.path), "utf8"),
+      );
+      const expected =
+        language === "en" ? [names[0]] : [names[0], names[language === "fr" ? 1 : 2]];
+      for (const entries of [localized.moves, localized.items, localized.abilities]) {
+        expect(entries[0]!.names).toEqual(expected);
+      }
+    }
     for (const move of pokemon.moves) {
       expect(move).not.toHaveProperty("effects");
       expect(move).not.toHaveProperty("flavorTexts");
@@ -153,7 +289,8 @@ describe("last-good static publication", () => {
     }
     for (const [asset, text] of [
       [manifest.files.pokemonReferences, pokemonText],
-      [manifest.files.searchReferences, searchText],
+      [manifest.files.searchReferences.en, searchText],
+      [ability, description],
     ] as const) {
       expect(digest(text)).toBe(asset.sha256);
       expect(Buffer.byteLength(text, "utf8")).toBe(asset.bytes);
@@ -177,7 +314,7 @@ describe("last-good static publication", () => {
     }
   });
 
-  it("publishes source machine mappings and move stats in compact references, encounters only per species", async () => {
+  it("keeps machine mappings and move stats but splits encounters by exact game, not slot group", async () => {
     const outDir = await outputDirectory();
     const input = fixture();
     input.references.items = [
@@ -203,10 +340,13 @@ describe("last-good static publication", () => {
         sourceCounts: { conditions: 0 },
       },
     ];
-    variety.sourceCounts.encounters = 1;
-    input.references.encounterCoverage.find((row) => row.versionId === 1)!.rows = 1;
+    variety.encounters.push({ ...variety.encounters[0]!, id: 2, versionId: 3 });
+    variety.sourceCounts.encounters = 2;
+    for (const versionId of [1, 3]) {
+      input.references.encounterCoverage.find((row) => row.versionId === versionId)!.rows = 1;
+    }
     const manifest = await publishSnapshot(outDir, input, provenance);
-    expect(manifest.schemaVersion).toBe(3);
+    expect(manifest.schemaVersion).toBe(4);
     const compact: PokemonReferences = JSON.parse(
       await readFile(join(outDir, manifest.files.pokemonReferences.path), "utf8"),
     );
@@ -240,6 +380,19 @@ describe("last-good static publication", () => {
       await readFile(join(outDir, manifest.files.pokemon["25"]!.path), "utf8"),
     );
     expect(record.varieties[0].encounters).toEqual(variety.encounters);
+    const details = JSON.parse(
+      await readFile(join(outDir, manifest.files.details["25"]!.path), "utf8"),
+    );
+    expect(details.varieties[0]).not.toHaveProperty("encounters");
+    expect(details.varieties[0].encounterCounts).toEqual({ 1: 1, 3: 1 });
+    const files = manifest.files.encounters["25"]!;
+    expect(Object.keys(files)).toEqual(["1", "3"]);
+    for (const row of variety.encounters) {
+      const file = files[row.versionId]!;
+      const body = await readFile(join(outDir, file.path), "utf8");
+      expect(digest(body)).toBe(file.sha256);
+      expect(JSON.parse(body)).toEqual({ pokemonId: 25, versionId: row.versionId, rows: [row] });
+    }
     expect(record.varieties[0].cries).toEqual(variety.cries);
     expect(record.eggGroupIds).toEqual([5, 6]);
     expect(record.pokedexNumbers).toEqual(input.species[0]!.pokedexNumbers);
@@ -257,7 +410,7 @@ describe("last-good static publication", () => {
     const manifest = await republishSnapshot(outDir);
     expect(manifest.datasetRevision).not.toBe(legacy.datasetRevision);
     expect(manifest.source).toEqual(legacy.source);
-    expect(manifest.schemaVersion).toBe(legacy.schemaVersion);
+    expect(manifest.schemaVersion).toBe(4);
     expect(manifest.counts).toEqual(legacy.counts);
     expect(await readFile(join(outDir, manifest.files.references.path), "utf8")).toBe(
       previousReferences,
@@ -275,7 +428,7 @@ describe("last-good static publication", () => {
       access(join(outDir, manifest.files.pokemonReferences.path)),
     ).resolves.toBeUndefined();
     await expect(
-      access(join(outDir, manifest.files.searchReferences.path)),
+      access(join(outDir, manifest.files.searchReferences.ja.path)),
     ).resolves.toBeUndefined();
     const stateDir = join(outDir, "absent-ingestion-state");
     expect(await main(["republish", "--out-dir", outDir, "--state-dir", stateDir])).toBe(0);
