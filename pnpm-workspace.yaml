@@ -22,7 +22,7 @@ catalog:
   pngjs: ^7.0.0
   typescript: ~7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  vite-plus: 1.11.1
+  vite-plus: 1.12.0
   wrangler: ^4.176.0
 overrides:
   vite@*: "catalog:"
